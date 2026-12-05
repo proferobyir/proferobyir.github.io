@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Práctica SQL: Subconsultas en MySQL</title>
+    <meta name="author" content="Profesor Robyir Loreto" />
+    <title>Práctica SQL: Funciones de Agregación y Subconsultas en MySQL</title>
     <style>
         :root {
             --bg: #0f172a;
@@ -120,9 +121,112 @@
             flex-shrink: 0;
         }
 
+        h3 {
+            font-size: 1.12rem;
+            color: var(--text);
+            margin-top: 1.35rem;
+            margin-bottom: 0.6rem;
+        }
+
         .section-desc {
             color: var(--text-muted);
             margin-bottom: 1.25rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+        }
+
+        .rules-list {
+            margin: 0.75rem 0 1.25rem 1.35rem;
+            display: grid;
+            gap: 0.45rem;
+            color: var(--text);
+        }
+
+        .rules-list li span.highlight {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin: 1rem 0 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--surface-alt);
+            font-size: 0.9rem;
+        }
+
+        th,
+        td {
+            padding: 0.75rem 0.9rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        th {
+            background: var(--code-bg);
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.84rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .mini-examples {
+            display: grid;
+            gap: 0.9rem;
+            margin-top: 0.75rem;
+        }
+
+        .mini-example {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.9rem 1.1rem;
+        }
+
+        .mini-example-title {
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 0.92rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .mini-example pre {
+            max-height: none;
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.7rem 0.9rem;
+            margin-top: 0.4rem;
+        }
+
+        .bridge-box {
+            margin-top: 1.25rem;
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 8px;
+            padding: 0.9rem 1.1rem;
+            font-size: 0.93rem;
+        }
+
+        .bridge-box strong {
+            color: var(--accent);
         }
 
         /* Bloque de código */
@@ -182,13 +286,6 @@
         }
 
         /* Tarjeta de ejemplo resuelto */
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 1.5rem;
-        }
-
         .problem-box {
             background: var(--surface-alt);
             border-left: 4px solid var(--accent);
@@ -209,7 +306,7 @@
         .steps {
             display: grid;
             gap: 1rem;
-            margin-bottom: 1.5rem;
+            margin-bottom: 0.5rem;
         }
 
         .step {
@@ -371,19 +468,142 @@
     <div class="container">
         <header>
             <span class="badge">Taller Práctico MySQL</span>
-            <h1>Subconsultas SQL (<code class="inline">SELECT</code> Anidados)</h1>
-            <p>Base de datos de práctica, ejemplo guiado paso a paso y 10 ejercicios propuestos para dominar consultas
-                anidadas.</p>
+            <h1>Funciones de Agregación y Subconsultas (<code class="inline">SELECT</code> Anidados)</h1>
+            <p>Fundamentos de funciones de agregación, script de base de datos, ejemplo resuelto paso a paso y 10
+                ejercicios propuestos.</p>
             <nav class="toc">
-                <a href="#base-datos">1. Script subconsultasdb.sql</a>
-                <a href="#ejemplo-resuelto">2. Ejemplo resuelto paso a paso</a>
-                <a href="#ejercicios">3. Ejercicios para resolver (10)</a>
+                <a href="#funciones-agregacion">1. Funciones de agregación</a>
+                <a href="#base-datos">2. Script subconsultasdb.sql</a>
+                <a href="#ejemplo-resuelto">3. Ejemplo resuelto paso a paso</a>
+                <a href="#ejercicios">4. Ejercicios para resolver (10)</a>
             </nav>
         </header>
 
-        <!-- SECCIÓN 1: SCRIPT SQL -->
+        <!-- SECCIÓN 1: FUNCIONES DE AGREGACIÓN -->
+        <section id="funciones-agregacion">
+            <h2><span class="num">1</span> Funciones de agregación en SQL</h2>
+            <p class="section-desc">
+                Una <strong>función de agregación</strong> toma múltiples valores provenientes de varias filas de una
+                columna y devuelve <strong>un único valor resumido</strong>. Son clave para generar métricas y alimentar
+                subconsultas.
+            </p>
+
+            <div class="card">
+                <h3>Reglas clave antes de usarlas</h3>
+                <ul class="rules-list">
+                    <li><span class="highlight">Ignoran valores NULL:</span> Salvo <code class="inline">COUNT(*)</code>,
+                        las funciones de agregación omiten los <code class="inline">NULL</code> al hacer el cálculo.
+                    </li>
+                    <li><span class="highlight">Uso con GROUP BY:</span> Si combinas una función de agregación con una
+                        columna normal en el <code class="inline">SELECT</code>, agrupa por esa columna con <code
+                            class="inline">GROUP BY</code> o calcula el resumen dentro de una subconsulta.</li>
+                    <li><span class="highlight">No van directo en WHERE:</span> Para filtrar según un resultado agregado
+                        sin subconsulta, usa <code class="inline">HAVING</code> o resuelve primero el cálculo en una
+                        subconsulta.</li>
+                </ul>
+
+                <h3>Principales funciones en MySQL</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Función</th>
+                                <th>Descripción</th>
+                                <th>Ejemplo rápido</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code class="inline">COUNT()</code></td>
+                                <td>Cuenta filas o valores no nulos. <code class="inline">COUNT(*)</code> cuenta todas
+                                    las filas; <code class="inline">COUNT(col)</code> ignora <code
+                                        class="inline">NULL</code>.</td>
+                                <td><code class="inline">SELECT COUNT(*) FROM empleados;</code></td>
+                            </tr>
+                            <tr>
+                                <td><code class="inline">SUM()</code></td>
+                                <td>Suma los valores numéricos de una columna (ignora <code class="inline">NULL</code>).
+                                </td>
+                                <td><code class="inline">SELECT SUM(presupuesto) FROM proyectos;</code></td>
+                            </tr>
+                            <tr>
+                                <td><code class="inline">AVG()</code></td>
+                                <td>Calcula el promedio aritmético de una columna numérica (ignora <code
+                                        class="inline">NULL</code>).</td>
+                                <td><code class="inline">SELECT AVG(salario) FROM empleados;</code></td>
+                            </tr>
+                            <tr>
+                                <td><code class="inline">MIN()</code></td>
+                                <td>Devuelve el valor más bajo (número, fecha o texto por orden alfabético).</td>
+                                <td><code class="inline">SELECT MIN(salario) FROM empleados;</code></td>
+                            </tr>
+                            <tr>
+                                <td><code class="inline">MAX()</code></td>
+                                <td>Devuelve el valor más alto (número, fecha o texto por orden alfabético).</td>
+                                <td><code class="inline">SELECT MAX(salario) FROM empleados;</code></td>
+                            </tr>
+                            <tr>
+                                <td><code class="inline">GROUP_CONCAT()</code></td>
+                                <td>Une textos de varias filas en una sola cadena separada por comas (o el separador
+                                    indicado).</td>
+                                <td><code class="inline">SELECT GROUP_CONCAT(puesto) FROM empleados;</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Ejemplos prácticos sobre <code class="inline">subconsultasdb</code></h3>
+                <div class="mini-examples">
+                    <div class="mini-example">
+                        <div class="mini-example-title">1. COUNT() — Contar registros totales vs. no nulos</div>
+                        <pre>-- Total de empleados (20)
+SELECT COUNT(*) AS total_empleados
+FROM empleados;
+
+-- Empleados con departamento asignado (excluye id_departamento NULL)
+SELECT COUNT(id_departamento) AS empleados_con_depto
+FROM empleados;</pre>
+                    </div>
+
+                    <div class="mini-example">
+                        <div class="mini-example-title">2. SUM() y AVG() — Nómina total y salario promedio</div>
+                        <pre>SELECT
+    SUM(salario) AS nomina_total,
+    AVG(salario) AS salario_promedio
+FROM empleados;</pre>
+                    </div>
+
+                    <div class="mini-example">
+                        <div class="mini-example-title">3. MIN() y MAX() — Extremos en salarios y fechas</div>
+                        <pre>SELECT
+    MIN(salario) AS salario_minimo,
+    MAX(salario) AS salario_maximo,
+    MIN(fecha_ingreso) AS ingreso_mas_antiguo,
+    MAX(fecha_ingreso) AS ingreso_mas_reciente
+FROM empleados;</pre>
+                    </div>
+
+                    <div class="mini-example">
+                        <div class="mini-example-title">4. GROUP_CONCAT() — Reunir textos en una sola fila</div>
+                        <pre>SELECT GROUP_CONCAT(puesto SEPARATOR ' | ') AS puestos_depto_1
+FROM empleados
+WHERE id_departamento = 1;</pre>
+                    </div>
+                </div>
+
+                <div class="bridge-box">
+                    <strong>Conexión con subconsultas:</strong> Cuando necesitas filtrar cada fila comparándola contra
+                    un resumen global —como buscar empleados con salario mayor a <code
+                        class="inline">AVG(salario)</code> o igual a <code class="inline">MAX(salario)</code>—, colocas
+                    la función de agregación dentro de una subconsulta para que actúe como criterio en la consulta
+                    principal.
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: SCRIPT SQL -->
         <section id="base-datos">
-            <h2><span class="num">1</span> Base de datos: <code class="inline">subconsultasdb.sql</code></h2>
+            <h2><span class="num">2</span> Base de datos: <code class="inline">subconsultasdb.sql</code></h2>
             <p class="section-desc">
                 Copia y ejecuta este script en tu cliente MySQL (Workbench, DBeaver, phpMyAdmin o terminal). Crea 4
                 tablas relacionadas (<code class="inline">departamentos</code>, <code class="inline">empleados</code>,
@@ -532,9 +752,9 @@ INSERT INTO asignaciones (id_empleado, id_proyecto, horas_asignadas) VALUES
             </div>
         </section>
 
-        <!-- SECCIÓN 2: EJEMPLO RESUELTO PASO A PASO -->
+        <!-- SECCIÓN 3: EJEMPLO RESUELTO PASO A PASO -->
         <section id="ejemplo-resuelto">
-            <h2><span class="num">2</span> Ejemplo resuelto paso a paso</h2>
+            <h2><span class="num">3</span> Ejemplo resuelto paso a paso</h2>
             <p class="section-desc">
                 Antes de pasar a los ejercicios, analiza cómo se construye y ejecuta una subconsulta escalar en la
                 cláusula <code class="inline">WHERE</code>.
@@ -605,9 +825,9 @@ WHERE salario &gt; (
             </div>
         </section>
 
-        <!-- SECCIÓN 3: EJERCICIOS PARA RESOLVER -->
+        <!-- SECCIÓN 4: EJERCICIOS PARA RESOLVER -->
         <section id="ejercicios">
-            <h2><span class="num">3</span> Ejercicios para resolver</h2>
+            <h2><span class="num">4</span> Ejercicios para resolver</h2>
             <p class="section-desc">
                 Resuelve cada uno de los siguientes 10 problemas utilizando subconsultas en <code
                     class="inline">subconsultasdb</code>. Marca cada casilla a medida que completes tu solución.
@@ -750,7 +970,8 @@ WHERE salario &gt; (
         </section>
 
         <footer>
-            Práctica de Bases de Datos Relacionales · MySQL · <code class="inline">subconsultasdb</code>
+            Profesor Robyir Loreto · Práctica de Bases de Datos Relacionales · MySQL · <code
+                class="inline">subconsultasdb</code>
         </footer>
     </div>
 
