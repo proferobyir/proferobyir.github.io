@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="author" content="Profesor Robyir Loreto" />
-    <title>Práctica SQL: Funciones de Agregación y Subconsultas en MySQL</title>
+    <title>Práctica MariaDB: Funciones de Agregación y Subconsultas</title>
     <style>
         :root {
             --bg: #0f172a;
@@ -467,10 +467,10 @@
 <body>
     <div class="container">
         <header>
-            <span class="badge">Taller Práctico MySQL</span>
+            <span class="badge">Taller Práctico MariaDB</span>
             <h1>Funciones de Agregación y Subconsultas (<code class="inline">SELECT</code> Anidados)</h1>
-            <p>Fundamentos de funciones de agregación, script de base de datos, ejemplo resuelto paso a paso y 10
-                ejercicios propuestos.</p>
+            <p>Fundamentos de funciones de agregación en MariaDB, script de base de datos, ejemplo resuelto paso a paso
+                y 10 ejercicios propuestos.</p>
             <nav class="toc">
                 <a href="#funciones-agregacion">1. Funciones de agregación</a>
                 <a href="#base-datos">2. Script subconsultasdb.sql</a>
@@ -481,7 +481,7 @@
 
         <!-- SECCIÓN 1: FUNCIONES DE AGREGACIÓN -->
         <section id="funciones-agregacion">
-            <h2><span class="num">1</span> Funciones de agregación en SQL</h2>
+            <h2><span class="num">1</span> Funciones de agregación en MariaDB</h2>
             <p class="section-desc">
                 Una <strong>función de agregación</strong> toma múltiples valores provenientes de varias filas de una
                 columna y devuelve <strong>un único valor resumido</strong>. Son clave para generar métricas y alimentar
@@ -502,7 +502,7 @@
                         subconsulta.</li>
                 </ul>
 
-                <h3>Principales funciones en MySQL</h3>
+                <h3>Principales funciones en MariaDB</h3>
                 <div class="table-wrap">
                     <table>
                         <thead>
@@ -605,19 +605,20 @@ WHERE id_departamento = 1;</pre>
         <section id="base-datos">
             <h2><span class="num">2</span> Base de datos: <code class="inline">subconsultasdb.sql</code></h2>
             <p class="section-desc">
-                Copia y ejecuta este script en tu cliente MySQL (Workbench, DBeaver, phpMyAdmin o terminal). Crea 4
-                tablas relacionadas (<code class="inline">departamentos</code>, <code class="inline">empleados</code>,
-                <code class="inline">proyectos</code> y <code class="inline">asignaciones</code>) con 20 registros cada
+                Copia y ejecuta este script en tu cliente MariaDB (HeidiSQL, DBeaver, phpMyAdmin o cliente <code
+                    class="inline">mariadb</code>). Crea 4 tablas InnoDB relacionadas (<code
+                    class="inline">departamentos</code>, <code class="inline">empleados</code>, <code
+                    class="inline">proyectos</code> y <code class="inline">asignaciones</code>) con 20 registros cada
                 una.
             </p>
 
             <div class="code-wrapper">
                 <div class="code-header">
-                    <span class="code-filename">subconsultasdb.sql</span>
+                    <span class="code-filename">subconsultasdb.sql (MariaDB)</span>
                     <button class="btn-copy" id="copyBtn" onclick="copySQL()">Copiar SQL</button>
                 </div>
                 <pre id="sqlCode">DROP DATABASE IF EXISTS subconsultasdb;
-CREATE DATABASE subconsultasdb;
+CREATE DATABASE subconsultasdb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE subconsultasdb;
 
 -- Tabla de departamentos
@@ -625,7 +626,7 @@ CREATE TABLE departamentos (
     id_departamento INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(80) NOT NULL,
     presupuesto DECIMAL(12, 2) NOT NULL
-);
+) ENGINE=InnoDB;
 
 -- Tabla de empleados
 CREATE TABLE empleados (
@@ -635,8 +636,9 @@ CREATE TABLE empleados (
     puesto VARCHAR(80) NOT NULL,
     salario DECIMAL(10, 2) NOT NULL,
     fecha_ingreso DATE NOT NULL,
-    FOREIGN KEY (id_departamento) REFERENCES departamentos(id_departamento)
-);
+    CONSTRAINT fk_empleados_departamento
+        FOREIGN KEY (id_departamento) REFERENCES departamentos(id_departamento)
+) ENGINE=InnoDB;
 
 -- Tabla de proyectos
 CREATE TABLE proyectos (
@@ -645,8 +647,9 @@ CREATE TABLE proyectos (
     id_departamento INT NOT NULL,
     presupuesto DECIMAL(12, 2) NOT NULL,
     estado ENUM('Activo', 'Completado', 'Pausado') NOT NULL,
-    FOREIGN KEY (id_departamento) REFERENCES departamentos(id_departamento)
-);
+    CONSTRAINT fk_proyectos_departamento
+        FOREIGN KEY (id_departamento) REFERENCES departamentos(id_departamento)
+) ENGINE=InnoDB;
 
 -- Tabla de asignaciones (empleados en proyectos)
 CREATE TABLE asignaciones (
@@ -654,9 +657,11 @@ CREATE TABLE asignaciones (
     id_empleado INT NOT NULL,
     id_proyecto INT NOT NULL,
     horas_asignadas INT NOT NULL,
-    FOREIGN KEY (id_empleado) REFERENCES empleados(id_empleado),
-    FOREIGN KEY (id_proyecto) REFERENCES proyectos(id_proyecto)
-);
+    CONSTRAINT fk_asignaciones_empleado
+        FOREIGN KEY (id_empleado) REFERENCES empleados(id_empleado),
+    CONSTRAINT fk_asignaciones_proyecto
+        FOREIGN KEY (id_proyecto) REFERENCES proyectos(id_proyecto)
+) ENGINE=InnoDB;
 
 -- 20 departamentos
 INSERT INTO departamentos (nombre, presupuesto) VALUES
@@ -757,7 +762,7 @@ INSERT INTO asignaciones (id_empleado, id_proyecto, horas_asignadas) VALUES
             <h2><span class="num">3</span> Ejemplo resuelto paso a paso</h2>
             <p class="section-desc">
                 Antes de pasar a los ejercicios, analiza cómo se construye y ejecuta una subconsulta escalar en la
-                cláusula <code class="inline">WHERE</code>.
+                cláusula <code class="inline">WHERE</code> en MariaDB.
             </p>
 
             <div class="card">
@@ -815,7 +820,7 @@ WHERE salario &gt; (
     FROM empleados
 );</pre>
                         <div class="result-note">
-                            <strong>Resultado esperado:</strong> MySQL ejecuta primero la subconsulta interna (obtiene
+                            <strong>Resultado esperado:</strong> MariaDB ejecuta primero la subconsulta interna (obtiene
                             <code class="inline">3232.50</code>) y luego filtra la tabla <code
                                 class="inline">empleados</code>, devolviendo los 10 empleados que superan ese monto
                             (como Isabella Cruz con 4500.00 o Valeria Morales con 4200.00).
@@ -829,7 +834,7 @@ WHERE salario &gt; (
         <section id="ejercicios">
             <h2><span class="num">4</span> Ejercicios para resolver</h2>
             <p class="section-desc">
-                Resuelve cada uno de los siguientes 10 problemas utilizando subconsultas en <code
+                Resuelve cada uno de los siguientes 10 problemas utilizando subconsultas en MariaDB sobre <code
                     class="inline">subconsultasdb</code>. Marca cada casilla a medida que completes tu solución.
             </p>
 
@@ -970,7 +975,7 @@ WHERE salario &gt; (
         </section>
 
         <footer>
-            Profesor Robyir Loreto · Práctica de Bases de Datos Relacionales · MySQL · <code
+            Profesor Robyir Loreto · Práctica de Bases de Datos Relacionales · MariaDB · <code
                 class="inline">subconsultasdb</code>
         </footer>
     </div>
