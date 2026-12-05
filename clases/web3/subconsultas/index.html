@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Práctica SQL: Subconsultas en MySQL</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-alt: #0b1220;
+            --border: #334155;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --code-bg: #090d16;
+            --radius: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            padding: 2rem 1rem 4rem;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: 2rem;
+            line-height: 1.25;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+
+        nav.toc {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+        }
+
+        nav.toc a {
+            text-decoration: none;
+            color: var(--text);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 0.45rem 0.9rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        nav.toc a:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        section {
+            margin-bottom: 3rem;
+        }
+
+        h2 {
+            font-size: 1.45rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        h2 .num {
+            background: var(--accent);
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 0.9rem;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .section-desc {
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+        }
+
+        /* Bloque de código */
+        .code-wrapper {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.65rem 1rem;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .code-filename {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .btn-copy {
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 0.4rem 0.85rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-copy:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-copy.copied {
+            background: var(--success);
+            color: #052e16;
+        }
+
+        pre {
+            padding: 1.15rem;
+            overflow-x: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.88rem;
+            line-height: 1.55;
+            color: #e2e8f0;
+            max-height: 460px;
+        }
+
+        /* Tarjeta de ejemplo resuelto */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+        }
+
+        .problem-box {
+            background: var(--surface-alt);
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.2rem;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 1.5rem;
+        }
+
+        .problem-box strong {
+            color: var(--accent);
+            display: block;
+            margin-bottom: 0.25rem;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .steps {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .step {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem 1.15rem;
+        }
+
+        .step-title {
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+        }
+
+        .step pre {
+            max-height: none;
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            margin-top: 0.6rem;
+        }
+
+        .result-note {
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            background: rgba(34, 197, 94, 0.08);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+        }
+
+        .result-note strong {
+            color: var(--success);
+        }
+
+        /* Lista de ejercicios */
+        .progress-bar-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .progress-track {
+            flex: 1;
+            min-width: 180px;
+            height: 10px;
+            background: var(--code-bg);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--success);
+            transition: width 0.25s ease;
+        }
+
+        .progress-text {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .exercise-list {
+            display: grid;
+            gap: 0.9rem;
+        }
+
+        .exercise-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.1rem 1.25rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            transition: border-color 0.2s, opacity 0.2s;
+        }
+
+        .exercise-item:hover {
+            border-color: var(--accent);
+        }
+
+        .exercise-item.done {
+            opacity: 0.65;
+            border-color: rgba(34, 197, 94, 0.4);
+        }
+
+        .exercise-check {
+            margin-top: 0.25rem;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--success);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .exercise-content {
+            flex: 1;
+        }
+
+        .exercise-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.35rem;
+            flex-wrap: wrap;
+        }
+
+        .exercise-number {
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .tag {
+            font-size: 0.75rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background: rgba(245, 158, 11, 0.14);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        code.inline {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.86em;
+            color: var(--accent);
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <span class="badge">Taller Práctico MySQL</span>
+            <h1>Subconsultas SQL (<code class="inline">SELECT</code> Anidados)</h1>
+            <p>Base de datos de práctica, ejemplo guiado paso a paso y 10 ejercicios propuestos para dominar consultas
+                anidadas.</p>
+            <nav class="toc">
+                <a href="#base-datos">1. Script subconsultasdb.sql</a>
+                <a href="#ejemplo-resuelto">2. Ejemplo resuelto paso a paso</a>
+                <a href="#ejercicios">3. Ejercicios para resolver (10)</a>
+            </nav>
+        </header>
+
+        <!-- SECCIÓN 1: SCRIPT SQL -->
+        <section id="base-datos">
+            <h2><span class="num">1</span> Base de datos: <code class="inline">subconsultasdb.sql</code></h2>
+            <p class="section-desc">
+                Copia y ejecuta este script en tu cliente MySQL (Workbench, DBeaver, phpMyAdmin o terminal). Crea 4
+                tablas relacionadas (<code class="inline">departamentos</code>, <code class="inline">empleados</code>,
+                <code class="inline">proyectos</code> y <code class="inline">asignaciones</code>) con 20 registros cada
+                una.
+            </p>
+
+            <div class="code-wrapper">
+                <div class="code-header">
+                    <span class="code-filename">subconsultasdb.sql</span>
+                    <button class="btn-copy" id="copyBtn" onclick="copySQL()">Copiar SQL</button>
+                </div>
+                <pre id="sqlCode">DROP DATABASE IF EXISTS subconsultasdb;
+CREATE DATABASE subconsultasdb;
+USE subconsultasdb;
+
+-- Tabla de departamentos
+CREATE TABLE departamentos (
+    id_departamento INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(80) NOT NULL,
+    presupuesto DECIMAL(12, 2) NOT NULL
+);
+
+-- Tabla de empleados
+CREATE TABLE empleados (
+    id_empleado INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    id_departamento INT NULL,
+    puesto VARCHAR(80) NOT NULL,
+    salario DECIMAL(10, 2) NOT NULL,
+    fecha_ingreso DATE NOT NULL,
+    FOREIGN KEY (id_departamento) REFERENCES departamentos(id_departamento)
+);
+
+-- Tabla de proyectos
+CREATE TABLE proyectos (
+    id_proyecto INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    id_departamento INT NOT NULL,
+    presupuesto DECIMAL(12, 2) NOT NULL,
+    estado ENUM('Activo', 'Completado', 'Pausado') NOT NULL,
+    FOREIGN KEY (id_departamento) REFERENCES departamentos(id_departamento)
+);
+
+-- Tabla de asignaciones (empleados en proyectos)
+CREATE TABLE asignaciones (
+    id_asignacion INT AUTO_INCREMENT PRIMARY KEY,
+    id_empleado INT NOT NULL,
+    id_proyecto INT NOT NULL,
+    horas_asignadas INT NOT NULL,
+    FOREIGN KEY (id_empleado) REFERENCES empleados(id_empleado),
+    FOREIGN KEY (id_proyecto) REFERENCES proyectos(id_proyecto)
+);
+
+-- 20 departamentos
+INSERT INTO departamentos (nombre, presupuesto) VALUES
+('Ingeniería de Software', 250000.00),
+('Ciencia de Datos', 180000.00),
+('Infraestructura y Cloud', 210000.00),
+('Producto y Diseño', 140000.00),
+('Seguridad Informática', 165000.00),
+('Calidad y QA', 110000.00),
+('Soporte Técnico', 95000.00),
+('Recursos Humanos', 90000.00),
+('Finanzas y Contabilidad', 120000.00),
+('Ventas Corporativas', 150000.00),
+('Marketing Digital', 130000.00),
+('Operaciones', 175000.00),
+('Legal y Cumplimiento', 105000.00),
+('Investigación e Innovación', 220000.00),
+('Compras y Proveedores', 88000.00),
+('Inteligencia de Negocios', 135000.00),
+('Capacitación Interna', 65000.00),
+('Administración General', 100000.00),
+('Relaciones Públicas', 78000.00),
+('Auditoría Interna', 92000.00);
+
+-- 20 empleados (incluye uno sin departamento asignado)
+INSERT INTO empleados (nombre, id_departamento, puesto, salario, fecha_ingreso) VALUES
+('Valeria Morales', 1, 'Tech Lead', 4200.00, '2021-03-15'),
+('Diego Herrera', 1, 'Backend Developer', 3100.00, '2022-07-01'),
+('Camila Ortega', 1, 'Frontend Developer', 2950.00, '2023-01-10'),
+('Mateo Vargas', 2, 'Data Scientist', 3800.00, '2021-11-20'),
+('Sofía Delgado', 2, 'ML Engineer', 4100.00, '2022-02-14'),
+('Sebastián Peña', 3, 'DevOps Engineer', 3600.00, '2021-06-05'),
+('Isabella Cruz', 3, 'Cloud Architect', 4500.00, '2020-09-12'),
+('Lucas Navarro', 4, 'Product Designer', 2800.00, '2023-04-03'),
+('Mariana Reyes', 4, 'UX Researcher', 2600.00, '2024-01-18'),
+('Andrés Castillo', 5, 'Security Analyst', 3400.00, '2022-08-22'),
+('Gabriela León', 6, 'QA Automation', 2700.00, '2023-05-11'),
+('Daniela Silva', 7, 'Support Specialist', 1900.00, '2024-02-01'),
+('Julián Romero', 8, 'HR Specialist', 2300.00, '2022-10-15'),
+('Natalia Flores', 9, 'Financial Analyst', 3200.00, '2021-08-30'),
+('Emilio Guzmán', 10, 'Account Executive', 2900.00, '2023-03-27'),
+('Valentina Soto', 11, 'Growth Specialist', 2500.00, '2023-09-04'),
+('Joaquín Méndez', 12, 'Operations Lead', 3500.00, '2021-05-19'),
+('Paula Medina', 14, 'Research Engineer', 3950.00, '2022-01-25'),
+('Tomás Rojas', 16, 'BI Analyst', 3050.00, '2023-06-12'),
+('Lucía Paredes', NULL, 'Consultora Externa', 3300.00, '2024-05-01');
+
+-- 20 proyectos
+INSERT INTO proyectos (nombre, id_departamento, presupuesto, estado) VALUES
+('Portal Clientes v3', 1, 80000.00, 'Activo'),
+('API Pagos Unificada', 1, 95000.00, 'Activo'),
+('Motor Recomendación', 2, 70000.00, 'Activo'),
+('Predicción Rotación', 2, 55000.00, 'Completado'),
+('Migración Kubernetes', 3, 110000.00, 'Activo'),
+('Rediseño App Móvil', 4, 48000.00, 'Activo'),
+('Auditoría Zero Trust', 5, 65000.00, 'Completado'),
+('Suite Pruebas E2E', 6, 30000.00, 'Activo'),
+('Portal Autoservicio IT', 7, 25000.00, 'Pausado'),
+('Onboarding Digital', 8, 22000.00, 'Completado'),
+('Cierre Contable Autom.', 9, 40000.00, 'Activo'),
+('CRM Enterprise', 10, 52000.00, 'Activo'),
+('Campaña Q4 LATAM', 11, 38000.00, 'Pausado'),
+('Optimización Logística', 12, 60000.00, 'Activo'),
+('Modelo LLM Interno', 14, 120000.00, 'Activo'),
+('Dashboard Ejecutivo', 16, 35000.00, 'Completado'),
+('Migración Base Histórica', 3, 85000.00, 'Pausado'),
+('Sistema de Alertas SOC', 5, 72000.00, 'Activo'),
+('Automatización Facturas', 9, 33000.00, 'Completado'),
+('Laboratorio Prototipos', 14, 90000.00, 'Pausado');
+
+-- 20 asignaciones
+INSERT INTO asignaciones (id_empleado, id_proyecto, horas_asignadas) VALUES
+(1, 1, 120),
+(1, 2, 80),
+(2, 1, 160),
+(3, 1, 140),
+(3, 6, 60),
+(4, 3, 150),
+(5, 3, 130),
+(5, 4, 90),
+(6, 5, 170),
+(7, 5, 110),
+(7, 17, 75),
+(8, 6, 145),
+(9, 6, 100),
+(10, 7, 125),
+(10, 18, 95),
+(11, 8, 135),
+(14, 11, 85),
+(17, 14, 155),
+(18, 15, 180),
+(19, 16, 70);</pre>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: EJEMPLO RESUELTO PASO A PASO -->
+        <section id="ejemplo-resuelto">
+            <h2><span class="num">2</span> Ejemplo resuelto paso a paso</h2>
+            <p class="section-desc">
+                Antes de pasar a los ejercicios, analiza cómo se construye y ejecuta una subconsulta escalar en la
+                cláusula <code class="inline">WHERE</code>.
+            </p>
+
+            <div class="card">
+                <div class="problem-box">
+                    <strong>Enunciado del ejemplo</strong>
+                    Muestra el nombre, el puesto y el salario de los empleados cuyo salario sea mayor que el salario
+                    promedio de toda la empresa.
+                </div>
+
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-title">Paso 1: Identificar el dato desconocido</div>
+                        <p>
+                            Para filtrar quién gana más que el promedio, primero necesitamos saber cuál es ese promedio
+                            general. En SQL no podemos escribir <code
+                                class="inline">WHERE salario &gt; AVG(salario)</code> directamente porque las funciones
+                            de agregación no se evalúan fila por fila en el <code class="inline">WHERE</code>.
+                        </p>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-title">Paso 2: Escribir y probar la consulta interna (subconsulta)</div>
+                        <p>
+                            Creamos una consulta independiente que calcule únicamente el promedio salarial de la tabla
+                            <code class="inline">empleados</code>:
+                        </p>
+                        <pre>SELECT AVG(salario)
+FROM empleados;</pre>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">
+                            Esta consulta devuelve un único número (un valor escalar): <strong>3232.50</strong>.
+                        </p>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-title">Paso 3: Escribir la consulta externa (principal)</div>
+                        <p>
+                            Definimos qué columnas queremos mostrar de la tabla <code class="inline">empleados</code> y
+                            dejamos listo el operador de comparación:
+                        </p>
+                        <pre>SELECT nombre, puesto, salario
+FROM empleados
+WHERE salario &gt; ( /* aquí irá la subconsulta */ );</pre>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-title">Paso 4: Anidar ambas consultas</div>
+                        <p>
+                            Colocamos la consulta del Paso 2 entre paréntesis dentro del <code
+                                class="inline">WHERE</code> de la consulta externa:
+                        </p>
+                        <pre>SELECT nombre, puesto, salario
+FROM empleados
+WHERE salario &gt; (
+    SELECT AVG(salario)
+    FROM empleados
+);</pre>
+                        <div class="result-note">
+                            <strong>Resultado esperado:</strong> MySQL ejecuta primero la subconsulta interna (obtiene
+                            <code class="inline">3232.50</code>) y luego filtra la tabla <code
+                                class="inline">empleados</code>, devolviendo los 10 empleados que superan ese monto
+                            (como Isabella Cruz con 4500.00 o Valeria Morales con 4200.00).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: EJERCICIOS PARA RESOLVER -->
+        <section id="ejercicios">
+            <h2><span class="num">3</span> Ejercicios para resolver</h2>
+            <p class="section-desc">
+                Resuelve cada uno de los siguientes 10 problemas utilizando subconsultas en <code
+                    class="inline">subconsultasdb</code>. Marca cada casilla a medida que completes tu solución.
+            </p>
+
+            <div class="progress-bar-wrap">
+                <span class="progress-text" id="progressText">Progreso: 0 de 10 completados</span>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="exercise-list" id="exerciseList">
+                <div class="exercise-item">
+                    <input type="checkbox" class="exercise-check" onchange="updateProgress(this)" />
+                    <div class="exercise-content">
+                        <div class="exercise-meta">
+                            <span class="exercise-number">Ejercicio 1</span>
+                            <span class="tag">WHERE ... IN</span>
+                        </div>
+                        <p>Obtén el nombre y el presupuesto de los departamentos que tienen al menos un proyecto en
+                            estado <code class="inline">'Activo'</code>.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-item">
+                    <input type="checkbox" class="exercise-check" onchange="updateProgress(this)" />
+                    <div class="exercise-content">
+                        <div class="exercise-meta">
+                            <span class="exercise-number">Ejercicio 2</span>
+                            <span class="tag">WHERE ... NOT IN</span>
+                        </div>
+                        <p>Lista el nombre y el puesto de los empleados que <strong>no</strong> tienen ninguna
+                            asignación registrada en la tabla <code class="inline">asignaciones</code>.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-item">
+                    <input type="checkbox" class="exercise-check" onchange="updateProgress(this)" />
+                    <div class="exercise-content">
+                        <div class="exercise-meta">
+                            <span class="exercise-number">Ejercicio 3</span>
+                            <span class="tag">Subconsulta Correlacionada</span>
+                        </div>
+                        <p>Muestra el nombre, el salario y el <code class="inline">id_departamento</code> de los
+                            empleados que ganan más que el salario promedio de <strong>su propio departamento</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="exercise-item">
+                    <input type="checkbox" class="exercise-check" onchange="updateProgress(this)" />
+                    <div class="exercise-content">
+                        <div class="exercise-meta">
+                            <span class="exercise-number">Ejercicio 4</span>
+                            <span class="tag">Operador ALL</span>
+                        </div>
+                        <p>Encuentra los proyectos cuyo presupuesto sea mayor o igual que el presupuesto de
+                            <strong>todos</strong> los proyectos del departamento con <code
+                                class="inline">id_departamento = 6</code> (<code class="inline">Calidad y QA</code>).
+                        </p>
+                    </div>
+                </div>
+
+                <div class="exercise-item">
+                    <input type="checkbox" class="exercise-check" onchange="updateProgress(this)" />
+                    <div class="exercise-content">
+                        <div class="exercise-meta">
+                            <span class="exercise-number">Ejercicio 5</span>
+                            <span class="tag">Operador ANY</span>
+                        </div>
+                        <p>Lista los empleados cuyo salario sea mayor que <strong>alguno</strong> de los salarios de los
+                            empleados del departamento <code class="inline">1</code> (<code
+                                class="inline">Ingeniería de Software</code>).</p>
+                    </div>
+                </div>
+
+                <div class="exercise-item">
+                    <input type="checkbox" class="exercise-check" onchange="updateProgress(this)" />
+                    <div class="exercise-content">
+                        <div class="exercise-meta">
+                            <span class="exercise-number">Ejercicio 6</span>
+                            <span class="tag">Tabla derivada en FROM</span>
+                        </div>
+                        <p>Calcula el total de horas asignadas por empleado mediante una subconsulta en el <code
+                                class="inline">FROM</code> y muestra el nombre del empleado junto con su total de horas
+                            solo para quienes acumulen más de <code class="inline">150</code> horas.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-item">
+                    <input type="checkbox" class="exercise-check" onchange="updateProgress(this)" />
+                    <div class="exercise-content">
+                        <div class="exercise-meta">
+                            <span class="exercise-number">Ejercicio 7</span>
+                            <span class="tag">Subconsulta en SELECT</span>
+                        </div>
+                        <p>Muestra el nombre de cada departamento, su presupuesto y una tercera columna con la
+                            diferencia entre su presupuesto y el presupuesto promedio de todos los departamentos.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-item">
+                    <input type="checkbox" class="exercise-check" onchange="updateProgress(this)" />
+                    <div class="exercise-content">
+                        <div class="exercise-meta">
+                            <span class="exercise-number">Ejercicio 8</span>
+                            <span class="tag">Operador EXISTS</span>
+                        </div>
+                        <p>Obtén los nombres de los departamentos que tienen al menos un empleado con salario superior a
+                            <code class="inline">3500.00</code> usando <code class="inline">EXISTS</code>.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-item">
+                    <input type="checkbox" class="exercise-check" onchange="updateProgress(this)" />
+                    <div class="exercise-content">
+                        <div class="exercise-meta">
+                            <span class="exercise-number">Ejercicio 9</span>
+                            <span class="tag">Anidación multinivel</span>
+                        </div>
+                        <p>Muestra el nombre de los empleados que trabajan en algún proyecto perteneciente al mismo
+                            departamento que el proyecto llamado <code class="inline">'Motor Recomendación'</code>.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-item">
+                    <input type="checkbox" class="exercise-check" onchange="updateProgress(this)" />
+                    <div class="exercise-content">
+                        <div class="exercise-meta">
+                            <span class="exercise-number">Ejercicio 10</span>
+                            <span class="tag">WHERE = (SELECT MAX...)</span>
+                        </div>
+                        <p>Encuentra el nombre, el puesto y el salario del empleado con el salario más alto de toda la
+                            tabla <code class="inline">empleados</code> sin utilizar <code
+                                class="inline">ORDER BY</code> ni <code class="inline">LIMIT</code>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            Práctica de Bases de Datos Relacionales · MySQL · <code class="inline">subconsultasdb</code>
+        </footer>
+    </div>
+
+    <script>
+        function copySQL() {
+            const sqlText = document.getElementById("sqlCode").innerText;
+            const btn = document.getElementById("copyBtn");
+
+            navigator.clipboard.writeText(sqlText).then(() => {
+                btn.textContent = "¡Copiado!";
+                btn.classList.add("copied");
+                setTimeout(() => {
+                    btn.textContent = "Copiar SQL";
+                    btn.classList.remove("copied");
+                }, 2000);
+            });
+        }
+
+        function updateProgress(checkbox) {
+            const item = checkbox.closest(".exercise-item");
+            item.classList.toggle("done", checkbox.checked);
+
+            const checkboxes = document.querySelectorAll(".exercise-check");
+            const completed = Array.from(checkboxes).filter((cb) => cb.checked).length;
+            const total = checkboxes.length;
+            const pct = (completed / total) * 100;
+
+            document.getElementById("progressFill").style.width = pct + "%";
+            document.getElementById("progressText").textContent =
+                `Progreso: ${completed} de ${total} completados`;
+        }
+    </script>
+</body>
+
+</html>
