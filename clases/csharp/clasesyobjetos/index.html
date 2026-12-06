@@ -4,8 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Manual didáctico de clases y objetos en C# 5">
-    <title>C# 5 — Clases y Objetos</title>
+    <meta name="description"
+        content="Manual didáctico de clases, objetos, constructores, herencia y polimorfismo en C# 5">
+    <title>C# 5 — Clases, Objetos, Herencia y Polimorfismo</title>
 
     <style>
         /* =========================================================
@@ -377,10 +378,11 @@
     <header>
         <div class="header-inner">
             <span class="eyebrow">C# 5 · Manual de aprendizaje</span>
-            <h1>Clases y Objetos</h1>
+            <h1>Clases, Objetos, Herencia y Polimorfismo</h1>
             <p class="subtitle">
-                De cero a <code>List&lt;Objeto&gt;</code>: comprende el concepto, crea objetos,
-                modifica sus datos y recórrelos con <code>foreach</code>.
+                De cero a <code>List&lt;Objeto&gt;</code> y Programación Orientada a Objetos:
+                comprende el concepto, crea objetos con constructores, reutiliza con herencia
+                y especializa comportamientos con polimorfismo.
             </p>
         </div>
     </header>
@@ -392,10 +394,14 @@
             <a href="#objeto">Objeto</a>
             <a href="#atributos">Atributos</a>
             <a href="#new">new</a>
+            <a href="#constructores">Constructores</a>
             <a href="#metodos">Métodos</a>
             <a href="#list">List</a>
             <a href="#foreach">foreach</a>
             <a href="#ejercicio">Práctica</a>
+            <a href="#errores">Errores</a>
+            <a href="#herencia">Herencia</a>
+            <a href="#polimorfismo">Polimorfismo</a>
             <a href="#resumen">Resumen</a>
         </div>
     </nav>
@@ -408,12 +414,13 @@
                 <h2>¿Qué vamos a aprender?</h2>
                 <p>
                     Hasta ahora has trabajado con datos individuales y colecciones como
-                    <code>List</code>. Ahora aprenderás a crear tus propios tipos de datos.
+                    <code>List</code>. Ahora aprenderás a crear tus propios tipos de datos,
+                    inicializarlos con constructores y extenderlos mediante herencia y polimorfismo.
                 </p>
 
                 <div class="diagram">
                     <div class="diagram-box">CLASE</div>
-                    <span class="arrow">↓ crea</span>
+                    <span class="arrow">↓ crea (con constructor)</span>
                     <div class="diagram-box">OBJETO</div>
                     <span class="arrow">↓ puede estar dentro de</span>
                     <div class="diagram-box">List&lt;OBJETO&gt;</div>
@@ -427,9 +434,9 @@
 
                 <div class="check">
                     <span class="box-title">✓ Meta de esta guía</span>
-                    Al finalizar podrás crear una clase pública, crear objetos de ella,
-                    almacenar varios objetos en un <code>List</code> y recorrerlos con
-                    <code>foreach</code>.
+                    Al finalizar podrás crear una clase pública con constructores, instanciar objetos,
+                    almacenarlos en un <code>List</code>, recorrerlos con <code>foreach</code>
+                    y aplicar herencia y polimorfismo.
                 </div>
             </div>
         </section>
@@ -475,7 +482,16 @@
                     &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f0a202;">public int</span> Edad;<br>
                     &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f0a202;">public double</span> Nota;<br>
                     <br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #5f6b76;">// 3. Métodos (Acciones o comportamientos
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #5f6b76;">// 3. Constructores (Inicializan el
+                        objeto)</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f0a202;">public</span> <span
+                        style="color: #2457a6; font-weight: bold;">Estudiante</span>() { }<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f0a202;">public</span> <span
+                        style="color: #2457a6; font-weight: bold;">Estudiante</span>(<span
+                        style="color: #f0a202;">string</span> nombre, <span style="color: #f0a202;">int</span> edad,
+                    <span style="color: #f0a202;">double</span> nota) { ... }<br>
+                    <br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #5f6b76;">// 4. Métodos (Acciones o comportamientos
                         opcionales)</span><br>
                     &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f0a202;">public void</span> <span
                         style="color: #2457a6; font-weight: bold;">MostrarDatos</span>() { ... }<br>
@@ -501,6 +517,10 @@
                                 <td>Variables internas que almacenarán la información de cada objeto creado.</td>
                             </tr>
                             <tr>
+                                <td><code>Constructores</code></td>
+                                <td>Métodos especiales para crear el objeto vacío o con sus datos iniciales.</td>
+                            </tr>
+                            <tr>
                                 <td><code>Llaves { }</code></td>
                                 <td>Delimitan el bloque de código que pertenece exclusivamente a la estructura de la
                                     clase.</td>
@@ -509,7 +529,7 @@
                     </table>
                 </div>
 
-                <h3>Primera clase pública</h3>
+                <h3>Primera clase pública (con constructor vacío y con parámetros)</h3>
 
                 <div class="code-title">C# 5 — Estudiante.cs</div>
                 <pre><code>public class Estudiante
@@ -517,12 +537,26 @@
     public string Nombre;
     public int Edad;
     public double Nota;
+
+    // Constructor sin parámetros
+    public Estudiante()
+    {
+    }
+
+    // Constructor con parámetros según sus propiedades
+    public Estudiante(string nombre, int edad, double nota)
+    {
+        Nombre = nombre;
+        Edad = edad;
+        Nota = nota;
+    }
 }</code></pre>
 
                 <div class="check">
                     <span class="box-title">✓ Observa</span>
-                    <code>public class Estudiante</code> significa que estamos declarando
-                    una clase pública llamada <code>Estudiante</code>.
+                    <code>public class Estudiante</code> declara la clase pública y ofrece tanto el
+                    constructor sin parámetros <code>Estudiante()</code> como el constructor parametrizado
+                    <code>Estudiante(string nombre, int edad, double nota)</code>.
                 </div>
             </div>
         </section>
@@ -546,10 +580,14 @@
                     </div>
                 </div>
 
-                <h3>Crear nuestro primer objeto</h3>
+                <h3>Crear nuestro primer objeto (ambas formas)</h3>
 
                 <div class="code-title">C# 5</div>
-                <pre><code>Estudiante estudiante1 = new Estudiante();</code></pre>
+                <pre><code>// 1. Usando el constructor sin parámetros
+Estudiante estudiante1 = new Estudiante();
+
+// 2. Usando el constructor con parámetros
+Estudiante estudiante2 = new Estudiante("Luis", 20, 12);</code></pre>
 
                 <p>Observa los nombres cuidadosamente:</p>
 
@@ -575,8 +613,8 @@
                                 <td>Crea una nueva instancia.</td>
                             </tr>
                             <tr>
-                                <td><code>Estudiante()</code></td>
-                                <td>Construye una instancia de la clase.</td>
+                                <td><code>Estudiante()</code> / <code>Estudiante(...)</code></td>
+                                <td>Construye la instancia vacía o inicializada con valores.</td>
                             </tr>
                         </tbody>
                     </table>
@@ -609,7 +647,7 @@ public double Nota;</code></pre>
                     Cada objeto tendrá sus propios valores.
                 </p>
 
-                <h3>Asignar datos al objeto</h3>
+                <h3>Asignar datos al objeto (constructor sin parámetros)</h3>
 
                 <pre><code>Estudiante estudiante1 = new Estudiante();
 
@@ -626,18 +664,16 @@ estudiante1.Nota = 16;</code></pre>
                     </p>
                 </div>
 
-                <h3>Crear otro objeto</h3>
+                <h3>Crear otro objeto (constructor con parámetros)</h3>
 
-                <pre><code>Estudiante estudiante2 = new Estudiante();
-
-estudiante2.Nombre = "Luis";
-estudiante2.Edad = 20;
-estudiante2.Nota = 12;</code></pre>
+                <pre><code>// Se asignan todos los atributos en una sola línea
+Estudiante estudiante2 = new Estudiante("Luis", 20, 12);</code></pre>
 
                 <div class="check">
                     <span class="box-title">✓ Comprueba</span>
                     Los dos objetos pertenecen a la misma clase, pero contienen
-                    <strong>datos diferentes</strong>.
+                    <strong>datos diferentes</strong>. Puedes llenar sus atributos paso a paso o
+                    directamente al construirlos.
                 </div>
             </div>
         </section>
@@ -648,11 +684,12 @@ estudiante2.Nota = 12;</code></pre>
                 <h2>Entendiendo <code>new</code></h2>
 
                 <p>
-                    La palabra <code>new</code> indica que queremos crear una nueva instancia.
+                    La palabra <code>new</code> indica que queremos crear una nueva instancia
+                    invocando alguno de los constructores de la clase.
                 </p>
 
                 <pre><code>Estudiante estudiante1 = new Estudiante();
-Estudiante estudiante2 = new Estudiante();</code></pre>
+Estudiante estudiante2 = new Estudiante("Luis", 20, 12);</code></pre>
 
                 <div class="diagram">
                     <div class="diagram-box">Estudiante</div>
@@ -678,9 +715,63 @@ Estudiante estudiante2 = new Estudiante();</code></pre>
             </div>
         </section>
 
-        <section id="metodos">
+        <section id="constructores">
             <div class="card">
                 <span class="section-number">05</span>
+                <h2>Constructores: sin parámetros y con parámetros</h2>
+
+                <p>
+                    Un <strong>constructor</strong> es un bloque especial dentro de la clase que
+                    lleva el <strong>mismo nombre que la clase</strong> y no tiene tipo de retorno.
+                    Se ejecuta automáticamente cuando usamos <code>new</code>.
+                </p>
+
+                <div class="code-title">C# 5 — Sobrecarga de constructores</div>
+                <pre><code>public class Estudiante
+{
+    public string Nombre;
+    public int Edad;
+    public double Nota;
+
+    // 1. Constructor sin parámetros (por defecto)
+    public Estudiante()
+    {
+    }
+
+    // 2. Constructor con parámetros según sus propiedades
+    public Estudiante(string nombre, int edad, double nota)
+    {
+        Nombre = nombre;
+        Edad = edad;
+        Nota = nota;
+    }
+}</code></pre>
+
+                <div class="two-col">
+                    <div class="tip">
+                        <span class="box-title">🔹 Sin parámetros</span>
+                        <code>new Estudiante()</code> crea el objeto vacío para asignar sus
+                        propiedades después línea por línea.
+                    </div>
+                    <div class="check">
+                        <span class="box-title">🔹 Con parámetros</span>
+                        <code>new Estudiante("Ana", 19, 16)</code> crea e inicializa el objeto
+                        completo en una sola instrucción.
+                    </div>
+                </div>
+
+                <div class="warning">
+                    <span class="box-title">⚠️ Regla importante en C#</span>
+                    Si escribes un constructor con parámetros en tu clase, C# deja de generar
+                    automáticamente el constructor vacío. Por eso, si quieres seguir usando
+                    <code>new Estudiante()</code>, debes escribirlo explícitamente.
+                </div>
+            </div>
+        </section>
+
+        <section id="metodos">
+            <div class="card">
+                <span class="section-number">06</span>
                 <h2>Un comportamiento: los métodos</h2>
 
                 <p>
@@ -699,6 +790,19 @@ Estudiante estudiante2 = new Estudiante();</code></pre>
     public int Edad;
     public double Nota;
 
+    // Constructor sin parámetros
+    public Estudiante()
+    {
+    }
+
+    // Constructor con parámetros
+    public Estudiante(string nombre, int edad, double nota)
+    {
+        Nombre = nombre;
+        Edad = edad;
+        Nota = nota;
+    }
+
     public void MostrarDatos()
     {
         Console.WriteLine("Nombre: " + Nombre);
@@ -709,32 +813,28 @@ Estudiante estudiante2 = new Estudiante();</code></pre>
 
                 <h3>Utilizar el método</h3>
 
-                <pre><code>Estudiante estudiante1 = new Estudiante();
-
+                <pre><code>// Con constructor sin parámetros
+Estudiante estudiante1 = new Estudiante();
 estudiante1.Nombre = "Ana";
 estudiante1.Edad = 19;
 estudiante1.Nota = 16;
+estudiante1.MostrarDatos();
 
-estudiante1.MostrarDatos();</code></pre>
+// Con constructor con parámetros
+Estudiante estudiante2 = new Estudiante("Luis", 20, 12);
+estudiante2.MostrarDatos();</code></pre>
 
                 <div class="tip">
                     <span class="box-title">💡 Observa la diferencia</span>
                     <strong>Atributos</strong> representan información.
                     <strong>Métodos</strong> representan acciones o comportamientos.
                 </div>
-
-                <div class="warning">
-                    <span class="box-title">⚠️ No te adelantes</span>
-                    En esta primera aproximación no necesitamos todavía profundizar en
-                    encapsulamiento, propiedades, herencia o polimorfismo.
-                    Primero hay que dominar la relación clase → objeto.
-                </div>
             </div>
         </section>
 
         <section id="list">
             <div class="card">
-                <span class="section-number">06</span>
+                <span class="section-number">07</span>
                 <h2>Una lista de objetos</h2>
 
                 <p>
@@ -779,17 +879,14 @@ estudiantes.Add(estudiante2);</code></pre>
                 <pre><code>List&lt;Estudiante&gt; estudiantes =
     new List&lt;Estudiante&gt;();
 
+// Creando con constructor sin parámetros
 Estudiante estudiante1 = new Estudiante();
-
 estudiante1.Nombre = "Ana";
 estudiante1.Edad = 19;
 estudiante1.Nota = 16;
 
-Estudiante estudiante2 = new Estudiante();
-
-estudiante2.Nombre = "Luis";
-estudiante2.Edad = 20;
-estudiante2.Nota = 12;
+// Creando con constructor con parámetros
+Estudiante estudiante2 = new Estudiante("Luis", 20, 12);
 
 estudiantes.Add(estudiante1);
 estudiantes.Add(estudiante2);</code></pre>
@@ -798,7 +895,7 @@ estudiantes.Add(estudiante2);</code></pre>
 
         <section id="foreach">
             <div class="card">
-                <span class="section-number">07</span>
+                <span class="section-number">08</span>
                 <h2>Recorrer objetos con <code>foreach</code></h2>
 
                 <p>
@@ -864,7 +961,7 @@ estudiantes.Add(estudiante2);</code></pre>
 
         <section id="recorrido">
             <div class="card">
-                <span class="section-number">08</span>
+                <span class="section-number">09</span>
                 <h2>Corrida en frío: clase + objeto + List + foreach</h2>
 
                 <p>
@@ -876,11 +973,10 @@ estudiantes.Add(estudiante2);</code></pre>
 
 Estudiante estudiante1 = new Estudiante();
 estudiante1.Nombre = "Ana";
+estudiante1.Edad = 19;
 estudiante1.Nota = 16;
 
-Estudiante estudiante2 = new Estudiante();
-estudiante2.Nombre = "Luis";
-estudiante2.Nota = 12;
+Estudiante estudiante2 = new Estudiante("Luis", 20, 12);
 
 estudiantes.Add(estudiante1);
 estudiantes.Add(estudiante2);
@@ -930,7 +1026,7 @@ foreach (Estudiante estudiante in estudiantes)
 
         <section id="indice">
             <div class="card">
-                <span class="section-number">09</span>
+                <span class="section-number">10</span>
                 <h2>Acceder a un objeto por posición</h2>
 
                 <p>
@@ -964,30 +1060,42 @@ Console.WriteLine(estudiante.Nombre);</code></pre>
 
         <section id="ejercicio">
             <div class="card">
-                <span class="section-number">10</span>
+                <span class="section-number">11</span>
                 <h2>Ejercicio guiado</h2>
 
                 <p>
-                    Vamos a construir una pequeña lista de productos.
+                    Vamos a construir una pequeña lista de productos aplicando ambos constructores.
                 </p>
 
-                <h3>Paso 1 — Crear la clase</h3>
+                <h3>Paso 1 — Crear la clase (con constructor vacío y con parámetros)</h3>
 
                 <pre><code>public class Producto
 {
     public string Nombre;
     public double Precio;
+
+    // Constructor sin parámetros
+    public Producto()
+    {
+    }
+
+    // Constructor con parámetros según sus propiedades
+    public Producto(string nombre, double precio)
+    {
+        Nombre = nombre;
+        Precio = precio;
+    }
 }</code></pre>
 
                 <h3>Paso 2 — Crear dos objetos</h3>
 
-                <pre><code>Producto producto1 = new Producto();
+                <pre><code>// Usando constructor sin parámetros
+Producto producto1 = new Producto();
 producto1.Nombre = "Teclado";
 producto1.Precio = 25;
 
-Producto producto2 = new Producto();
-producto2.Nombre = "Mouse";
-producto2.Precio = 15;</code></pre>
+// Usando constructor con parámetros
+Producto producto2 = new Producto("Mouse", 15);</code></pre>
 
                 <h3>Paso 3 — Crear la lista</h3>
 
@@ -1009,21 +1117,22 @@ productos.Add(producto2);</code></pre>
 
                 <div class="check">
                     <span class="box-title">✓ Reto</span>
-                    Agrega un tercer producto y consigue que aparezca automáticamente
-                    al recorrer la lista. No cambies el <code>foreach</code>.
+                    Agrega un tercer producto usando el constructor con parámetros y consigue
+                    que aparezca automáticamente al recorrer la lista. No cambies el <code>foreach</code>.
                 </div>
 
                 <div class="mini-task">
                     <strong>🔥 Reto adicional:</strong>
-                    agrega un atributo <code>int Stock</code> a la clase y muestra también
-                    el stock de cada producto.
+                    agrega un atributo <code>int Stock</code> a la clase, actualiza el constructor
+                    con parámetros para recibir también <code>int stock</code> y muestra el stock
+                    de cada producto.
                 </div>
             </div>
         </section>
 
         <section id="errores">
             <div class="card">
-                <span class="section-number">11</span>
+                <span class="section-number">12</span>
                 <h2>Errores frecuentes</h2>
 
                 <div class="warning">
@@ -1036,6 +1145,13 @@ productos.Add(producto2);</code></pre>
                     <span class="box-title">❌ Olvidar <code>new</code></span>
                     Para crear una instancia:
                     <code>Estudiante estudiante1 = new Estudiante();</code>
+                </div>
+
+                <div class="warning">
+                    <span class="box-title">❌ Olvidar el constructor sin parámetros al agregar uno parametrizado</span>
+                    Si defines <code>public Estudiante(string nombre, int edad, double nota)</code> y
+                    también quieres usar <code>new Estudiante()</code>, recuerda declarar
+                    <code>public Estudiante() { }</code>.
                 </div>
 
                 <div class="warning">
@@ -1053,14 +1169,284 @@ productos.Add(producto2);</code></pre>
             </div>
         </section>
 
+        <section id="herencia">
+            <div class="card">
+                <span class="section-number">13</span>
+                <h2>Herencia en C# 5</h2>
+
+                <p>
+                    La <strong>herencia</strong> permite crear una nueva clase (llamada
+                    <strong>clase derivada</strong> o <strong>hija</strong>) a partir de una clase
+                    existente (llamada <strong>clase base</strong> o <strong>padre</strong>).
+                </p>
+
+                <p>
+                    La clase hija hereda automáticamente todos los atributos y métodos públicos
+                    o protegidos de la clase padre, evitando repetir código y permitiendo
+                    especializar comportamientos. En C#, la herencia se indica con dos puntos (<code>:</code>).
+                </p>
+
+                <div class="diagram">
+                    <div class="diagram-box">Clase Base: Persona</div>
+                    <span class="arrow">↓ hereda ( : )</span>
+                    <div class="two-col">
+                        <div class="diagram-box">Estudiante : Persona</div>
+                        <div class="diagram-box">Profesor : Persona</div>
+                    </div>
+                </div>
+
+                <h3>Palabras clave esenciales en herencia</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Elemento</th>
+                                <th>Función</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>:</code> (dos puntos)</td>
+                                <td>Indica que una clase hereda de otra (ejemplo:
+                                    <code>class Estudiante : Persona</code>).</td>
+                            </tr>
+                            <tr>
+                                <td><code>protected</code></td>
+                                <td>Permite que un atributo o método sea visible en la clase padre y en sus clases
+                                    hijas, pero oculto fuera de ellas.</td>
+                            </tr>
+                            <tr>
+                                <td><code>base</code></td>
+                                <td>Llama al constructor o a los métodos de la clase padre desde la clase hija.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Ejemplo práctico: Clase base <code>Persona</code> y clase hija <code>EstudianteBecado</code></h3>
+
+                <div class="code-title">C# 5 — Herencia.cs</div>
+                <pre><code>// Clase Base (Padre)
+public class Persona
+{
+    public string Nombre;
+    public int Edad;
+
+    // Constructor sin parámetros
+    public Persona()
+    {
+    }
+
+    // Constructor con parámetros según sus propiedades
+    public Persona(string nombre, int edad)
+    {
+        Nombre = nombre;
+        Edad = edad;
+    }
+
+    public void Saludar()
+    {
+        Console.WriteLine("Hola, soy " + Nombre + " y tengo " + Edad + " años.");
+    }
+}
+
+// Clase Derivada (Hija) que hereda de Persona
+public class EstudianteBecado : Persona
+{
+    public double PorcentajeBeca;
+
+    // Constructor sin parámetros
+    public EstudianteBecado()
+    {
+    }
+
+    // Constructor con parámetros: envía nombre y edad al padre con ': base(...)'
+    public EstudianteBecado(string nombre, int edad, double porcentajeBeca)
+        : base(nombre, edad)
+    {
+        PorcentajeBeca = porcentajeBeca;
+    }
+
+    public void MostrarBeca()
+    {
+        Console.WriteLine("Estudiante: " + Nombre + " | Beca: " + PorcentajeBeca + "%");
+    }
+}</code></pre>
+
+                <h3>Uso en el programa principal</h3>
+
+                <pre><code>// Instancia con constructor sin parámetros
+EstudianteBecado becado1 = new EstudianteBecado();
+becado1.Nombre = "Carla";        // Heredado de Persona
+becado1.Edad = 20;               // Heredado de Persona
+becado1.PorcentajeBeca = 80;     // Propio de EstudianteBecado
+
+// Instancia con constructor con parámetros
+EstudianteBecado becado2 = new EstudianteBecado("Diego", 21, 100);
+
+becado1.Saludar();       // Método heredado de Persona
+becado2.MostrarBeca();   // Método propio de EstudianteBecado</code></pre>
+
+                <div class="tip">
+                    <span class="box-title">💡 Regla de oro de la herencia</span>
+                    La herencia representa una relación <strong>"es un"</strong>:
+                    un <code>EstudianteBecado</code> <strong>es una</strong> <code>Persona</code>.
+                    Además, en C# una clase solo puede heredar de una única clase base.
+                </div>
+            </div>
+        </section>
+
+        <section id="polimorfismo">
+            <div class="card">
+                <span class="section-number">14</span>
+                <h2>Polimorfismo en C# 5</h2>
+
+                <p>
+                    El <strong>polimorfismo</strong> (del griego <em>"muchas formas"</em>) es la capacidad
+                    que tienen distintos objetos de responder de manera diferente a una misma
+                    llamada de método.
+                </p>
+
+                <p>
+                    En C#, el polimorfismo con herencia se logra mediante la <strong>sobrescritura de métodos</strong>
+                    utilizando las palabras clave <code>virtual</code> y <code>override</code>.
+                </p>
+
+                <div class="step">
+                    <span class="step-number">1</span>
+                    <strong><code>virtual</code></strong>: se coloca en el método de la <strong>clase base</strong>
+                    para autorizar que las clases hijas cambien su comportamiento.
+                </div>
+
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <strong><code>override</code></strong>: se coloca en el método de la <strong>clase hija</strong>
+                    para proporcionar su propia versión del método heredado.
+                </div>
+
+                <h3>Ejemplo práctico: <code>virtual</code> y <code>override</code></h3>
+
+                <div class="code-title">C# 5 — Polimorfismo.cs</div>
+                <pre><code>public class Persona
+{
+    public string Nombre;
+
+    // Constructor sin parámetros
+    public Persona()
+    {
+    }
+
+    // Constructor con parámetros
+    public Persona(string nombre)
+    {
+        Nombre = nombre;
+    }
+
+    // 'virtual' permite que las clases hijas redefinan este método
+    public virtual void Presentarse()
+    {
+        Console.WriteLine("Hola, soy una persona llamada " + Nombre + ".");
+    }
+}
+
+public class Alumno : Persona
+{
+    public string Carrera;
+
+    // Constructor sin parámetros
+    public Alumno()
+    {
+    }
+
+    // Constructor con parámetros
+    public Alumno(string nombre, string carrera) : base(nombre)
+    {
+        Carrera = carrera;
+    }
+
+    // 'override' cambia el comportamiento para Alumno
+    public override void Presentarse()
+    {
+        Console.WriteLine("Soy el alumno " + Nombre + " y estudio " + Carrera + ".");
+    }
+}
+
+public class Docente : Persona
+{
+    public string Materia;
+
+    // Constructor sin parámetros
+    public Docente()
+    {
+    }
+
+    // Constructor con parámetros
+    public Docente(string nombre, string materia) : base(nombre)
+    {
+        Materia = materia;
+    }
+
+    // 'override' cambia el comportamiento para Docente
+    public override void Presentarse()
+    {
+        Console.WriteLine("Soy el docente " + Nombre + " y dicto " + Materia + ".");
+    }
+}</code></pre>
+
+                <h3>Polimorfismo combinado con <code>List&lt;Persona&gt;</code> y <code>foreach</code></h3>
+
+                <p>
+                    Gracias al polimorfismo, podemos guardar objetos de distintas clases hijas dentro
+                    de una misma lista del tipo padre (<code>List&lt;Persona&gt;</code>). Al recorrerla con
+                    <code>foreach</code>, C# ejecutará automáticamente la versión correcta de
+                    <code>Presentarse()</code> según cada objeto:
+                </p>
+
+                <pre><code>List&lt;Persona&gt; comunidad = new List&lt;Persona&gt;();
+
+// Usando constructor sin parámetros
+Alumno alumno1 = new Alumno();
+alumno1.Nombre = "Ana";
+alumno1.Carrera = "Informática";
+
+// Usando constructores con parámetros
+Docente docente1 = new Docente("Roberto", "Programación en C#");
+Persona visitante1 = new Persona("Carlos");
+
+comunidad.Add(alumno1);
+comunidad.Add(docente1);
+comunidad.Add(visitante1);
+
+foreach (Persona p in comunidad)
+{
+    // Cada objeto responde a su manera al mismo método
+    p.Presentarse();
+}</code></pre>
+
+                <div class="code-title">Salida en consola</div>
+                <pre><code>Soy el alumno Ana y estudio Informática.
+Soy el docente Roberto y dicto Programación en C#.
+Hola, soy una persona llamada Carlos.</code></pre>
+
+                <div class="remember">
+                    <span class="box-title">🧠 Comparación rápida</span>
+                    <strong>Herencia</strong> = compartir estructura y código de una clase padre a una hija
+                    (<code>:</code>, <code>base</code>).<br>
+                    <strong>Polimorfismo</strong> = ejecutar el mismo método con distinto comportamiento según el tipo
+                    real del objeto (<code>virtual</code>, <code>override</code>).
+                </div>
+            </div>
+        </section>
+
         <section id="resumen">
             <div class="card">
-                <span class="section-number">12</span>
+                <span class="section-number">15</span>
                 <h2>Resumen visual</h2>
 
                 <div class="diagram">
                     <div class="diagram-box">CLASE</div>
-                    <p><strong>Estudiante</strong></p>
+                    <p><strong>Estudiante</strong> (con constructores vacío y parametrizado)</p>
 
                     <span class="arrow">↓ new</span>
 
@@ -1080,33 +1466,38 @@ productos.Add(producto2);</code></pre>
 
                     <div class="diagram-box">List&lt;Estudiante&gt;</div>
 
-                    <span class="arrow">↓ foreach</span>
+                    <span class="arrow">↓ foreach + Herencia + Polimorfismo</span>
 
-                    <p>Recorremos cada objeto.</p>
+                    <p>Recorremos cada objeto y ejecutamos su comportamiento específico.</p>
                 </div>
 
-                <h3>Las 7 ideas que debes recordar</h3>
+                <h3>Las 10 ideas que debes recordar</h3>
 
                 <ol>
                     <li>Una <strong>clase</strong> es un molde.</li>
                     <li>Un <strong>objeto</strong> es una instancia de una clase.</li>
-                    <li><code>new</code> crea una nueva instancia.</li>
+                    <li><code>new</code> crea una nueva instancia invocando un constructor.</li>
+                    <li>Los <strong>constructores</strong> pueden ser sin parámetros o con parámetros según las
+                        propiedades de la clase.</li>
                     <li>Los objetos tienen sus propios datos.</li>
                     <li>Una clase puede tener atributos y métodos.</li>
                     <li><code>List&lt;Estudiante&gt;</code> puede almacenar objetos <code>Estudiante</code>.</li>
                     <li><code>foreach</code> permite recorrer cada objeto de la lista.</li>
+                    <li>La <strong>herencia</strong> (<code>:</code> y <code>base</code>) permite reutilizar atributos y
+                        métodos de una clase base en una clase derivada.</li>
+                    <li>El <strong>polimorfismo</strong> (<code>virtual</code> y <code>override</code>) permite que cada
+                        clase hija responda de forma distinta al mismo método.</li>
                 </ol>
 
                 <div class="remember">
                     <span class="box-title">🧠 Fórmula mental</span>
-                    <strong>Clase → new → Objeto → List → foreach</strong>
+                    <strong>Clase → Constructor → new → Objeto → List → foreach → Herencia &amp; Polimorfismo</strong>
                 </div>
 
                 <div class="check">
-                    <span class="box-title">✓ Antes de pasar al siguiente tema</span>
-                    Si puedes explicar esa fórmula con tus propias palabras y hacer una
-                    corrida en frío de un ejemplo como los anteriores, ya tienes la base
-                    necesaria para continuar posteriormente con temas más avanzados.
+                    <span class="box-title">✓ ¡Excelente trabajo!</span>
+                    Con estos fundamentos dominas los pilares esenciales de la Programación Orientada
+                    a Objetos en C# 5.
                 </div>
             </div>
         </section>
@@ -1114,7 +1505,7 @@ productos.Add(producto2);</code></pre>
     </main>
 
     <footer>
-        Manual didáctico · C# 5 · Clases públicas, objetos, List y foreach
+        Manual didáctico · C# 5 · Clases, Objetos, Constructores, Herencia y Polimorfismo
     </footer>
 
 </body>
