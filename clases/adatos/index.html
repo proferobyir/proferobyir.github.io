@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Profesor Robyir Loreto">
+    <title>Manual Completo: De Cero a Experto Analista de Datos con Power BI</title>
+    <style>
+        /* Variables de Diseño - Estética Limpia y Contenedores Tipo Carbon */
+        :root {
+            --bg-body: #f4f6f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --primary: #0f172a;
+            --accent: #eab308;
+            /* Dorado Power BI */
+            --accent-dark: #ca8a04;
+            --border-color: #e2e8f0;
+            --code-bg: #1e1e1e;
+            /* Carbon Dark */
+            --code-text: #d4d4d4;
+            --code-keyword: #569cd6;
+            --code-func: #dcdcaa;
+            --code-string: #ce9178;
+            --code-comment: #6a9955;
+            --info-bg: #eff6ff;
+            --info-border: #3b82f6;
+            --warn-bg: #fefce8;
+            --warn-border: #eab308;
+        }
+
+        /* Reset y Base */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.65;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Cabecera Superior */
+        header {
+            background-color: var(--primary);
+            color: #ffffff;
+            padding: 1.5rem 2rem;
+            border-bottom: 4px solid var(--accent);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-title h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .header-title p {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+        }
+
+        .badge-pbi {
+            background-color: var(--accent);
+            color: var(--primary);
+            padding: 0.35rem 0.85rem;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        /* Contenedor Principal Layout (Mobile-First Grid) */
+        .layout-wrapper {
+            display: grid;
+            grid-template-columns: 1fr;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1;
+        }
+
+        /* Navegación Lateral */
+        nav.sidebar {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem;
+        }
+
+        nav.sidebar h2 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-list a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 0.92rem;
+            font-weight: 500;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            display: block;
+            transition: background-color 0.2s, color 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-list a:hover {
+            background-color: #f1f5f9;
+            border-left-color: var(--accent);
+            color: var(--primary);
+        }
+
+        /* Contenido Principal */
+        main.content {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        /* Tarjetas de Módulos */
+        section.module-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1.75rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            scroll-margin-top: 90px;
+        }
+
+        .module-header {
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .module-step {
+            background-color: var(--primary);
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 4px;
+        }
+
+        .module-header h2 {
+            font-size: 1.35rem;
+            color: var(--primary);
+        }
+
+        h3 {
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin: 1.25rem 0 0.5rem 0;
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: var(--text-main);
+        }
+
+        /* Listas Estructuradas */
+        ul.custom-list,
+        ol.custom-list {
+            margin-left: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        ul.custom-list li,
+        ol.custom-list li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Cajas de Alerta / Consejos del Profesor */
+        .callout {
+            padding: 1rem 1.25rem;
+            border-radius: 6px;
+            margin: 1.25rem 0;
+            border-left: 4px solid;
+        }
+
+        .callout-info {
+            background-color: var(--info-bg);
+            border-color: var(--info-border);
+        }
+
+        .callout-warn {
+            background-color: var(--warn-bg);
+            border-color: var(--warn-border);
+        }
+
+        .callout-title {
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+            display: block;
+            color: var(--primary);
+        }
+
+        /* Contenedor de Código Estilo Carbon */
+        .code-container {
+            background-color: var(--code-bg);
+            border-radius: 8px;
+            margin: 1.25rem 0;
+            overflow: hidden;
+            border: 1px solid #333333;
+        }
+
+        .code-header {
+            background-color: #2d2d2d;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d3d;
+        }
+
+        .window-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+        }
+
+        .dot-red {
+            background-color: #ff5f56;
+        }
+
+        .dot-yellow {
+            background-color: #ffbd2e;
+        }
+
+        .dot-green {
+            background-color: #27c93f;
+        }
+
+        .code-lang {
+            color: #9ca3af;
+            font-size: 0.75rem;
+            font-family: monospace;
+            text-transform: uppercase;
+        }
+
+        pre {
+            padding: 1rem;
+            overflow-x: auto;
+            color: var(--code-text);
+            font-family: "Fira Code", Consolas, Monaco, "Andale Mono", monospace;
+            font-size: 0.88rem;
+            line-height: 1.5;
+        }
+
+        .kw {
+            color: var(--code-keyword);
+            font-weight: bold;
+        }
+
+        .fn {
+            color: var(--code-func);
+        }
+
+        .str {
+            color: var(--code-string);
+        }
+
+        .com {
+            color: var(--code-comment);
+            font-style: italic;
+        }
+
+        /* Tablas de Datos de Ejemplo */
+        .table-responsive {
+            overflow-x: auto;
+            margin: 1.25rem 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        th,
+        td {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #f8fafc;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        tr:nth-child(even) {
+            background-color: #fcfcfc;
+        }
+
+        /* Diagrama Visual CSS (Esquema Estrella) */
+        .star-schema-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.5rem;
+            background-color: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 8px;
+            margin: 1.25rem 0;
+        }
+
+        .schema-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        .table-entity {
+            border: 2px solid var(--primary);
+            border-radius: 6px;
+            background: #ffffff;
+            min-width: 180px;
+            overflow: hidden;
+        }
+
+        .table-entity.fact {
+            border-color: var(--accent-dark);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .entity-title {
+            background-color: var(--primary);
+            color: #ffffff;
+            padding: 0.4rem 0.75rem;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .table-entity.fact .entity-title {
+            background-color: var(--accent);
+            color: var(--primary);
+        }
+
+        .entity-fields {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.8rem;
+            font-family: monospace;
+            list-style: none;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--primary);
+            color: #94a3b8;
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.85rem;
+            margin-top: auto;
+        }
+
+        /* Media Query para Escritorio */
+        @media (min-width: 900px) {
+            .layout-wrapper {
+                grid-template-columns: 280px 1fr;
+                gap: 1.5rem;
+                padding: 1.5rem;
+            }
+
+            nav.sidebar {
+                border: 1px solid var(--border-color);
+                border-radius: 10px;
+                position: sticky;
+                top: 95px;
+                height: fit-content;
+            }
+
+            main.content {
+                padding: 0;
+            }
+        }
+
+        /* Estilos de Impresión */
+        @media print {
+
+            header,
+            nav.sidebar,
+            footer {
+                display: none;
+            }
+
+            body {
+                background-color: #ffffff;
+                color: #000000;
+            }
+
+            .layout-wrapper {
+                display: block;
+            }
+
+            section.module-card {
+                border: 1px solid #000000;
+                box-shadow: none;
+                break-inside: avoid;
+                margin-bottom: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-title">
+            <h1>Ruta de Formación: Analista de Datos Experto</h1>
+            <p>De los fundamentos estadísticos al modelado avanzado y DAX en Power BI</p>
+        </div>
+        <span class="badge-pbi">Power BI Masterclass</span>
+    </header>
+
+    <div class="layout-wrapper">
+        <!-- Índice de Navegación Progresiva -->
+        <nav class="sidebar" aria-label="Índice del manual">
+            <h2>Secuencia de Aprendizaje</h2>
+            <ul class="nav-list">
+                <li><a href="#mod-1">1. Mentalidad del Analista de Datos</a></li>
+                <li><a href="#mod-2">2. Tipos de Datos y Limpieza (ETL)</a></li>
+                <li><a href="#mod-3">3. Power Query y Lenguaje M</a></li>
+                <li><a href="#mod-4">4. Modelado Dimensional (Esquema Estrella)</a></li>
+                <li><a href="#mod-5">5. Fundamentos de DAX (Columnas vs Medidas)</a></li>
+                <li><a href="#mod-6">6. DAX Avanzado (CALCULATE e Inteligencia de Tiempo)</a></li>
+                <li><a href="#mod-7">7. Visualización Efectiva y Storytelling</a></li>
+                <li><a href="#mod-8">8. Caso Práctico Final Integrador</a></li>
+            </ul>
+        </nav>
+
+        <!-- Contenido Didáctico Paso a Paso -->
+        <main class="content">
+
+            <!-- MÓDULO 1 -->
+            <section id="mod-1" class="module-card">
+                <div class="module-header">
+                    <span class="module-step">PASO 01</span>
+                    <h2>Mentalidad del Analista y Ciclo de Vida del Dato</h2>
+                </div>
+                <p>Un analista de datos experto no comienza abriendo Power BI para hacer gráficos bonitos; comienza
+                    entendiendo el <strong>problema de negocio</strong>. Tu trabajo consiste en transformar datos crudos
+                    en decisiones rentables.</p>
+
+                <h3>Los 4 Niveles de Analítica</h3>
+                <ol class="custom-list">
+                    <li><strong>Descriptiva (¿Qué pasó?):</strong> Reportes de ventas mensuales, conteo de clientes,
+                        gastos por departamento.</li>
+                    <li><strong>Diagnóstica (¿Por qué pasó?):</strong> Desglosar una caída de ventas por región,
+                        vendedor o producto defectuoso.</li>
+                    <li><strong>Predictiva (¿Qué pasará?):</strong> Proyecciones de tendencia basadas en datos
+                        históricos.</li>
+                    <li><strong>Prescriptiva (¿Qué debemos hacer?):</strong> Recomendaciones accionables basadas en
+                        escenarios simulados.</li>
+                </ol>
+
+                <div class="callout callout-info">
+                    <span class="callout-title">Concepto Clave: KPI vs. Métrica</span>
+                    Una <strong>métrica</strong> es cualquier número medible (ej. <em>Visitas a la web = 10.000</em>).
+                    Un <strong>KPI (Key Performance Indicator)</strong> es una métrica vinculada directamente a un
+                    objetivo estratégico con una meta clara (ej. <em>Tasa de conversión = 3.5% frente a una meta del
+                        5%</em>).
+                </div>
+            </section>
+
+            <!-- MÓDULO 2 -->
+            <section id="mod-2" class="module-card">
+                <div class="module-header">
+                    <span class="module-step">PASO 02</span>
+                    <h2>Anatomía de los Datos y Proceso ETL</h2>
+                </div>
+                <p>En la vida real, los datos nunca vienen limpios. Vienen en archivos Excel con celdas combinadas,
+                    fechas en formato texto, espacios en blanco ocultos y valores nulos. Aquí aplicamos el proceso
+                    <strong>ETL (Extract, Transform, Load)</strong>.</p>
+
+                <h3>Ejemplo de Tabla Cruda (Sucia) vs. Tabla Tabular (Limpia)</h3>
+                <p>Observa este ejemplo típico de un archivo exportado de un sistema administrativo:</p>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID_Factura</th>
+                                <th>Fecha_Venta</th>
+                                <th>Cliente_Ciudad</th>
+                                <th>Monto_Bruto</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>FAC-001</td>
+                                <td>15/01/2026</td>
+                                <td>Carlos Pérez - Valencia</td>
+                                <td>$ 1.250,50</td>
+                            </tr>
+                            <tr>
+                                <td>FAC-002</td>
+                                <td>2026-01-16</td>
+                                <td>Ana Gómez - Caracas</td>
+                                <td>850.00 USD</td>
+                            </tr>
+                            <tr>
+                                <td>FAC-002</td>
+                                <td>2026-01-16</td>
+                                <td>Ana Gómez - Caracas</td>
+                                <td>850.00 USD</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Diagnóstico de Errores en la Tabla Anterior:</h3>
+                <ul class="custom-list">
+                    <li><strong>Formatos de fecha inconsistentes:</strong> Mezcla de <code>DD/MM/YYYY</code> y
+                        <code>YYYY-MM-DD</code>.</li>
+                    <li><strong>Datos compuestos (No atómicos):</strong> <code>Cliente_Ciudad</code> contiene dos
+                        variables en una sola columna. Deben separarse.</li>
+                    <li><strong>Texto en campos numéricos:</strong> El símbolo <code>$</code> y las siglas
+                        <code>USD</code> impiden realizar sumas matemáticas.</li>
+                    <li><strong>Registros duplicados:</strong> La fila <code>FAC-002</code> está repetida, lo que
+                        inflaría artificialmente los ingresos.</li>
+                </ul>
+            </section>
+
+            <!-- MÓDULO 3 -->
+            <section id="mod-3" class="module-card">
+                <div class="module-header">
+                    <span class="module-step">PASO 03</span>
+                    <h2>Power Query y Lenguaje M (Limpieza Automatizada)</h2>
+                </div>
+                <p><strong>Power Query</strong> es el motor ETL integrado en Power BI Desktop. Cada clic que haces en su
+                    interfaz gráfica genera código en <strong>Lenguaje M</strong>, creando una receta reproducible:
+                    cuando lleguen los datos del próximo mes, solo harás clic en <em>Actualizar</em>.</p>
+
+                <h3>Pasos Secuenciales en Power Query para Limpiar la Tabla Anterior:</h3>
+                <ol class="custom-list">
+                    <li>Ir a <strong>Inicio &gt; Transformar datos</strong> para abrir el Editor de Power Query.</li>
+                    <li>Seleccionar la columna <code>ID_Factura</code> &gt; clic derecho &gt; <strong>Quitar
+                            duplicados</strong>.</li>
+                    <li>Seleccionar <code>Cliente_Ciudad</code> &gt; pestaña <strong>Transformar &gt; Dividir columna
+                            &gt; Por delimitador</strong> (usar <code>" - "</code>). Renombrar a <code>Cliente</code> y
+                        <code>Ciudad</code>.</li>
+                    <li>Seleccionar <code>Monto_Bruto</code> &gt; <strong>Reemplazar valores</strong> (quitar
+                        <code>$</code> y <code>USD</code>) &gt; cambiar tipo de dato a <strong>Número decimal</strong>.
+                    </li>
+                    <li>Seleccionar <code>Fecha_Venta</code> &gt; clic en el icono de tipo de dato &gt; <strong>Usar
+                            configuración regional</strong> para unificar fechas a tipo <strong>Fecha</strong>.</li>
+                </ol>
+
+                <h3>Código M Generado Automáticamente (Vista Avanzada)</h3>
+                <div class="code-container">
+                    <div class="code-header">
+                        <div class="window-dots">
+                            <span class="dot dot-red"></span>
+                            <span class="dot dot-yellow"></span>
+                            <span class="dot dot-green"></span>
+                        </div>
+                        <span class="code-lang">Power Query (Lenguaje M)</span>
+                    </div>
+                    <pre><code><span class="kw">let</span>
+    Origen = Excel.Workbook(File.Contents(<span class="str">"C:\Datos\Ventas_2026.xlsx"</span>), <span class="kw">null</span>, <span class="kw">true</span>),
+    TablaVentas = Origen{[Item=<span class="str">"Ventas"</span>,Kind=<span class="str">"Sheet"</span>]}[Data],
+    Encabezados = Table.PromoteHeaders(TablaVentas, [PromoteAllScalars=<span class="kw">true</span>]),
+    <span class="com">// 1. Eliminar filas duplicadas por ID</span>
+    SinDuplicados = Table.Distinct(Encabezados, {<span class="str">"ID_Factura"</span>}),
+    <span class="com">// 2. Dividir columna compuesta</span>
+    DividirCliente = Table.SplitColumn(SinDuplicados, <span class="str">"Cliente_Ciudad"</span>, 
+        Splitter.SplitTextByDelimiter(<span class="str">" - "</span>, QuoteStyle.Csv), {<span class="str">"Cliente"</span>, <span class="str">"Ciudad"</span>}),
+    <span class="com">// 3. Tipado estricto de datos</span>
+    TipoCambiado = Table.TransformColumnTypes(DividirCliente,{
+        {<span class="str">"Fecha_Venta"</span>, <span class="kw">type</span> date}, 
+        {<span class="str">"Monto_Bruto"</span>, <span class="kw">type</span> number}
+    })
+<span class="kw">in</span>
+    TipoCambiado</code></pre>
+                </div>
+            </section>
+
+            <!-- MÓDULO 4 -->
+            <section id="mod-4" class="module-card">
+                <div class="module-header">
+                    <span class="module-step">PASO 04</span>
+                    <h2>Modelado Dimensional: El Esquema Estrella</h2>
+                </div>
+                <p>El error número uno de los principiantes es cargar una sola tabla gigante con 50 columnas (como una
+                    sábana de Excel) en Power BI. Un analista experto construye un <strong>Modelo en Estrella (Star
+                        Schema)</strong>.</p>
+
+                <h3>Diferencia entre Tablas de Hechos y Dimensiones</h3>
+                <ul class="custom-list">
+                    <li><strong>Tabla de Hechos (Fact Table):</strong> Registra eventos o transacciones que ocurren en
+                        el tiempo (Ventas, Pedidos, Asistencias). Contiene números que se suman/promedian y claves
+                        foráneas (IDs). Es larga (millones de filas) y estrecha (pocas columnas).</li>
+                    <li><strong>Tablas de Dimensiones (Dim Tables):</strong> Describen los sustantivos del negocio
+                        (Quién, Qué, Dónde, Cuándo). Ejemplos: <code>Dim_Clientes</code>, <code>Dim_Productos</code>,
+                        <code>Dim_Calendario</code>. Son cortas y anchas, con una clave primaria única.</li>
+                </ul>
+
+                <!-- Diagrama Visual del Modelo Estrella -->
+                <div class="star-schema-box">
+                    <div class="schema-row">
+                        <div class="table-entity">
+                            <div class="entity-title">Dim_Clientes (1)</div>
+                            <ul class="entity-fields">
+                                <li>🔑 ID_Cliente (PK)</li>
+                                <li>Nombre_Cliente</li>
+                                <li>Ciudad</li>
+                                <li>Segmento</li>
+                            </ul>
+                        </div>
+                        <div class="table-entity">
+                            <div class="entity-title">Dim_Calendario (1)</div>
+                            <ul class="entity-fields">
+                                <li>🔑 Fecha (PK)</li>
+                                <li>Año</li>
+                                <li>Mes_Nombre</li>
+                                <li>Trimestre</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="schema-row">
+                        <div class="table-entity fact">
+                            <div class="entity-title">Fact_Ventas (*) - Centro</div>
+                            <ul class="entity-fields">
+                                <li>🔗 ID_Cliente (FK)</li>
+                                <li>🔗 Fecha_Venta (FK)</li>
+                                <li>🔗 ID_Producto (FK)</li>
+                                <li>Cantidad</li>
+                                <li>Precio_Unitario</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="schema-row">
+                        <div class="table-entity">
+                            <div class="entity-title">Dim_Productos (1)</div>
+                            <ul class="entity-fields">
+                                <li>🔑 ID_Producto (PK)</li>
+                                <li>Nombre_Producto</li>
+                                <li>Categoría</li>
+                                <li>Costo_Unitario</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="callout callout-warn">
+                    <span class="callout-title">Regla de Oro del Modelado</span>
+                    Las relaciones deben ser siempre de <strong>Uno a Muchos (1:*)</strong> desde las Dimensiones hacia
+                    los Hechos, con dirección de filtro único (hacia abajo). Nunca uses relaciones "Muchos a Muchos" ni
+                    filtros bidireccionales sin una justificación técnica avanzada.
+                </div>
+            </section>
+
+            <!-- MÓDULO 5 -->
+            <section id="mod-5" class="module-card">
+                <div class="module-header">
+                    <span class="module-step">PASO 05</span>
+                    <h2>Fundamentos de DAX: Columnas Calculadas vs. Medidas</h2>
+                </div>
+                <p><strong>DAX (Data Analysis Expressions)</strong> es el lenguaje de fórmulas de Power BI. Para
+                    dominarlo, debes distinguir dos conceptos fundamentales:</p>
+
+                <ul class="custom-list">
+                    <li><strong>Columna Calculada:</strong> Se evalúa fila por fila al momento de cargar los datos.
+                        Consume memoria RAM y se guarda físicamente en la tabla. Úsala solo cuando necesites clasificar
+                        datos para ponerlos en un filtro o eje (ej. clasificar clientes en "Alto" o "Bajo" valor).</li>
+                    <li><strong>Medida (Measure):</strong> Es una fórmula dinámica que no ocupa espacio en disco. Se
+                        calcula en tiempo real según los filtros que el usuario seleccione en el reporte (Contexto de
+                        Filtro). <strong>El 90% de tus cálculos deben ser Medidas.</strong></li>
+                </ul>
+
+                <h3>Tus Primeras Medidas Esenciales (Tabla de Medidas)</h3>
+                <div class="code-container">
+                    <div class="code-header">
+                        <div class="window-dots">
+                            <span class="dot dot-red"></span>
+                            <span class="dot dot-yellow"></span>
+                            <span class="dot dot-green"></span>
+                        </div>
+                        <span class="code-lang">DAX Básico</span>
+                    </div>
+                    <pre><code><span class="com">// 1. Suma iterativa fila por fila (Cantidad * Precio)</span>
+Total Ventas = <span class="fn">SUMX</span>(
+    Fact_Ventas, 
+    Fact_Ventas[Cantidad] * Fact_Ventas[Precio_Unitario]
+)
+
+<span class="com">// 2. Conteo único de facturas emitidas</span>
+Cantidad Pedidos = <span class="fn">DISTINCTCOUNT</span>(Fact_Ventas[ID_Factura])
+
+<span class="com">// 3. Ticket Promedio (Usando DIVIDE para evitar errores de división por cero)</span>
+Ticket Promedio = <span class="fn">DIVIDE</span>(
+    [Total Ventas], 
+    [Cantidad Pedidos], 
+    0
+)</code></pre>
+                </div>
+            </section>
+
+            <!-- MÓDULO 6 -->
+            <section id="mod-6" class="module-card">
+                <div class="module-header">
+                    <span class="module-step">PASO 06</span>
+                    <h2>DAX Avanzado: CALCULATE e Inteligencia de Tiempo</h2>
+                </div>
+                <p>La función <code>CALCULATE</code> es la más poderosa de DAX. Es la única función capaz de
+                    <strong>modificar, agregar o eliminar el contexto de filtro</strong> actual de un gráfico.</p>
+
+                <h3>Sintaxis de CALCULATE</h3>
+                <p><code>CALCULATE( &lt;Expresión&gt;, &lt;Filtro 1&gt;, &lt;Filtro 2&gt;, ... )</code></p>
+
+                <div class="code-container">
+                    <div class="code-header">
+                        <div class="window-dots">
+                            <span class="dot dot-red"></span>
+                            <span class="dot dot-yellow"></span>
+                            <span class="dot dot-green"></span>
+                        </div>
+                        <span class="code-lang">DAX Avanzado e Inteligencia de Tiempo</span>
+                    </div>
+                    <pre><code><span class="com">// 1. Filtrar solo ventas de una ciudad específica ignorando otros filtros de ciudad</span>
+Ventas Valencia = <span class="fn">CALCULATE</span>(
+    [Total Ventas],
+    Dim_Clientes[Ciudad] = <span class="str">"Valencia"</span>
+)
+
+<span class="com">// 2. Calcular el % de participación sobre el total global (ALL elimina filtros)</span>
+% Participación Total = <span class="fn">DIVIDE</span>(
+    [Total Ventas],
+    <span class="fn">CALCULATE</span>([Total Ventas], <span class="fn">ALL</span>(Dim_Productos))
+)
+
+<span class="com">// 3. Inteligencia de Tiempo: Ventas del mismo periodo del año anterior (YoY)</span>
+Ventas Año Anterior = <span class="fn">CALCULATE</span>(
+    [Total Ventas],
+    <span class="fn">SAMEPERIODLASTYEAR</span>(Dim_Calendario[Fecha])
+)
+
+<span class="com">// 4. Crecimiento Interanual (%)</span>
+Crecimiento YoY % = <span class="fn">DIVIDE</span>(
+    [Total Ventas] - [Ventas Año Anterior],
+    [Ventas Año Anterior]
+)</code></pre>
+                </div>
+
+                <div class="callout callout-info">
+                    <span class="callout-title">Requisito para Inteligencia de Tiempo</span>
+                    Funciones como <code>SAMEPERIODLASTYEAR</code> o <code>TOTALYTD</code> solo funcionan correctamente
+                    si tienes una tabla <code>Dim_Calendario</code> con fechas continuas (sin días faltantes) marcada
+                    explícitamente como <strong>Tabla de Fechas</strong> en Power BI.
+                </div>
+            </section>
+
+            <!-- MÓDULO 7 -->
+            <section id="mod-7" class="module-card">
+                <div class="module-header">
+                    <span class="module-step">PASO 07</span>
+                    <h2>Visualización de Datos y Storytelling Ejecutivo</h2>
+                </div>
+                <p>Un dashboard lleno de gráficos circulares 3D y colores neón confunde al usuario. Aplica principios de
+                    diseño cognitivo para comunicar hallazgos en menos de 5 segundos.</p>
+
+                <h3>Guía Rápida de Selección de Gráficos</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Objetivo Analítico</th>
+                                <th>Gráfico Recomendado</th>
+                                <th>Qué Evitar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Comparar categorías (ej. Ventas por Vendedor)</td>
+                                <td>Barras Horizontales ordenadas de mayor a menor</td>
+                                <td>Gráficos de torta (pastel) con más de 3 categorías</td>
+                            </tr>
+                            <tr>
+                                <td>Evolución en el tiempo (ej. Tendencia mensual)</td>
+                                <td>Gráfico de Líneas o Áreas</td>
+                                <td>Gráficos de columnas desordenados</td>
+                            </tr>
+                            <tr>
+                                <td>Mostrar KPI principal y meta</td>
+                                <td>Tarjeta (Card) con indicador de variación</td>
+                                <td>Tacómetros (Gauges) que ocupan mucho espacio</td>
+                            </tr>
+                            <tr>
+                                <td>Correlación entre dos variables (ej. Precio vs Cantidad)</td>
+                                <td>Gráfico de Dispersión (Scatter Plot)</td>
+                                <td>Tablas extensas sin formato condicional</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Regla de Distribución Visual (Patrón en Z)</h3>
+                <ul class="custom-list">
+                    <li><strong>Arriba a la izquierda:</strong> Título del reporte y Tarjetas KPI principales (los
+                        números más críticos).</li>
+                    <li><strong>Arriba a la derecha:</strong> Segmentadores de datos (Slicers) para filtrar por Año, Mes
+                        o Región.</li>
+                    <li><strong>Centro:</strong> Gráficos de tendencia temporal y comparativas principales.</li>
+                    <li><strong>Abajo:</strong> Tabla matricial detallada para quienes deseen auditar los números
+                        exactos.</li>
+                </ul>
+            </section>
+
+            <!-- MÓDULO 8 -->
+            <section id="mod-8" class="module-card">
+                <div class="module-header">
+                    <span class="module-step">PASO 08</span>
+                    <h2>Proyecto Práctico Final: Simulador de Ventas</h2>
+                </div>
+                <p>Para consolidar todo lo aprendido y certificarte mentalmente como analista, ejecuta este ejercicio
+                    paso a paso en tu computadora usando Power BI Desktop:</p>
+
+                <ol class="custom-list">
+                    <li><strong>Preparación de Datos:</strong> Crea un archivo Excel con 3 hojas: <code>Ventas</code>
+                        (Fecha, ID_Producto, ID_Cliente, Cantidad), <code>Productos</code> (ID_Producto, Nombre,
+                        Categoría, Precio, Costo) y <code>Clientes</code> (ID_Cliente, Nombre, País).</li>
+                    <li><strong>Ingesta y Limpieza (Power Query):</strong> Conecta Power BI al Excel. Verifica que no
+                        existan valores nulos, asigna los tipos de datos exactos (Moneda, Entero, Fecha) y deshabilita
+                        la carga de consultas intermedias innecesarias.</li>
+                    <li><strong>Tabla Calendario en DAX:</strong> Ve a la vista de Datos &gt; <em>Nueva Tabla</em> y
+                        genera tu calendario automático con el siguiente código:</li>
+                </ol>
+
+                <div class="code-container">
+                    <div class="code-header">
+                        <div class="window-dots">
+                            <span class="dot dot-red"></span>
+                            <span class="dot dot-yellow"></span>
+                            <span class="dot dot-green"></span>
+                        </div>
+                        <span class="code-lang">DAX - Generador de Calendario Maestro</span>
+                    </div>
+                    <pre><code>Dim_Calendario = 
+<span class="kw">VAR</span> FechaMin = <span class="fn">MIN</span>(Fact_Ventas[Fecha])
+<span class="kw">VAR</span> FechaMax = <span class="fn">MAX</span>(Fact_Ventas[Fecha])
+<span class="kw">RETURN</span>
+<span class="fn">ADDCOLUMNS</span>(
+    <span class="fn">CALENDAR</span>(FechaMin, FechaMax),
+    <span class="str">"Año"</span>, <span class="fn">YEAR</span>([Date]),
+    <span class="str">"Mes_Num"</span>, <span class="fn">MONTH</span>([Date]),
+    <span class="str">"Mes_Nombre"</span>, <span class="fn">FORMAT</span>([Date], <span class="str">"mmmm"</span>),
+    <span class="str">"Trimestre"</span>, <span class="str">"T"</span> & <span class="fn">FORMAT</span>([Date], <span class="str">"q"</span>)
+)</code></pre>
+                </div>
+
+                <ol class="custom-list" start="4">
+                    <li><strong>Relaciones:</strong> En la vista de Modelo, conecta <code>Dim_Calendario[Date]</code>
+                        con <code>Fact_Ventas[Fecha]</code>, <code>Dim_Productos[ID_Producto]</code> con
+                        <code>Fact_Ventas[ID_Producto]</code> y <code>Dim_Clientes[ID_Cliente]</code> con
+                        <code>Fact_Ventas[ID_Cliente]</code>.</li>
+                    <li><strong>Cálculo de Rentabilidad:</strong> Crea una tabla vacía llamada <code>_Medidas</code> y
+                        programa: <code>Ingresos Totales</code>, <code>Costos Totales</code>,
+                        <code>Utilidad Neta = [Ingresos Totales] - [Costos Totales]</code> y
+                        <code>Margen % = DIVIDE([Utilidad Neta], [Ingresos Totales])</code>.</li>
+                    <li><strong>Construcción del Dashboard:</strong> Diseña un lienzo limpio con fondo gris muy claro
+                        (<code>#F4F6F9</code>), tarjetas blancas con bordes sutiles, máximo 3 colores corporativos y
+                        herramientas de <em>Tooltip</em> (información sobre herramientas) al pasar el cursor sobre cada
+                        barra.</li>
+                </ol>
+            </section>
+
+        </main>
+    </div>
+
+    <footer>
+        <p>Manual Didáctico de Analítica de Datos y Business Intelligence con Power BI | Diseñado en HTML5 y CSS3 Nativo
+            (Zero-Dependencies)</p>
+    </footer>
+
+</body>
+
+</html>
