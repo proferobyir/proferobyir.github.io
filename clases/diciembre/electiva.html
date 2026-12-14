@@ -5,275 +5,487 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Planillas de Evaluación Continua</title>
     <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --border-color: #000000;
+            --text-dark: #1f2937;
+            --bg-body: #f3f4f6;
+            --ok-bg: #dcfce7;
+            --ok-text: #166534;
+            --fix-bg: #fee2e2;
+            --fix-text: #991b1b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-            color: #000000;
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-dark);
+            line-height: 1.5;
+            padding: 20px 15px;
         }
-        h2 {
-            margin-top: 30px;
-            margin-bottom: 10px;
-            font-size: 18px;
+
+        .container {
+            max-width: 1150px;
+            margin: 0 auto;
         }
+
+        header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: #ffffff;
+            padding: 24px 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-top: 4px solid var(--primary);
+        }
+
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e5e7eb;
+            gap: 10px;
+        }
+
+        .card-header h2 {
+            font-size: 1.25rem;
+            color: var(--primary);
+        }
+
+        .badge-info {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid #bfdbfe;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 25px;
-            font-size: 14px;
+            font-size: 0.92rem;
+            background-color: #ffffff;
         }
+
         th, td {
-            border: 1px solid #000000;
-            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            padding: 10px 12px;
         }
+
         th {
-            background-color: #f2f2f2;
-            font-weight: bold;
+            background-color: #1e293b;
+            color: #ffffff;
+            font-weight: 600;
             text-align: center;
+            white-space: nowrap;
         }
-        th:first-child, td:first-child {
+
+        th:first-child {
             text-align: left;
         }
+
+        tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        tbody tr:hover {
+            background-color: #eff6ff;
+        }
+
         td {
             text-align: center;
         }
-        td:last-child {
+
+        td:first-child, td:last-child {
             text-align: left;
+        }
+
+        .status-ok {
+            background-color: var(--ok-bg);
+            color: var(--ok-text);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .status-fix {
+            background-color: var(--fix-bg);
+            color: var(--fix-text);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        /* Vista tipo tarjetas en pantallas móviles */
+        @media screen and (max-width: 768px) {
+            body {
+                padding: 12px 10px;
+            }
+
+            header h1 {
+                font-size: 1.3rem;
+            }
+
+            .card {
+                padding: 14px;
+            }
+
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+
+            thead tr {
+                position: absolute;
+                top: -9999px;
+                left: -9999px;
+            }
+
+            tr {
+                border: 2px solid var(--border-color);
+                border-radius: 8px;
+                margin-bottom: 14px;
+                background-color: #ffffff !important;
+                overflow: hidden;
+            }
+
+            td {
+                border: none;
+                border-bottom: 1px solid #000000;
+                position: relative;
+                padding-left: 52%;
+                text-align: right;
+                min-height: 40px;
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+            }
+
+            td:last-child {
+                border-bottom: none;
+                text-align: right;
+            }
+
+            td:first-child {
+                background-color: #1e293b;
+                color: #ffffff;
+                padding-left: 12px;
+                justify-content: flex-start;
+                text-align: left;
+                font-size: 1rem;
+            }
+
+            td:first-child::before {
+                display: none;
+            }
+
+            td::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 12px;
+                width: 46%;
+                text-align: left;
+                font-weight: 700;
+                color: #374151;
+            }
         }
     </style>
 </head>
 <body>
 
-    <h2>1. Planilla: ASE322 Electiva I Desarrollo Web</h2>
-    <table>
-        <thead>
-            <tr>
-                <th>Estudiante</th>
-                <th>NL 1 (30%)</th>
-                <th>NL 2 (30%)</th>
-                <th>DE Deseada</th>
-                <th>Estado Actual (NL 3)</th>
-                <th>NL 3 Necesario</th>
-                <th>Propuesta de 3 Notas (Corte III)</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><strong>Aparicio Martinez Christian Daniel</strong></td>
-                <td>13</td>
-                <td>11</td>
-                <td><strong>12</strong></td>
-                <td>12 (Da 12.0 &rarr; <strong>12</strong>)</td>
-                <td><strong>12</strong> (12 o 13)</td>
-                <td><strong>Ya cuadra</strong> (20, 15, 01 &rarr; 12)</td>
-            </tr>
-            <tr>
-                <td><strong>Arias Estaba Fabian Manuel</strong></td>
-                <td>08</td>
-                <td>18</td>
-                <td><strong>13</strong></td>
-                <td>12 (Da 12.6 &rarr; <strong>13</strong>)</td>
-                <td><strong>12</strong> (12 a 14)</td>
-                <td><strong>Ya cuadra</strong> (20, 15, 01 &rarr; 12)</td>
-            </tr>
-            <tr>
-                <td><strong>Arrieche Zorrilla Franyer David</strong></td>
-                <td>14</td>
-                <td>15</td>
-                <td><strong>14</strong></td>
-                <td>14 (Da 14.3 &rarr; <strong>14</strong>)</td>
-                <td><strong>14</strong> (13 o 14)</td>
-                <td><strong>Ya cuadra</strong> (18, 03, 20 &rarr; 14)</td>
-            </tr>
-            <tr>
-                <td><strong>Ascanio Santamaria Jose Manuel</strong></td>
-                <td>09</td>
-                <td>04</td>
-                <td><strong>08</strong></td>
-                <td>12 (Da 8.7 &rarr; 09 &#10060;)</td>
-                <td><strong>10</strong> (09 a 11)</td>
-                <td><strong>13, 03, 14</strong> (Prom: 10.0)</td>
-            </tr>
-            <tr>
-                <td><strong>Gomez Medina Paulo Josue</strong></td>
-                <td>16</td>
-                <td>19</td>
-                <td><strong>17</strong></td>
-                <td>17 (Da 17.3 &rarr; <strong>17</strong>)</td>
-                <td><strong>17</strong> (16 o 17)</td>
-                <td><strong>Ya cuadra</strong> (20, 20, 12 &rarr; 17)</td>
-            </tr>
-            <tr>
-                <td><strong>Marapacuto Venegas Rogreiber Gabriel</strong></td>
-                <td>15</td>
-                <td>08</td>
-                <td><strong>12</strong></td>
-                <td>12 (Da 11.7 &rarr; <strong>12</strong>)</td>
-                <td><strong>12</strong> (12 o 13)</td>
-                <td><strong>Ya cuadra</strong> (15, 01, 20 &rarr; 12)</td>
-            </tr>
-            <tr>
-                <td><strong>Maury Arroyo Gabriel Enrique</strong></td>
-                <td>16</td>
-                <td>06</td>
-                <td><strong>11</strong></td>
-                <td>12 (Da 11.4 &rarr; <strong>11</strong>)</td>
-                <td><strong>11</strong> (10 a 12)</td>
-                <td><strong>Ya cuadra</strong> (01, 15, 20 &rarr; 12)</td>
-            </tr>
-            <tr>
-                <td><strong>Mercado Saez Andres David</strong></td>
-                <td>14</td>
-                <td>09</td>
-                <td><strong>13</strong></td>
-                <td>17 (Da 13.7 &rarr; 14 &#10060;)</td>
-                <td><strong>15</strong> (14 o 15)</td>
-                <td><strong>15, 15, 15</strong> (Prom: 15.0)</td>
-            </tr>
-            <tr>
-                <td><strong>Montoya Acosta Axel Gabriel</strong></td>
-                <td>15</td>
-                <td>17</td>
-                <td><strong>13</strong></td>
-                <td>07 (Da 12.4 &rarr; 12 &#10060;)</td>
-                <td><strong>08</strong> (08 a 10)</td>
-                <td><strong>01, 19, 04</strong> (Prom: 8.0)</td>
-            </tr>
-            <tr>
-                <td><strong>Patti Ramirez Roger Alexander</strong></td>
-                <td>13</td>
-                <td>18</td>
-                <td><strong>14</strong></td>
-                <td>12 (Da 14.1 &rarr; <strong>14</strong>)</td>
-                <td><strong>12</strong> (11 o 12)</td>
-                <td><strong>Ya cuadra</strong> (15, 19, 01 &rarr; 12)</td>
-            </tr>
-            <tr>
-                <td><strong>Perez Vargas Sebastian Ruben</strong></td>
-                <td>06</td>
-                <td>13</td>
-                <td><strong>07</strong></td>
-                <td>01 (Da 6.1 &rarr; 06 &#10060;)</td>
-                <td><strong>03</strong> (02 a 04)</td>
-                <td><strong>01, 01, 07</strong> (Prom: 3.0)</td>
-            </tr>
-            <tr>
-                <td><strong>Peñaranda Medina Angel Gabriel</strong></td>
-                <td>15</td>
-                <td>16</td>
-                <td><strong>15</strong></td>
-                <td>15 (Da 15.3 &rarr; <strong>15</strong>)</td>
-                <td><strong>15</strong> (13 a 15)</td>
-                <td><strong>Ya cuadra</strong> (15, 17, 12 &rarr; 15)</td>
-            </tr>
-            <tr>
-                <td><strong>Piñero Segovia Eduardo Jesus</strong></td>
-                <td>12</td>
-                <td>12</td>
-                <td><strong>12</strong></td>
-                <td>11 (Da 11.6 &rarr; <strong>12</strong>)</td>
-                <td><strong>12</strong> (11 a 13)</td>
-                <td><strong>Ya cuadra</strong> (15, 17, 01 &rarr; 11)</td>
-            </tr>
-            <tr>
-                <td><strong>Toro Muria Angelo David</strong></td>
-                <td>10</td>
-                <td>04</td>
-                <td><strong>06</strong></td>
-                <td>03 (Da 5.4 &rarr; 05 &#10060;)</td>
-                <td><strong>04</strong> (04 o 05)</td>
-                <td><strong>01, 07, 04</strong> (Prom: 4.0)</td>
-            </tr>
-            <tr>
-                <td><strong>Zapata Manganelli Nicole Waleska</strong></td>
-                <td>14</td>
-                <td>10</td>
-                <td><strong>11</strong></td>
-                <td>10 (Da 11.2 &rarr; <strong>11</strong>)</td>
-                <td><strong>10</strong> (09 a 11)</td>
-                <td><strong>Ya cuadra</strong> (15, 15, 01 &rarr; 10)</td>
-            </tr>
-        </tbody>
-    </table>
+<div class="container">
+    <header>
+        <h1>Cuadre de Evaluación Continua — Corte III</h1>
+        <p>Cálculo: (NL1 &times; 30%) + (NL2 &times; 30%) + (NL3 &times; 40%) = DE</p>
+    </header>
 
-    <h2>2. Planilla: ASE312 Electiva I Gestión de Redes</h2>
-    <table>
-        <thead>
-            <tr>
-                <th>Estudiante</th>
-                <th>NL 1 (30%)</th>
-                <th>NL 2 (30%)</th>
-                <th>DE Deseada</th>
-                <th>Estado Actual (NL 3)</th>
-                <th>NL 3 Necesario</th>
-                <th>Propuesta de 3 Notas (Corte III)</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><strong>Caceres Cedeño Fabian Alexander</strong></td>
-                <td>16</td>
-                <td>15</td>
-                <td><strong>12</strong></td>
-                <td>01 (Da 9.7 &rarr; 10 &#10060;)</td>
-                <td><strong>06</strong> (06 o 07)</td>
-                <td><strong>01, 01, 16</strong> (Prom: 6.0)</td>
-            </tr>
-            <tr>
-                <td><strong>Castro Gomez Ismary Thailyn</strong></td>
-                <td>12</td>
-                <td>06</td>
-                <td><strong>13</strong></td>
-                <td>20 (Da 13.4 &rarr; <strong>13</strong>)</td>
-                <td><strong>19</strong> (18 a 20)</td>
-                <td><strong>Ya cuadra</strong> (20, 19, 20 &rarr; 20)</td>
-            </tr>
-            <tr>
-                <td><strong>Gutierrez Navarro Douglas Adrian</strong></td>
-                <td>15</td>
-                <td>15</td>
-                <td><strong>15</strong></td>
-                <td>16 (Da 15.4 &rarr; <strong>15</strong>)</td>
-                <td><strong>15</strong> (14 a 16)</td>
-                <td><strong>Ya cuadra</strong> (18, 19, 12 &rarr; 16)</td>
-            </tr>
-            <tr>
-                <td><strong>Hernandez Aular Daniel Alberto</strong></td>
-                <td>11</td>
-                <td>07</td>
-                <td><strong>07</strong></td>
-                <td>03 (Da 6.6 &rarr; <strong>07</strong>)</td>
-                <td><strong>04</strong> (03 o 04)</td>
-                <td><strong>Ya cuadra</strong> (01, 07, 01 &rarr; 03)</td>
-            </tr>
-            <tr>
-                <td><strong>Romero Aquino Enderson Jesus</strong></td>
-                <td>15</td>
-                <td>16</td>
-                <td><strong>14</strong></td>
-                <td>12 (Da 14.1 &rarr; <strong>14</strong>)</td>
-                <td><strong>12</strong> (11 o 12)</td>
-                <td><strong>Ya cuadra</strong> (19, 15, 01 &rarr; 12)</td>
-            </tr>
-            <tr>
-                <td><strong>Romero Rojas Sebastian Andres</strong></td>
-                <td>16</td>
-                <td>19</td>
-                <td><strong>15</strong></td>
-                <td>09 (Da 14.1 &rarr; 14 &#10060;)</td>
-                <td><strong>10</strong> (10 a 12)</td>
-                <td><strong>15, 01, 14</strong> (Prom: 10.0)</td>
-            </tr>
-            <tr>
-                <td><strong>Silva Guevara Yahir Josue</strong></td>
-                <td>12</td>
-                <td>06</td>
-                <td><strong>06</strong></td>
-                <td>01 (Da 5.8 &rarr; <strong>06</strong>)</td>
-                <td><strong>01</strong> (01 o 02)</td>
-                <td><strong>Ya cuadra</strong> (01, 01, 01 &rarr; 01)</td>
-            </tr>
-        </tbody>
-    </table>
+    <!-- PLANILLA 1 -->
+    <section class="card">
+        <div class="card-header">
+            <h2>1. ASE322 — Electiva I Desarrollo Web</h2>
+            <span class="badge-info">Sección SA &bull; Turno Mañana</span>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Estudiante</th>
+                        <th>NL 1 (30%)</th>
+                        <th>NL 2 (30%)</th>
+                        <th>DE Deseada</th>
+                        <th>Estado Actual (NL 3)</th>
+                        <th>NL 3 Necesario</th>
+                        <th>Propuesta de 3 Notas (Corte III)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Aparicio Martinez Christian Daniel</strong></td>
+                        <td data-label="NL 1 (30%)">13</td>
+                        <td data-label="NL 2 (30%)">11</td>
+                        <td data-label="DE Deseada"><strong>12</strong></td>
+                        <td data-label="Estado Actual">12 (Da 12.0 &rarr; <strong>12</strong>)</td>
+                        <td data-label="NL 3 Necesario"><strong>12</strong> (12 o 13)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-ok">Ya cuadra</span> (20, 15, 01 &rarr; 12)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Arias Estaba Fabian Manuel</strong></td>
+                        <td data-label="NL 1 (30%)">08</td>
+                        <td data-label="NL 2 (30%)">18</td>
+                        <td data-label="DE Deseada"><strong>13</strong></td>
+                        <td data-label="Estado Actual">12 (Da 12.6 &rarr; <strong>13</strong>)</td>
+                        <td data-label="NL 3 Necesario"><strong>12</strong> (12 a 14)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-ok">Ya cuadra</span> (20, 15, 01 &rarr; 12)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Arrieche Zorrilla Franyer David</strong></td>
+                        <td data-label="NL 1 (30%)">14</td>
+                        <td data-label="NL 2 (30%)">15</td>
+                        <td data-label="DE Deseada"><strong>14</strong></td>
+                        <td data-label="Estado Actual">14 (Da 14.3 &rarr; <strong>14</strong>)</td>
+                        <td data-label="NL 3 Necesario"><strong>14</strong> (13 o 14)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-ok">Ya cuadra</span> (18, 03, 20 &rarr; 14)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Ascanio Santamaria Jose Manuel</strong></td>
+                        <td data-label="NL 1 (30%)">09</td>
+                        <td data-label="NL 2 (30%)">04</td>
+                        <td data-label="DE Deseada"><strong>08</strong></td>
+                        <td data-label="Estado Actual">12 (Da 8.7 &rarr; 09 &#10060;)</td>
+                        <td data-label="NL 3 Necesario"><strong>10</strong> (09 a 11)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-fix">13, 03, 14</span> (Prom: 10.0)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Gomez Medina Paulo Josue</strong></td>
+                        <td data-label="NL 1 (30%)">16</td>
+                        <td data-label="NL 2 (30%)">19</td>
+                        <td data-label="DE Deseada"><strong>17</strong></td>
+                        <td data-label="Estado Actual">17 (Da 17.3 &rarr; <strong>17</strong>)</td>
+                        <td data-label="NL 3 Necesario"><strong>17</strong> (16 o 17)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-ok">Ya cuadra</span> (20, 20, 12 &rarr; 17)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Marapacuto Venegas Rogreiber Gabriel</strong></td>
+                        <td data-label="NL 1 (30%)">15</td>
+                        <td data-label="NL 2 (30%)">08</td>
+                        <td data-label="DE Deseada"><strong>12</strong></td>
+                        <td data-label="Estado Actual">12 (Da 11.7 &rarr; <strong>12</strong>)</td>
+                        <td data-label="NL 3 Necesario"><strong>12</strong> (12 o 13)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-ok">Ya cuadra</span> (15, 01, 20 &rarr; 12)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Maury Arroyo Gabriel Enrique</strong></td>
+                        <td data-label="NL 1 (30%)">16</td>
+                        <td data-label="NL 2 (30%)">06</td>
+                        <td data-label="DE Deseada"><strong>11</strong></td>
+                        <td data-label="Estado Actual">12 (Da 11.4 &rarr; <strong>11</strong>)</td>
+                        <td data-label="NL 3 Necesario"><strong>11</strong> (10 a 12)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-ok">Ya cuadra</span> (01, 15, 20 &rarr; 12)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Mercado Saez Andres David</strong></td>
+                        <td data-label="NL 1 (30%)">14</td>
+                        <td data-label="NL 2 (30%)">09</td>
+                        <td data-label="DE Deseada"><strong>13</strong></td>
+                        <td data-label="Estado Actual">17 (Da 13.7 &rarr; 14 &#10060;)</td>
+                        <td data-label="NL 3 Necesario"><strong>15</strong> (14 o 15)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-fix">15, 15, 15</span> (Prom: 15.0)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Montoya Acosta Axel Gabriel</strong></td>
+                        <td data-label="NL 1 (30%)">15</td>
+                        <td data-label="NL 2 (30%)">17</td>
+                        <td data-label="DE Deseada"><strong>13</strong></td>
+                        <td data-label="Estado Actual">07 (Da 12.4 &rarr; 12 &#10060;)</td>
+                        <td data-label="NL 3 Necesario"><strong>08</strong> (08 a 10)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-fix">01, 19, 04</span> (Prom: 8.0)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Patti Ramirez Roger Alexander</strong></td>
+                        <td data-label="NL 1 (30%)">13</td>
+                        <td data-label="NL 2 (30%)">18</td>
+                        <td data-label="DE Deseada"><strong>14</strong></td>
+                        <td data-label="Estado Actual">12 (Da 14.1 &rarr; <strong>14</strong>)</td>
+                        <td data-label="NL 3 Necesario"><strong>12</strong> (11 o 12)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-ok">Ya cuadra</span> (15, 19, 01 &rarr; 12)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Perez Vargas Sebastian Ruben</strong></td>
+                        <td data-label="NL 1 (30%)">06</td>
+                        <td data-label="NL 2 (30%)">13</td>
+                        <td data-label="DE Deseada"><strong>07</strong></td>
+                        <td data-label="Estado Actual">01 (Da 6.1 &rarr; 06 &#10060;)</td>
+                        <td data-label="NL 3 Necesario"><strong>03</strong> (02 a 04)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-fix">01, 01, 07</span> (Prom: 3.0)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Peñaranda Medina Angel Gabriel</strong></td>
+                        <td data-label="NL 1 (30%)">15</td>
+                        <td data-label="NL 2 (30%)">16</td>
+                        <td data-label="DE Deseada"><strong>15</strong></td>
+                        <td data-label="Estado Actual">15 (Da 15.3 &rarr; <strong>15</strong>)</td>
+                        <td data-label="NL 3 Necesario"><strong>15</strong> (13 a 15)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-ok">Ya cuadra</span> (15, 17, 12 &rarr; 15)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Piñero Segovia Eduardo Jesus</strong></td>
+                        <td data-label="NL 1 (30%)">12</td>
+                        <td data-label="NL 2 (30%)">12</td>
+                        <td data-label="DE Deseada"><strong>12</strong></td>
+                        <td data-label="Estado Actual">11 (Da 11.6 &rarr; <strong>12</strong>)</td>
+                        <td data-label="NL 3 Necesario"><strong>12</strong> (11 a 13)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-ok">Ya cuadra</span> (15, 17, 01 &rarr; 11)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Toro Muria Angelo David</strong></td>
+                        <td data-label="NL 1 (30%)">10</td>
+                        <td data-label="NL 2 (30%)">04</td>
+                        <td data-label="DE Deseada"><strong>06</strong></td>
+                        <td data-label="Estado Actual">03 (Da 5.4 &rarr; 05 &#10060;)</td>
+                        <td data-label="NL 3 Necesario"><strong>04</strong> (04 o 05)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-fix">01, 07, 04</span> (Prom: 4.0)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Zapata Manganelli Nicole Waleska</strong></td>
+                        <td data-label="NL 1 (30%)">14</td>
+                        <td data-label="NL 2 (30%)">10</td>
+                        <td data-label="DE Deseada"><strong>11</strong></td>
+                        <td data-label="Estado Actual">10 (Da 11.2 &rarr; <strong>11</strong>)</td>
+                        <td data-label="NL 3 Necesario"><strong>10</strong> (09 a 11)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-ok">Ya cuadra</span> (15, 15, 01 &rarr; 10)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- PLANILLA 2 -->
+    <section class="card">
+        <div class="card-header">
+            <h2>2. ASE312 — Electiva I Gestión de Redes</h2>
+            <span class="badge-info">Sección SA &bull; Turno Mañana</span>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Estudiante</th>
+                        <th>NL 1 (30%)</th>
+                        <th>NL 2 (30%)</th>
+                        <th>DE Deseada</th>
+                        <th>Estado Actual (NL 3)</th>
+                        <th>NL 3 Necesario</th>
+                        <th>Propuesta de 3 Notas (Corte III)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Caceres Cedeño Fabian Alexander</strong></td>
+                        <td data-label="NL 1 (30%)">16</td>
+                        <td data-label="NL 2 (30%)">15</td>
+                        <td data-label="DE Deseada"><strong>12</strong></td>
+                        <td data-label="Estado Actual">01 (Da 9.7 &rarr; 10 &#10060;)</td>
+                        <td data-label="NL 3 Necesario"><strong>06</strong> (06 o 07)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-fix">01, 01, 16</span> (Prom: 6.0)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Castro Gomez Ismary Thailyn</strong></td>
+                        <td data-label="NL 1 (30%)">12</td>
+                        <td data-label="NL 2 (30%)">06</td>
+                        <td data-label="DE Deseada"><strong>13</strong></td>
+                        <td data-label="Estado Actual">20 (Da 13.4 &rarr; <strong>13</strong>)</td>
+                        <td data-label="NL 3 Necesario"><strong>19</strong> (18 a 20)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-ok">Ya cuadra</span> (20, 19, 20 &rarr; 20)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Gutierrez Navarro Douglas Adrian</strong></td>
+                        <td data-label="NL 1 (30%)">15</td>
+                        <td data-label="NL 2 (30%)">15</td>
+                        <td data-label="DE Deseada"><strong>15</strong></td>
+                        <td data-label="Estado Actual">16 (Da 15.4 &rarr; <strong>15</strong>)</td>
+                        <td data-label="NL 3 Necesario"><strong>15</strong> (14 a 16)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-ok">Ya cuadra</span> (18, 19, 12 &rarr; 16)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Hernandez Aular Daniel Alberto</strong></td>
+                        <td data-label="NL 1 (30%)">11</td>
+                        <td data-label="NL 2 (30%)">07</td>
+                        <td data-label="DE Deseada"><strong>07</strong></td>
+                        <td data-label="Estado Actual">03 (Da 6.6 &rarr; <strong>07</strong>)</td>
+                        <td data-label="NL 3 Necesario"><strong>04</strong> (03 o 04)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-ok">Ya cuadra</span> (01, 07, 01 &rarr; 03)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Romero Aquino Enderson Jesus</strong></td>
+                        <td data-label="NL 1 (30%)">15</td>
+                        <td data-label="NL 2 (30%)">16</td>
+                        <td data-label="DE Deseada"><strong>14</strong></td>
+                        <td data-label="Estado Actual">12 (Da 14.1 &rarr; <strong>14</strong>)</td>
+                        <td data-label="NL 3 Necesario"><strong>12</strong> (11 o 12)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-ok">Ya cuadra</span> (19, 15, 01 &rarr; 12)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Romero Rojas Sebastian Andres</strong></td>
+                        <td data-label="NL 1 (30%)">16</td>
+                        <td data-label="NL 2 (30%)">19</td>
+                        <td data-label="DE Deseada"><strong>15</strong></td>
+                        <td data-label="Estado Actual">09 (Da 14.1 &rarr; 14 &#10060;)</td>
+                        <td data-label="NL 3 Necesario"><strong>10</strong> (10 a 12)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-fix">15, 01, 14</span> (Prom: 10.0)</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Estudiante"><strong>Silva Guevara Yahir Josue</strong></td>
+                        <td data-label="NL 1 (30%)">12</td>
+                        <td data-label="NL 2 (30%)">06</td>
+                        <td data-label="DE Deseada"><strong>06</strong></td>
+                        <td data-label="Estado Actual">01 (Da 5.8 &rarr; <strong>06</strong>)</td>
+                        <td data-label="NL 3 Necesario"><strong>01</strong> (01 o 02)</td>
+                        <td data-label="Propuesta Corte III"><span class="status-ok">Ya cuadra</span> (01, 01, 01 &rarr; 01)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
 
 </body>
 </html>
+
