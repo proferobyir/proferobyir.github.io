@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guía Paso a Paso: PHP Tradicional vs PHP MVC + Fetch (Sin Recargas)</title>
+  <style>
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --text-main: #1a202c;
+      --text-muted: #4a5568;
+      --accent-blue: #1e40af;
+      --accent-green: #047857;
+      --accent-amber: #b45309;
+      --border-light: #cbd5e1;
+      --code-bg: #1e1e1e;
+      --code-text: #e2e8f0;
+      --code-header: #2d2d2d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 18px; /* 13.5pt aprox. ideal para lectura cómoda en móvil */
+      line-height: 1.6;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      background-color: var(--bg-card);
+      border-left: 6px solid var(--accent-blue);
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      color: var(--accent-blue);
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .nav-tabs a {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 2px solid var(--border-light);
+      padding: 12px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .nav-tabs a:hover,
+    .nav-tabs a:focus {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    section.card {
+      background-color: var(--bg-card);
+      border-radius: 8px;
+      padding: 22px;
+      margin-bottom: 28px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      border: 1px solid var(--border-light);
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border-light);
+    }
+
+    .title-sql { color: var(--accent-amber); }
+    .title-classic { color: #991b1b; }
+    .title-modern { color: var(--accent-green); }
+
+    h3 {
+      font-size: 1.15rem;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    p {
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .badge-amber { background-color: #fef3c7; color: #92400e; }
+    .badge-red { background-color: #fee2e2; color: #991b1b; }
+    .badge-green { background-color: #d1fae5; color: #065f46; }
+
+    .diagram-box {
+      background-color: #f8fafc;
+      border: 2px dashed var(--border-light);
+      border-radius: 6px;
+      padding: 14px;
+      margin: 16px 0;
+      font-weight: bold;
+      font-size: 0.95rem;
+      overflow-x: auto;
+    }
+
+    .step-list {
+      margin-left: 22px;
+      margin-bottom: 16px;
+    }
+
+    .step-list li {
+      margin-bottom: 8px;
+    }
+
+    /* Bloques estilo Carbon */
+    .code-wrapper {
+      margin: 16px 0 22px 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #000000;
+    }
+
+    .code-header {
+      background-color: var(--code-header);
+      color: #f8fafc;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .copy-btn {
+      background-color: #3b82f6;
+      color: #ffffff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .copy-btn:active {
+      background-color: #1d4ed8;
+    }
+
+    pre {
+      background-color: var(--code-bg);
+      color: var(--code-text);
+      padding: 16px;
+      overflow-x: auto;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .note {
+      background-color: #eff6ff;
+      border-left: 5px solid var(--accent-blue);
+      padding: 14px;
+      border-radius: 4px;
+      margin: 16px 0;
+      font-size: 0.96rem;
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      border: 1px solid #334155;
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #1e293b;
+      color: #ffffff;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      padding: 16px 0 32px 0;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+        font-size: 17px;
+      }
+      section.card {
+        padding: 16px;
+      }
+      pre {
+        font-size: 0.85rem;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <h1>Evolución Web: PHP Tradicional vs PHP MVC + JavaScript (fetch)</h1>
+    <p>Guía práctica paso a paso para comprender cómo pasamos de recargar toda la página a una arquitectura desacoplada sin refresco de pantalla.</p>
+  </header>
+
+  <nav class="nav-tabs" aria-label="Navegación de secciones">
+    <a href="#paso-bd">1. Base de Datos (MySQL)</a>
+    <a href="#enfoque-1">2. Enfoque 1: Con Refresh</a>
+    <a href="#enfoque-2">3. Enfoque 2: MVC + Fetch</a>
+    <a href="#comparativa">4. Tabla Comparativa</a>
+  </nav>
+
+  <!-- SECCIÓN 1: BASE DE DATOS -->
+  <section id="paso-bd" class="card">
+    <span class="badge badge-amber">PASO PREVIO OBLIGATORIO</span>
+    <h2 class="title-sql">1. Creación de la Base de Datos y Registros de Prueba</h2>
+    <p>Ambos enfoques trabajarán exactamente contra la misma base de datos <strong>MySQL / MariaDB</strong>. Ejecuta este script en phpMyAdmin o en tu consola SQL antes de probar los ejemplos.</p>
+
+    <div class="code-wrapper">
+      <div class="code-header">
+        <span>database.sql — Base de datos y datos iniciales</span>
+        <button class="copy-btn" onclick="copiarCodigo(this)">Copiar SQL</button>
+      </div>
+      <pre><code>CREATE DATABASE IF NOT EXISTS bd_inventario_clase
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE bd_inventario_clase;
+
+CREATE TABLE IF NOT EXISTS productos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  codigo VARCHAR(20) NOT NULL UNIQUE,
+  nombre VARCHAR(100) NOT NULL,
+  precio DECIMAL(10, 2) NOT NULL,
+  stock INT NOT NULL DEFAULT 0,
+  creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO productos (codigo, nombre, precio, stock) VALUES
+('PRD-001', 'Teclado Mecánico USB', 35.50, 14),
+('PRD-002', 'Mouse Óptico Inalámbrico', 18.00, 25),
+('PRD-003', 'Monitor LED 24 Pulgadas', 145.00, 8),
+('PRD-004', 'Memoria USB 64GB', 12.75, 40);</code></pre>
+    </div>
+
+    <div class="note">
+      <strong>Archivo de conexión compartido (config/Conexion.php):</strong> Para que ambos ejemplos se conecten limpio y seguro usando <strong>PDO</strong>, crea este archivo primero.
+    </div>
+
+    <div class="code-wrapper">
+      <div class="code-header">
+        <span>config/Conexion.php</span>
+        <button class="copy-btn" onclick="copiarCodigo(this)">Copiar PHP</button>
+      </div>
+      <pre><code>&lt;?php
+class Conexion {
+    public static function conectar(): PDO {
+        $host = "localhost";
+        $db   = "bd_inventario_clase";
+        $user = "root";
+        $pass = "";
+
+        $dsn = "mysql:host=$host;dbname=$db;charset=utf8mb4";
+        $opciones = [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ];
+
+        return new PDO($dsn, $user, $pass, $opciones);
+    }
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 2: ENFOQUE TRADICIONAL -->
+  <section id="enfoque-1" class="card">
+    <span class="badge badge-red">ENFOQUE 1 — CLÁSICO (CON RECARGA)</span>
+    <h2 class="title-classic">2. Envío Tradicional de Formulario (procesar.php + Refresh)</h2>
+    <p>En este modelo el navegador envía el formulario directamente mediante el atributo <code>action</code>. PHP recibe los datos, los guarda en MySQL y obliga al navegador a cargar una página nueva (o recargar la anterior).</p>
+
+    <div class="diagram-box">
+      [Usuario llena form] &rarr; Submit HTML &rarr; [procesar.php guarda en MySQL] &rarr; header("Location: ...") &rarr; [Página entera se recarga]
+    </div>
+
+    <h3>Paso a paso del flujo tradicional:</h3>
+    <ol class="step-list">
+      <li><strong>index_tradicional.php</strong> consulta los productos en el servidor y dibuja todo el HTML inicial.</li>
+      <li>Al pulsar <em>Guardar</em>, el navegador detiene la vista actual y viaja a <strong>procesar.php</strong>.</li>
+      <li><strong>procesar.php</strong> inserta en la base de datos y redirige de vuelta con <code>header("Location: ...")</code>.</li>
+      <li>El servidor vuelve a consultar toda la tabla y reenvía el HTML completo desde cero.</li>
+    </ol>
+
+    <div class="code-wrapper">
+      <div class="code-header">
+        <span>tradicional/index_tradicional.php</span>
+        <button class="copy-btn" onclick="copiarCodigo(this)">Copiar PHP</button>
+      </div>
+      <pre><code>&lt;?php
+require_once "../config/Conexion.php";
+$pdo = Conexion::conectar();
+$productos = $pdo-&gt;query("SELECT * FROM productos ORDER BY id DESC")-&gt;fetchAll();
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Modo Tradicional (Con Refresh)&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h2&gt;Registro de Productos (Modo Tradicional)&lt;/h2&gt;
+
+  &lt;?php if (isset($_GET['ok'])): ?&gt;
+    &lt;p style="color: green;"&gt;&lt;strong&gt;Producto guardado (la página se recargó).&lt;/strong&gt;&lt;/p&gt;
+  &lt;?php endif; ?&gt;
+
+  &lt;!-- El atributo action envía todo hacia otra página --&gt;
+  &lt;form action="procesar.php" method="POST"&gt;
+    &lt;input type="text" name="codigo" placeholder="Código (ej. PRD-005)" required&gt;
+    &lt;input type="text" name="nombre" placeholder="Nombre del producto" required&gt;
+    &lt;input type="number" step="0.01" name="precio" placeholder="Precio" required&gt;
+    &lt;input type="number" name="stock" placeholder="Stock" required&gt;
+    &lt;button type="submit"&gt;Guardar (Recarga Página)&lt;/button&gt;
+  &lt;/form&gt;
+
+  &lt;hr&gt;
+  &lt;table border="1" cellpadding="6"&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;&lt;th&gt;Código&lt;/th&gt;&lt;th&gt;Nombre&lt;/th&gt;&lt;th&gt;Precio&lt;/th&gt;&lt;th&gt;Stock&lt;/th&gt;&lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;?php foreach ($productos as $p): ?&gt;
+        &lt;tr&gt;
+          &lt;td&gt;&lt;?= htmlspecialchars($p['codigo']) ?&gt;&lt;/td&gt;
+          &lt;td&gt;&lt;?= htmlspecialchars($p['nombre']) ?&gt;&lt;/td&gt;
+          &lt;td&gt;$&lt;?= number_format($p['precio'], 2) ?&gt;&lt;/td&gt;
+          &lt;td&gt;&lt;?= (int)$p['stock'] ?&gt;&lt;/td&gt;
+        &lt;/tr&gt;
+      &lt;?php endforeach; ?&gt;
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    </div>
+
+    <div class="code-wrapper">
+      <div class="code-header">
+        <span>tradicional/procesar.php</span>
+        <button class="copy-btn" onclick="copiarCodigo(this)">Copiar PHP</button>
+      </div>
+      <pre><code>&lt;?php
+require_once "../config/Conexion.php";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $codigo = trim($_POST["codigo"] ?? "");
+    $nombre = trim($_POST["nombre"] ?? "");
+    $precio = (float)($_POST["precio"] ?? 0);
+    $stock  = (int)($_POST["stock"] ?? 0);
+
+    if ($codigo !== "" &amp;&amp; $nombre !== "") {
+        $pdo = Conexion::conectar();
+        $sql = "INSERT INTO productos (codigo, nombre, precio, stock) VALUES (:codigo, :nombre, :precio, :stock)";
+        $stmt = $pdo-&gt;prepare($sql);
+        $stmt-&gt;execute([
+            ":codigo" =&gt; $codigo,
+            ":nombre" =&gt; $nombre,
+            ":precio" =&gt; $precio,
+            ":stock"  =&gt; $stock
+        ]);
+    }
+}
+
+// Obliga al navegador a pedir de nuevo toda la vista
+header("Location: index_tradicional.php?ok=1");
+exit;</code></pre>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 3: ENFOQUE MVC + FETCH -->
+  <section id="enfoque-2" class="card">
+    <span class="badge badge-green">ENFOQUE 2 — ARQUITECTURA DESACOPLADA (SIN RECARGA)</span>
+    <h2 class="title-modern">3. PHP MVC (Backend JSON) + JavaScript Fetch (Vista Dinámica)</h2>
+    <p>Aquí aplicamos el <strong>patrón MVC</strong> separando responsabilidades: PHP nunca imprime etiquetas HTML; solo actúa como <strong>Modelo + Controlador</strong> devolviendo datos en formato <strong>JSON</strong>. JavaScript intercepta el formulario y actualiza únicamente el DOM necesario.</p>
+
+    <div class="diagram-box">
+      [JS captura submit] &rarr; fetch() JSON &rarr; [Controlador PHP] &rarr; [Modelo PDO] &rarr; Respuesta JSON &rarr; [JS actualiza solo la tabla]
+    </div>
+
+    <h3>Paso a paso de la arquitectura MVC desacoplada:</h3>
+    <ol class="step-list">
+      <li><strong>Modelo (ProductoModel.php):</strong> Encapsula el acceso a MySQL y las reglas de datos. No sabe nada de HTML ni de JSON.</li>
+      <li><strong>Controlador (ProductoController.php):</strong> Recibe la petición HTTP (<code>GET</code> o <code>POST</code> JSON), valida entradas, llama al Modelo y responde con códigos HTTP y <strong>JSON</strong>.</li>
+      <li><strong>Vista (index_mvc.html + app.js):</strong> Es HTML puro con JavaScript. Usa <code>event.preventDefault()</code> para evitar la recarga, envía los datos con <code>fetch</code> y vuelve a pintar solo el <code>&lt;tbody&gt;</code> de la tabla.</li>
+    </ol>
+
+    <div class="code-wrapper">
+      <div class="code-header">
+        <span>mvc/models/ProductoModel.php — Capa Modelo</span>
+        <button class="copy-btn" onclick="copiarCodigo(this)">Copiar PHP</button>
+      </div>
+      <pre><code>&lt;?php
+require_once __DIR__ . "/../../config/Conexion.php";
+
+class ProductoModel {
+    private PDO $pdo;
+
+    public function __construct() {
+        $this-&gt;pdo = Conexion::conectar();
+    }
+
+    public function listarTodos(): array {
+        $stmt = $this-&gt;pdo-&gt;query("SELECT id, codigo, nombre, precio, stock FROM productos ORDER BY id DESC");
+        return $stmt-&gt;fetchAll();
+    }
+
+    public function crear(string $codigo, string $nombre, float $precio, int $stock): bool {
+        $sql = "INSERT INTO productos (codigo, nombre, precio, stock) VALUES (:codigo, :nombre, :precio, :stock)";
+        $stmt = $this-&gt;pdo-&gt;prepare($sql);
+        return $stmt-&gt;execute([
+            ":codigo" =&gt; $codigo,
+            ":nombre" =&gt; $nombre,
+            ":precio" =&gt; $precio,
+            ":stock"  =&gt; $stock
+        ]);
+    }
+}</code></pre>
+    </div>
+
+    <div class="code-wrapper">
+      <div class="code-header">
+        <span>mvc/controllers/ProductoController.php — Capa Controlador (API JSON)</span>
+        <button class="copy-btn" onclick="copiarCodigo(this)">Copiar PHP</button>
+      </div>
+      <pre><code>&lt;?php
+header("Content-Type: application/json; charset=utf-8");
+require_once __DIR__ . "/../models/ProductoModel.php";
+
+$modelo = new ProductoModel();
+$metodo = $_SERVER["REQUEST_METHOD"];
+
+try {
+    if ($metodo === "GET") {
+        $lista = $modelo-&gt;listarTodos();
+        echo json_encode(["ok" =&gt; true, "datos" =&gt; $lista]);
+        exit;
+    }
+
+    if ($metodo === "POST") {
+        // Leer el cuerpo JSON enviado por fetch()
+        $entrada = json_decode(file_get_contents("php://input"), true);
+
+        $codigo = trim($entrada["codigo"] ?? "");
+        $nombre = trim($entrada["nombre"] ?? "");
+        $precio = (float)($entrada["precio"] ?? 0);
+        $stock  = (int)($entrada["stock"] ?? 0);
+
+        if ($codigo === "" || $nombre === "" || $precio &lt;= 0) {
+            http_response_code(400);
+            echo json_encode(["ok" =&gt; false, "mensaje" =&gt; "Código, nombre y precio válido son obligatorios."]);
+            exit;
+        }
+
+        $modelo-&gt;crear($codigo, $nombre, $precio, $stock);
+        http_response_code(201);
+        echo json_encode(["ok" =&gt; true, "mensaje" =&gt; "Producto guardado sin refrescar la página."]);
+        exit;
+    }
+
+    http_response_code(405);
+    echo json_encode(["ok" =&gt; false, "mensaje" =&gt; "Método HTTP no permitido."]);
+
+} catch (PDOException $e) {
+    http_response_code(500);
+    echo json_encode(["ok" =&gt; false, "mensaje" =&gt; "Error en base de datos: código duplicado o fallo de conexión."]);
+}</code></pre>
+    </div>
+
+    <div class="code-wrapper">
+      <div class="code-header">
+        <span>mvc/views/index_mvc.html — Capa Vista (HTML puro)</span>
+        <button class="copy-btn" onclick="copiarCodigo(this)">Copiar HTML</button>
+      </div>
+      <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;PHP MVC + Fetch (Sin Refresh)&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h2&gt;Registro de Productos (MVC + Fetch Sin Recarga)&lt;/h2&gt;
+
+  &lt;div id="alerta" style="margin-bottom: 10px; font-weight: bold;"&gt;&lt;/div&gt;
+
+  &lt;form id="formProducto"&gt;
+    &lt;input type="text" id="codigo" placeholder="Código (ej. PRD-005)" required&gt;
+    &lt;input type="text" id="nombre" placeholder="Nombre del producto" required&gt;
+    &lt;input type="number" step="0.01" id="precio" placeholder="Precio" required&gt;
+    &lt;input type="number" id="stock" placeholder="Stock" required&gt;
+    &lt;button type="submit"&gt;Guardar con Fetch&lt;/button&gt;
+  &lt;/form&gt;
+
+  &lt;hr&gt;
+  &lt;table border="1" cellpadding="6"&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;&lt;th&gt;Código&lt;/th&gt;&lt;th&gt;Nombre&lt;/th&gt;&lt;th&gt;Precio&lt;/th&gt;&lt;th&gt;Stock&lt;/th&gt;&lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody id="tablaProductos"&gt;
+      &lt;!-- JavaScript inyectará las filas aquí --&gt;
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+
+  &lt;script src="app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    </div>
+
+    <div class="code-wrapper">
+      <div class="code-header">
+        <span>mvc/views/app.js — Lógica de Vista en JavaScript (fetch + async/await)</span>
+        <button class="copy-btn" onclick="copiarCodigo(this)">Copiar JS</button>
+      </div>
+      <pre><code>const API_URL = "../controllers/ProductoController.php";
+const form = document.getElementById("formProducto");
+const tbody = document.getElementById("tablaProductos");
+const alerta = document.getElementById("alerta");
+
+// 1. Cargar productos al abrir la página sin recargar
+async function cargarProductos() {
+  const respuesta = await fetch(API_URL);
+  const resultado = await respuesta.json();
+
+  tbody.innerHTML = "";
+  resultado.datos.forEach(prod =&gt; {
+    const fila = document.createElement("tr");
+    fila.innerHTML = `
+      &lt;td&gt;${prod.codigo}&lt;/td&gt;
+      &lt;td&gt;${prod.nombre}&lt;/td&gt;
+      &lt;td&gt;$${Number(prod.precio).toFixed(2)}&lt;/td&gt;
+      &lt;td&gt;${prod.stock}&lt;/td&gt;
+    `;
+    tbody.appendChild(fila);
+  });
+}
+
+// 2. Interceptar el envío del formulario
+form.addEventListener("submit", async (evento) =&gt; {
+  evento.preventDefault(); // Evita el refresh de la página
+
+  const payload = {
+    codigo: document.getElementById("codigo").value,
+    nombre: document.getElementById("nombre").value,
+    precio: document.getElementById("precio").value,
+    stock:  document.getElementById("stock").value
+  };
+
+  const respuesta = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  const resultado = await respuesta.json();
+
+  if (respuesta.ok &amp;&amp; resultado.ok) {
+    alerta.style.color = "green";
+    alerta.textContent = resultado.mensaje;
+    form.reset();
+    await cargarProductos(); // Refresca solo la tabla
+  } else {
+    alerta.style.color = "red";
+    alerta.textContent = resultado.mensaje || "No se pudo guardar.";
+  }
+});
+
+// Inicializar listado
+cargarProductos();</code></pre>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 4: COMPARATIVA -->
+  <section id="comparativa" class="card">
+    <h2>4. Resumen Comparativo para el Aula</h2>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Criterio</th>
+            <th>PHP Tradicional (procesar.php)</th>
+            <th>PHP MVC + JavaScript (fetch)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Experiencia de usuario</strong></td>
+            <td>La pantalla parpadea y se recarga completa en cada envío.</td>
+            <td>Fluida: solo cambia la tabla o el mensaje en pantalla.</td>
+          </tr>
+          <tr>
+            <td><strong>Qué responde PHP</strong></td>
+            <td>Una página HTML entera o una redirección HTTP.</td>
+            <td>Únicamente datos estructurados en <strong>JSON</strong> y códigos HTTP.</td>
+          </tr>
+          <tr>
+            <td><strong>Reutilización del Backend</strong></td>
+            <td>Baja: el código está atado a formularios web.</td>
+            <td>Alta: el mismo controlador sirve para web, app móvil o terceros.</td>
+          </tr>
+          <tr>
+            <td><strong>Rol de JavaScript</strong></td>
+            <td>Opcional o inexistente en el envío.</td>
+            <td>Protagonista de la Vista: captura eventos, consume la API y pinta el DOM.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    Material didáctico de Arquitectura Web — PHP POO, PDO y JavaScript Asíncrono
+  </footer>
+
+</div>
+
+<script>
+  function copiarCodigo(boton) {
+    const bloquePre = boton.closest(".code-wrapper").querySelector("pre");
+    const texto = bloquePre.innerText;
+    navigator.clipboard.writeText(texto).then(() => {
+      const textoOriginal = boton.textContent;
+      boton.textContent = "¡Copiado!";
+      setTimeout(() => {
+        boton.textContent = textoOriginal;
+      }, 1500);
+    });
+  }
+</script>
+
+</body>
+</html>
