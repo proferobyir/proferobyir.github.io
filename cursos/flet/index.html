@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutorial Completo de Python: De Cero a Flet</title>
+    <style>
+        /* =========================================================
+           VARIABLES DE TEMA Y ACCESIBILIDAD (PRESBICIA)
+           Sin dependencias externas, CSS nativo optimizado.
+        ========================================================= */
+        :root {
+            --font-size-base: 20px;
+            --bg-body: #faf8f5;
+            /* Papel cálido suave, menos fatiga visual */
+            --bg-surface: #ffffff;
+            /* Tarjetas y sidebar */
+            --bg-nav-hover: #efe9df;
+            --bg-nav-active: #1e3a8a;
+            --text-nav-active: #ffffff;
+            --text-main: #1a1a1a;
+            /* Carbón oscuro, altísimo contraste */
+            --text-muted: #4a4a4a;
+            --border-color: #d6cfc2;
+            --accent-color: #1e3a8a;
+            /* Azul marino profesional */
+            --accent-light: #e0e7ff;
+            --accent-border: #93c5fd;
+            --code-bg: #1e1e2e;
+            /* Fondo oscuro para código */
+            --code-text: #f8f8f2;
+            --code-header: #181825;
+            --output-bg: #eef2f6;
+            --output-text: #0f172a;
+            --output-border: #cbd5e1;
+            --btn-bg: #e2e8f0;
+            --btn-text: #0f172a;
+            --btn-hover: #cbd5e1;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        body.dark-theme {
+            --bg-body: #121214;
+            --bg-surface: #1c1c21;
+            --bg-nav-hover: #2a2a32;
+            --bg-nav-active: #60a5fa;
+            --text-nav-active: #0f172a;
+            --text-main: #f3f4f6;
+            --text-muted: #b0b7c3;
+            --border-color: #32323d;
+            --accent-color: #60a5fa;
+            --accent-light: #1e293b;
+            --accent-border: #3b82f6;
+            --code-bg: #0d1117;
+            --code-text: #e6edf3;
+            --code-header: #161b22;
+            --output-bg: #161b22;
+            --output-text: #d1d5db;
+            --output-border: #30363d;
+            --btn-bg: #2a2a32;
+            --btn-text: #f3f4f6;
+            --btn-hover: #3f3f4a;
+            --shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: var(--font-size-base);
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.78;
+            color: var(--text-main);
+            background-color: var(--bg-body);
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* =========================================================
+           BARRA SUPERIOR FIJA (CONTROLES DE ACCESIBILIDAD)
+        ========================================================= */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 68px;
+            background-color: var(--bg-surface);
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1rem;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-title {
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: var(--accent-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 55vw;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-ctrl {
+            background-color: var(--btn-bg);
+            color: var(--btn-text);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.4rem 0.75rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            min-height: 42px;
+        }
+
+        .btn-ctrl:hover {
+            background-color: var(--btn-hover);
+        }
+
+        .btn-ctrl:active {
+            transform: scale(0.96);
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 1.2rem;
+        }
+
+        /* =========================================================
+           LAYOUT PRINCIPAL Y MENÚ LATERAL (SIDEBAR)
+        ========================================================= */
+        .layout {
+            display: flex;
+            margin-top: 68px;
+            min-height: calc(100vh - 68px);
+        }
+
+        .sidebar {
+            width: 310px;
+            min-width: 310px;
+            background-color: var(--bg-surface);
+            border-right: 2px solid var(--border-color);
+            padding: 1.25rem 0.85rem;
+            position: sticky;
+            top: 68px;
+            height: calc(100vh - 68px);
+            overflow-y: auto;
+        }
+
+        .sidebar-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            font-weight: 800;
+            padding: 0 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .nav-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .nav-list li {
+            margin-bottom: 0.35rem;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.65rem 0.85rem;
+            border-radius: 10px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            line-height: 1.35;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .nav-link:hover {
+            background-color: var(--bg-nav-hover);
+        }
+
+        .nav-link.active {
+            background-color: var(--bg-nav-active);
+            color: var(--text-nav-active);
+        }
+
+        /* =========================================================
+           CONTENIDO PRINCIPAL
+        ========================================================= */
+        .content {
+            flex: 1;
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 2rem 2rem 5rem 2rem;
+        }
+
+        .hero {
+            background-color: var(--bg-surface);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2.2rem;
+            margin-bottom: 2.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .hero h1 {
+            margin-top: 0;
+            margin-bottom: 0.8rem;
+            font-size: 2rem;
+            line-height: 1.25;
+            color: var(--accent-color);
+        }
+
+        .hero p {
+            margin-bottom: 0.8rem;
+            color: var(--text-main);
+        }
+
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1.2rem;
+        }
+
+        .badge {
+            background-color: var(--accent-light);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-border);
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        /* Secciones */
+        section.topic {
+            background-color: var(--bg-surface);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2.8rem;
+            box-shadow: var(--shadow);
+            scroll-margin-top: 88px;
+        }
+
+        section.topic h2 {
+            margin-top: 0;
+            font-size: 1.55rem;
+            line-height: 1.3;
+            color: var(--accent-color);
+            border-bottom: 3px solid var(--accent-color);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.2rem;
+        }
+
+        section.topic h3 {
+            font-size: 1.2rem;
+            margin-top: 1.8rem;
+            margin-bottom: 0.6rem;
+            color: var(--text-main);
+        }
+
+        .note-box {
+            background-color: var(--accent-light);
+            border-left: 6px solid var(--accent-color);
+            border-radius: 0 12px 12px 0;
+            padding: 1rem 1.25rem;
+            margin: 1.2rem 0 1.6rem 0;
+        }
+
+        .note-box strong {
+            color: var(--accent-color);
+        }
+
+        /* =========================================================
+           TARJETAS DE EJEMPLOS Y BLOQUES DE CÓDIGO
+        ========================================================= */
+        .example-card {
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            margin: 1.8rem 0;
+            overflow: hidden;
+            background-color: var(--bg-body);
+        }
+
+        .example-header {
+            background-color: var(--code-header);
+            color: #e2e8f0;
+            padding: 0.7rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .example-title {
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: #93c5fd;
+        }
+
+        .btn-copy {
+            background-color: #334155;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            padding: 0.35rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-copy:hover {
+            background-color: #475569;
+        }
+
+        pre.code-block {
+            margin: 0;
+            padding: 1.2rem;
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            font-family: "Consolas", "Courier New", Courier, monospace;
+            font-size: 0.92rem;
+            line-height: 1.65;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .output-box {
+            background-color: var(--output-bg);
+            color: var(--output-text);
+            border-top: 2px solid var(--output-border);
+            padding: 0.85rem 1.2rem;
+            font-family: "Consolas", "Courier New", Courier, monospace;
+            font-size: 0.88rem;
+            line-height: 1.55;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        .output-label {
+            display: inline-block;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent-color);
+            margin-bottom: 0.25rem;
+        }
+
+        code.inline {
+            font-family: "Consolas", "Courier New", Courier, monospace;
+            background-color: var(--accent-light);
+            color: var(--accent-color);
+            padding: 0.1rem 0.35rem;
+            border-radius: 5px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        /* =========================================================
+           TABLA COMPARATIVA
+        ========================================================= */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 1.2rem 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th,
+        td {
+            border: 2px solid var(--border-color);
+            padding: 0.75rem;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: var(--accent-light);
+            color: var(--accent-color);
+            font-weight: 800;
+        }
+
+        /* Botón volver arriba */
+        .back-top {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            border-radius: 999px;
+            padding: 0.75rem 1.15rem;
+            font-size: 0.9rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+            display: none;
+            z-index: 999;
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            padding: 2rem 1rem;
+        }
+
+        /* =========================================================
+           RESPONSIVE (MÓVILES Y TABLETS)
+        ========================================================= */
+        @media (max-width: 960px) {
+            .menu-toggle {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: -100%;
+                top: 68px;
+                z-index: 999;
+                width: 85vw;
+                max-width: 340px;
+                transition: left 0.28s ease;
+                box-shadow: 4px 0 20px rgba(0, 0, 0, 0.25);
+            }
+
+            .sidebar.open {
+                left: 0;
+            }
+
+            .content {
+                padding: 1.25rem 1rem 4rem 1rem;
+            }
+
+            section.topic {
+                padding: 1.35rem;
+            }
+
+            .hero {
+                padding: 1.4rem;
+            }
+
+            .brand-title {
+                max-width: 36vw;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Barra Superior con Controles de Lectura -->
+    <header class="top-bar">
+        <div class="top-bar-left">
+            <button class="btn-ctrl menu-toggle" id="menuToggle" aria-label="Abrir menú de contenidos">☰ Temas</button>
+            <span class="brand-title">Python de Cero a Flet</span>
+        </div>
+        <div class="controls" aria-label="Controles de accesibilidad">
+            <button class="btn-ctrl" id="btnFontDec" title="Reducir tamaño de letra">A-</button>
+            <button class="btn-ctrl" id="btnFontReset" title="Restablecer tamaño de letra (20px)">A</button>
+            <button class="btn-ctrl" id="btnFontInc" title="Aumentar tamaño de letra">A+</button>
+            <button class="btn-ctrl" id="btnTheme" title="Cambiar entre tema claro y oscuro">🌙 Oscuro</button>
+        </div>
+    </header>
+
+    <div class="layout">
+        <!-- Menú Lateral de Navegación -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-title">Tabla de Contenidos</div>
+            <ul class="nav-list">
+                <li><a href="#sec1" class="nav-link active">1. Variables y Constantes</a></li>
+                <li><a href="#sec2" class="nav-link">2. Operadores Aritméticos y Lógicos</a></li>
+                <li><a href="#sec3" class="nav-link">3. Condiciones con if y Anidadas</a></li>
+                <li><a href="#sec4" class="nav-link">4. Condiciones Múltiples</a></li>
+                <li><a href="#sec5" class="nav-link">5. Equivalente a Switch (match-case)</a></li>
+                <li><a href="#sec6" class="nav-link">6. Bucles (for y while)</a></li>
+                <li><a href="#sec7" class="nav-link">7. Listas, Arreglos y Colecciones</a></li>
+                <li><a href="#sec8" class="nav-link">8. Bases de Datos MySQL</a></li>
+                <li><a href="#sec9" class="nav-link">9. Instalación de Flet y Entorno</a></li>
+                <li><a href="#sec10" class="nav-link">10. Creación de Apps con Flet</a></li>
+            </ul>
+        </aside>
+
+        <!-- Contenido Principal -->
+        <main class="content">
+            <div class="hero">
+                <h1>Guía Completa de Python: Desde los Fundamentos hasta Aplicaciones con Flet</h1>
+                <p>
+                    Este tutorial interactivo está diseñado especialmente para una <strong>lectura cómoda y sin fatiga
+                        visual</strong>.
+                    Puedes ajustar el tamaño de la letra en cualquier momento con los botones <strong>A- / A /
+                        A+</strong> en la barra superior,
+                    o cambiar al <strong>modo oscuro de alto contraste</strong>.
+                </p>
+                <p>
+                    Cada una de las 10 secciones incluye una explicación clara y detallada acompañada de <strong>5
+                        ejemplos prácticos comentados en español</strong>,
+                    con su salida esperada y un botón para copiar el código al instante.
+                </p>
+                <div class="badge-row">
+                    <span class="badge">10 Secciones Completas</span>
+                    <span class="badge">50 Ejemplos Prácticos</span>
+                    <span class="badge">Sin Dependencias Externas</span>
+                    <span class="badge">Optimizado para Presbicia</span>
+                </div>
+            </div>
+
+            <!-- =========================================================
+                 SECCIÓN 1: VARIABLES Y CONSTANTES
+            ========================================================= -->
+            <section id="sec1" class="topic">
+                <h2>1. Variables y Constantes</h2>
+                <p>
+                    En Python, una <strong>variable</strong> es un espacio en la memoria con un nombre descriptivo que
+                    almacena un dato.
+                    A diferencia de otros lenguajes como C++ o Java, Python utiliza <strong>tipado dinámico</strong>: no
+                    necesitas declarar
+                    si la variable es un número entero o un texto; Python lo deduce automáticamente al asignar el valor
+                    con el signo <code class="inline">=</code>.
+                </p>
+                <p>
+                    Según la guía oficial de estilo <strong>PEP 8</strong>:
+                </p>
+                <ul>
+                    <li>Las variables se escriben en minúsculas separadas por guion bajo (<code
+                            class="inline">snake_case</code>). Ejemplo: <code class="inline">nombre_usuario</code>.</li>
+                    <li>Las <strong>constantes</strong> (valores que no deben cambiar durante el programa) se escriben
+                        en <strong>MAYÚSCULAS</strong>. Ejemplo: <code class="inline">PI = 3.14159</code>. Python no
+                        impide modificarlas técnicamente, pero es un acuerdo universal entre programadores respetarlas.
+                    </li>
+                    <li>Los <strong>tipos primitivos</strong> más comunes son: <code class="inline">int</code>
+                        (enteros), <code class="inline">float</code> (decimales), <code class="inline">str</code>
+                        (cadenas de texto) y <code class="inline">bool</code> (booleanos: <code
+                            class="inline">True</code> o <code class="inline">False</code>).</li>
+                    <li>Para mostrar variables dentro de textos usamos <strong>f-strings</strong> (cadenas formateadas)
+                        anteponiendo la letra <code class="inline">f</code> antes de las comillas.</li>
+                </ul>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 1.1: Declaración de tipos primitivos y type()</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block"># Tipos de datos básicos en Python
+edad = 42                    # int (entero)
+estatura = 1.75              # float (decimal)
+nombre = "Carlos Mendoza"    # str (texto)
+es_estudiante = True         # bool (booleano)
+
+# Verificamos el tipo de cada variable con type()
+print(nombre, "->", type(nombre))
+print(edad, "->", type(edad))
+print(estatura, "->", type(estatura))
+print(es_estudiante, "->", type(es_estudiante))</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Carlos Mendoza -> &lt;class 'str'&gt;
+                        42 -> &lt;class 'int'&gt;
+                        1.75 -> &lt;class 'float'&gt;
+                        True -> &lt;class 'bool'&gt;</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 1.2: Constantes por convención PEP 8</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block"># Las constantes se escriben en MAYÚSCULAS
+IVA_VENEZUELA = 0.16
+MONEDA = "USD"
+
+precio_base = 100.0
+monto_iva = precio_base * IVA_VENEZUELA
+precio_final = precio_base + monto_iva
+
+print(f"Precio base: {precio_base:.2f} {MONEDA}")
+print(f"IVA (16%): {monto_iva:.2f} {MONEDA}")
+print(f"Total a pagar: {precio_final:.2f} {MONEDA}")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Precio base: 100.00 USD
+                        IVA (16%): 16.00 USD
+                        Total a pagar: 116.00 USD</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 1.3: Tipado dinámico (cambiar de valor y tipo)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block"># Una misma variable puede cambiar de tipo en tiempo de ejecución
+dato = 100
+print("Inicial:", dato, "| Tipo:", type(dato))
+
+dato = "Cien unidades"
+print("Después:", dato, "| Tipo:", type(dato))
+
+dato = 100.50
+print("Final:", dato, "| Tipo:", type(dato))</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Inicial: 100 | Tipo: &lt;class 'int'&gt;
+                        Después: Cien unidades | Tipo: &lt;class 'str'&gt;
+                        Final: 100.5 | Tipo: &lt;class 'float'&gt;</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 1.4: Asignación múltiple e intercambio de valores</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block"># Asignar varias variables en una sola línea
+x, y, z = 10, 20, 30
+print(f"x={x}, y={y}, z={z}")
+
+# Intercambiar valores entre variables sin variable temporal
+a = "Café"
+b = "Té"
+a, b = b, a
+print(f"Ahora a es '{a}' y b es '{b}'")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        x=10, y=20, z=30
+                        Ahora a es 'Té' y b es 'Café'</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 1.5: Conversión de tipos (Casting) y f-strings</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block"># Cuando leemos datos como texto, debemos convertirlos para operar
+texto_numero = "250"
+numero_real = int(texto_numero)     # Convierte str a int
+precio_texto = "19.99"
+precio_real = float(precio_texto)   # Convierte str a float
+
+total = numero_real + precio_real
+print(f"La suma de {numero_real} y {precio_real} es {total:.2f}")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        La suma de 250 y 19.99 es 269.99</div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SECCIÓN 2: OPERADORES ARITMÉTICOS Y LÓGICOS
+            ========================================================= -->
+            <section id="sec2" class="topic">
+                <h2>2. Operadores Aritméticos y Lógicos</h2>
+                <p>
+                    Los <strong>operadores aritméticos</strong> permiten realizar cálculos matemáticos:
+                    suma (<code class="inline">+</code>), resta (<code class="inline">-</code>), multiplicación (<code
+                        class="inline">*</code>),
+                    división exacta (<code class="inline">/</code>), división entera (<code class="inline">//</code>),
+                    módulo o residuo (<code class="inline">%</code>) y potencia (<code class="inline">**</code>).
+                </p>
+                <p>
+                    Los <strong>operadores lógicos</strong> combinan condiciones booleanas y devuelven <code
+                        class="inline">True</code> o <code class="inline">False</code>:
+                    <code class="inline">and</code> (ambas deben ser verdaderas), <code class="inline">or</code> (basta
+                    con que una sea verdadera) y
+                    <code class="inline">not</code> (invierte el valor lógico).
+                </p>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 2.1: Todos los operadores aritméticos básicos</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">a = 17
+b = 5
+
+print(f"Suma: {a} + {b} = {a + b}")
+print(f"Resta: {a} - {b} = {a - b}")
+print(f"Multiplicación: {a} * {b} = {a * b}")
+print(f"División exacta: {a} / {b} = {a / b}")
+print(f"División entera: {a} // {b} = {a // b}")
+print(f"Módulo (residuo): {a} % {b} = {a % b}")
+print(f"Potencia: {a} ** 2 = {a ** 2}")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Suma: 17 + 5 = 22
+                        Resta: 17 - 5 = 12
+                        Multiplicación: 17 * 5 = 85
+                        División exacta: 17 / 5 = 3.4
+                        División entera: 17 // 5 = 3
+                        Módulo (residuo): 17 % 5 = 2
+                        Potencia: 17 ** 2 = 289</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 2.2: Precedencia de operadores y uso de paréntesis</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block"># Sin paréntesis: multiplicación se evalúa antes que suma
+resultado_1 = 10 + 5 * 2
+# Con paréntesis: la suma se evalúa primero
+resultado_2 = (10 + 5) * 2
+# Potencia tiene mayor prioridad que multiplicación
+resultado_3 = 2 * 3 ** 2
+
+print("10 + 5 * 2 =", resultado_1)
+print("(10 + 5) * 2 =", resultado_2)
+print("2 * 3 ** 2 =", resultado_3)</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        10 + 5 * 2 = 20
+                        (10 + 5) * 2 = 30
+                        2 * 3 ** 2 = 18</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 2.3: Operadores de asignación compuesta</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">saldo = 500
+print("Saldo inicial:", saldo)
+
+saldo += 250   # Equivale a: saldo = saldo + 250
+print("Tras depósito (+250):", saldo)
+
+saldo -= 100   # Equivale a: saldo = saldo - 100
+print("Tras retiro (-100):", saldo)
+
+saldo *= 2     # Equivale a: saldo = saldo * 2
+print("Tras duplicar (*2):", saldo)</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Saldo inicial: 500
+                        Tras depósito (+250): 750
+                        Tras retiro (-100): 650
+                        Tras duplicar (*2): 1300</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 2.4: Operadores lógicos (and, or, not)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">tiene_entrada = True
+es_mayor_de_edad = False
+
+# and: ambas condiciones deben cumplirse
+puede_entrar_vip = tiene_entrada and es_mayor_de_edad
+# or: al menos una condición debe cumplirse
+puede_entrar_general = tiene_entrada or es_mayor_de_edad
+# not: niega el valor actual
+sin_entrada = not tiene_entrada
+
+print("¿Puede entrar a VIP?:", puede_entrar_vip)
+print("¿Puede entrar a General?:", puede_entrar_general)
+print("¿No tiene entrada?:", sin_entrada)</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        ¿Puede entrar a VIP?: False
+                        ¿Puede entrar a General?: True
+                        ¿No tiene entrada?: False</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 2.5: Uso práctico de módulo (%) para saber si un número es
+                            par</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">numero_a = 14
+numero_b = 9
+
+# Un número es par si el residuo al dividir entre 2 es 0
+es_par_a = (numero_a % 2) == 0
+es_par_b = (numero_b % 2) == 0
+
+print(f"¿{numero_a} es par? {es_par_a}")
+print(f"¿{numero_b} es par? {es_par_b}")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        ¿14 es par? True
+                        ¿9 es par? False</div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SECCIÓN 3: CONDICIONES CON IF Y ANIDADAS
+            ========================================================= -->
+            <section id="sec3" class="topic">
+                <h2>3. Condiciones con if y Anidadas</h2>
+                <p>
+                    Las estructuras condicionales permiten que el programa tome decisiones. En Python no se usan llaves
+                    <code class="inline">{ }</code>;
+                    los bloques de código se definen mediante <strong>indentación</strong> (generalmente 4 espacios).
+                </p>
+                <p>
+                    Usamos <code class="inline">if</code> (si se cumple), <code class="inline">elif</code> (si no, pero
+                    se cumple otra condición) y
+                    <code class="inline">else</code> (en cualquier otro caso). Además, podemos colocar un <code
+                        class="inline">if</code> dentro de otro
+                    para crear <strong>condiciones anidadas</strong>.
+                </p>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 3.1: Condicional simple if - else</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">edad = 20
+
+if edad >= 18:
+    print("Eres mayor de edad.")
+    print("Puedes tramitar tu licencia.")
+else:
+    print("Eres menor de edad.")
+    print("Necesitas autorización de tus padres.")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Eres mayor de edad.
+                        Puedes tramitar tu licencia.</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 3.2: Escalera if - elif - else para calificaciones</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">nota = 84
+
+if nota >= 90:
+    print("Calificación: Excelente (A)")
+elif nota >= 80:
+    print("Calificación: Muy Bueno (B)")
+elif nota >= 70:
+    print("Calificación: Aprobado (C)")
+else:
+    print("Calificación: Reprobado (F)")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Calificación: Muy Bueno (B)</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 3.3: Condiciones anidadas (acceso a un sistema)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">usuario_activo = True
+clave_correcta = True
+rol = "admin"
+
+if usuario_activo:
+    if clave_correcta:
+        print("Acceso concedido al sistema.")
+        if rol == "admin":
+            print("Panel de administrador habilitado.")
+        else:
+            print("Panel de usuario estándar habilitado.")
+    else:
+        print("Contraseña incorrecta.")
+else:
+    print("La cuenta está desactivada.")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Acceso concedido al sistema.
+                        Panel de administrador habilitado.</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 3.4: Operador ternario (if en una sola línea)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">temperatura = 31
+
+# Sintaxis: valor_si_true if condicion else valor_si_false
+mensaje = "Hace calor" if temperatura > 28 else "Clima agradable"
+print(f"Temperatura: {temperatura}°C -> {mensaje}")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Temperatura: 31°C -> Hace calor</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 3.5: Validación anidada para un descuento comercial</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">monto_compra = 150
+es_miembro = True
+
+if monto_compra >= 100:
+    if es_miembro:
+        descuento = 0.20
+        print("Descuento VIP aplicado: 20%")
+    else:
+        descuento = 0.10
+        print("Descuento estándar aplicado: 10%")
+else:
+    descuento = 0.0
+    print("Compra menor a 100: sin descuento.")
+
+total = monto_compra * (1 - descuento)
+print(f"Total final a pagar: ${total:.2f}")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Descuento VIP aplicado: 20%
+                        Total final a pagar: $120.00</div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SECCIÓN 4: EVALUACIÓN DE CONDICIONES MÚLTIPLES
+            ========================================================= -->
+            <section id="sec4" class="topic">
+                <h2>4. Evaluación de Condiciones Múltiples</h2>
+                <p>
+                    Para evitar anidar demasiados <code class="inline">if</code>, Python ofrece herramientas muy
+                    expresivas:
+                    combinar <code class="inline">and</code>/<code class="inline">or</code>, usar <strong>comparaciones
+                        encadenadas</strong>
+                    (como <code class="inline">0 &lt;= x &lt;= 100</code>, muy natural como en matemáticas),
+                    el operador de pertenencia <code class="inline">in</code> y las funciones <code
+                        class="inline">any()</code> y <code class="inline">all()</code>.
+                </p>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 4.1: Comparaciones encadenadas</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">hora = 14
+
+if 6 <= hora < 12:
+    print("Buenos días")
+elif 12 <= hora < 19:
+    print("Buenas tardes")
+else:
+    print("Buenas noches")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Buenas tardes</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 4.2: Combinación de and y or con paréntesis</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">edad = 65
+es_jubilado = True
+tiene_cupon = False
+
+# Recibe tarifa especial si tiene 60+ o (es jubilado y tiene cupón)
+if edad >= 60 or (es_jubilado and tiene_cupon):
+    print("Aplica tarifa preferencial.")
+else:
+    print("Aplica tarifa regular.")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Aplica tarifa preferencial.</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 4.3: Operador in y not in en listas y textos</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">dia = "sábado"
+dias_fin_de_semana = ["sábado", "domingo"]
+
+if dia in dias_fin_de_semana:
+    print(f"¡El {dia} es fin de semana!")
+else:
+    print(f"El {dia} es día laboral.")
+
+correo = "usuario@ejemplo.com"
+if "@" in correo and "." in correo:
+    print("El formato básico del correo parece válido.")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        ¡El sábado es fin de semana!
+                        El formato básico del correo parece válido.</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 4.4: Función all() (todas las condiciones verdaderas)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">asistencia = 95
+promedio = 82
+proyecto_entregado = True
+
+requisitos = [
+    asistencia >= 80,
+    promedio >= 70,
+    proyecto_entregado
+]
+
+if all(requisitos):
+    print("¡Felicitaciones! Cumples todos los requisitos para graduarte.")
+else:
+    print("Faltan requisitos por cumplir.")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        ¡Felicitaciones! Cumples todos los requisitos para graduarte.</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 4.5: Función any() (al menos una condición verdadera)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">pago_tarjeta = False
+pago_transferencia = True
+pago_efectivo = False
+
+metodos_confirmados = [pago_tarjeta, pago_transferencia, pago_efectivo]
+
+if any(metodos_confirmados):
+    print("El pedido puede ser despachado.")
+else:
+    print("Esperando confirmación de pago.")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        El pedido puede ser despachado.</div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SECCIÓN 5: EQUIVALENTE A SWITCH (MATCH-CASE)
+            ========================================================= -->
+            <section id="sec5" class="topic">
+                <h2>5. Equivalente a Switch (match-case y Diccionarios)</h2>
+                <p>
+                    Durante muchos años Python no tuvo la sentencia <code class="inline">switch</code>.
+                    Sin embargo, a partir de <strong>Python 3.10</strong> se introdujo <code
+                        class="inline">match - case</code>,
+                    una herramienta mucho más potente llamada <em>Structural Pattern Matching</em> (coincidencia de
+                    patrones).
+                    El guion bajo <code class="inline">_</code> actúa como el caso por defecto (<code
+                        class="inline">default</code>).
+                </p>
+                <p>
+                    Para versiones anteriores a Python 3.10 (o cuando solo se mapean valores simples), la alternativa
+                    clásica
+                    y muy eficiente es usar un <strong>diccionario</strong> con el método <code
+                        class="inline">.get()</code>.
+                </p>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 5.1: match-case básico con comodín _ (default)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">opcion = 2
+
+match opcion:
+    case 1:
+        print("Abriendo archivo...")
+    case 2:
+        print("Guardando cambios...")
+    case 3:
+        print("Cerrando aplicación...")
+    case _:
+        print("Opción no válida.")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Guardando cambios...</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 5.2: Múltiples valores en un mismo case usando |</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">dia = "domingo"
+
+match dia.lower():
+    case "lunes" | "martes" | "miércoles" | "jueves" | "viernes":
+        print("Es un día laborable.")
+    case "sábado" | "domingo":
+        print("¡Es fin de semana!")
+    case _:
+        print("Día no reconocido.")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        ¡Es fin de semana!</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 5.3: match-case con guardas (condición if adicional)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">codigo_http = 404
+en_mantenimiento = False
+
+match codigo_http:
+    case 200:
+        print("OK: Petición exitosa.")
+    case 404 if not en_mantenimiento:
+        print("Error 404: Página no encontrada.")
+    case 404 if en_mantenimiento:
+        print("Estamos en mantenimiento temporal.")
+    case _:
+        print(f"Código HTTP: {codigo_http}")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Error 404: Página no encontrada.</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 5.4: Alternativa clásica con diccionario (compatible con
+                            todo Python)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">codigo_pais = "VE"
+
+paises = {
+    "VE": "Venezuela",
+    "CO": "Colombia",
+    "ES": "España",
+    "MX": "México"
+}
+
+# .get(clave, valor_por_defecto)
+nombre_pais = paises.get(codigo_pais, "País no registrado")
+print(f"Código {codigo_pais} corresponde a: {nombre_pais}")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Código VE corresponde a: Venezuela</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 5.5: Diccionario de funciones (switch dinámico)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">def sumar(a, b): return a + b
+def restar(a, b): return a - b
+def multiplicar(a, b): return a * b
+
+operaciones = {
+    "+": sumar,
+    "-": restar,
+    "*": multiplicar
+}
+
+simbolo = "*"
+funcion = operaciones.get(simbolo)
+
+if funcion:
+    print(f"10 {simbolo} 4 = {funcion(10, 4)}")
+else:
+    print("Operación no soportada.")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        10 * 4 = 40</div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SECCIÓN 6: BUCLES
+            ========================================================= -->
+            <section id="sec6" class="topic">
+                <h2>6. Bucles (for, while, break, continue y else)</h2>
+                <p>
+                    Los bucles permiten repetir instrucciones sin escribir código duplicado:
+                </p>
+                <ul>
+                    <li><code class="inline">for</code>: ideal cuando conoces la secuencia o el número de repeticiones
+                        (junto con <code class="inline">range()</code>).</li>
+                    <li><code class="inline">while</code>: se repite mientras una condición siga siendo verdadera.</li>
+                    <li><code class="inline">break</code>: detiene el bucle inmediatamente.</li>
+                    <li><code class="inline">continue</code>: salta el resto de la iteración actual y pasa a la
+                        siguiente.</li>
+                    <li><code class="inline">else</code> en bucles: bloque opcional que se ejecuta <em>solo</em> si el
+                        bucle terminó de forma natural (sin un <code class="inline">break</code>).</li>
+                </ul>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 6.1: Bucle for con range(inicio, fin, paso)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block"># range(1, 10, 2) genera: 1, 3, 5, 7, 9 (el fin nunca se incluye)
+for numero in range(1, 10, 2):
+    print(f"Número impar: {numero}")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Número impar: 1
+                        Número impar: 3
+                        Número impar: 5
+                        Número impar: 7
+                        Número impar: 9</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 6.2: Bucle for recorriendo una lista con enumerate()</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">frutas = ["Manzana", "Mango", "Cambur"]
+
+# enumerate(..., start=1) entrega índice y valor al mismo tiempo
+for indice, fruta in enumerate(frutas, start=1):
+    print(f"{indice}. {fruta}")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        1. Manzana
+                        2. Mango
+                        3. Cambur</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 6.3: Bucle while (cuenta regresiva)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">contador = 5
+
+while contador > 0:
+    print(f"Despegue en: {contador}")
+    contador -= 1  # Importante actualizar la variable para evitar bucle infinito
+
+print("¡Despegue!")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Despegue en: 5
+                        Despegue en: 4
+                        Despegue en: 3
+                        Despegue en: 2
+                        Despegue en: 1
+                        ¡Despegue!</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 6.4: Uso de break y continue</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">for i in range(1, 8):
+    if i == 3:
+        continue  # Salta el número 3
+    if i == 6:
+        break     # Detiene el bucle al llegar al 6
+    print(f"Valor procesado: {i}")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Valor procesado: 1
+                        Valor procesado: 2
+                        Valor procesado: 4
+                        Valor procesado: 5</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 6.5: Cláusula else en un bucle for (búsqueda)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">numeros = [4, 8, 15, 16, 23, 42]
+buscado = 99
+
+for n in numeros:
+    if n == buscado:
+        print(f"¡Número {buscado} encontrado!")
+        break
+else:
+    # Se ejecuta solo si NO se ejecutó break
+    print(f"El número {buscado} no está en la lista.")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        El número 99 no está en la lista.</div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SECCIÓN 7: ARREGLOS, LISTAS Y TIPOS EQUIVALENTES
+            ========================================================= -->
+            <section id="sec7" class="topic">
+                <h2>7. Arreglos, Listas y Tipos Equivalentes</h2>
+                <p>
+                    Python ofrece varias estructuras para almacenar colecciones de datos, cada una con un propósito
+                    específico:
+                </p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Estructura</th>
+                                <th>Sintaxis</th>
+                                <th>¿Ordenada?</th>
+                                <th>¿Mutable?</th>
+                                <th>Uso principal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Lista (list)</strong></td>
+                                <td><code class="inline">[1, 2, 3]</code></td>
+                                <td>Sí</td>
+                                <td>Sí</td>
+                                <td>Colecciones dinámicas generales.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tupla (tuple)</strong></td>
+                                <td><code class="inline">(1, 2, 3)</code></td>
+                                <td>Sí</td>
+                                <td>No</td>
+                                <td>Datos fijos que no deben cambiar.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Conjunto (set)</strong></td>
+                                <td><code class="inline">{1, 2, 3}</code></td>
+                                <td>No</td>
+                                <td>Sí</td>
+                                <td>Eliminar duplicados y teoría de conjuntos.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Diccionario (dict)</strong></td>
+                                <td><code class="inline">{"a": 1}</code></td>
+                                <td>Sí (3.7+)</td>
+                                <td>Sí</td>
+                                <td>Pares clave-valor de búsqueda rápida.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Array / Deque</strong></td>
+                                <td><code class="inline">array('i', ...)</code></td>
+                                <td>Sí</td>
+                                <td>Sí</td>
+                                <td>Arreglos tipados eficientes o colas rápidas.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 7.1: Listas (list) y operaciones comunes</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">lenguajes = ["Python", "JavaScript", "SQL"]
+lenguajes.append("Flet")          # Agrega al final
+lenguajes.insert(1, "HTML")       # Inserta en posición 1
+lenguajes.remove("JavaScript")    # Elimina por valor
+
+print("Lista final:", lenguajes)
+print("Primer elemento:", lenguajes[0])
+print("Cantidad total:", len(lenguajes))</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Lista final: ['Python', 'HTML', 'SQL', 'Flet']
+                        Primer elemento: Python
+                        Cantidad total: 4</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 7.2: Tuplas (tuple) inmutables y desempaquetado</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block"># Ideal para coordenadas o configuraciones fijas
+coordenadas = (10.1620, -68.0077)  # Valencia, Venezuela
+
+latitud, longitud = coordenadas    # Desempaquetado
+print(f"Latitud: {latitud}, Longitud: {longitud}")
+print("Acceso por índice:", coordenadas[0])</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Latitud: 10.162, Longitud: -68.0077
+                        Acceso por índice: 10.162</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 7.3: Conjuntos (set) para eliminar duplicados</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">correos = ["a@mail.com", "b@mail.com", "a@mail.com", "c@mail.com"]
+unicos = set(correos)
+
+grupo_a = {1, 2, 3, 4}
+grupo_b = {3, 4, 5, 6}
+
+print("Correos sin duplicados:", len(unicos))
+print("Intersección (en ambos):", grupo_a & grupo_b)
+print("Unión (todos):", grupo_a | grupo_b)</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Correos sin duplicados: 3
+                        Intersección (en ambos): {3, 4}
+                        Unión (todos): {1, 2, 3, 4, 5, 6}</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 7.4: Diccionarios (dict) con recorrido por clave y
+                            valor</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">producto = {
+    "codigo": "P-101",
+    "nombre": "Monitor LED 24",
+    "precio": 145.50,
+    "stock": 12
+}
+
+producto["precio"] = 139.99  # Modificar valor existente
+producto["marca"] = "TechPro" # Agregar nueva clave
+
+for clave, valor in producto.items():
+    print(f"{clave}: {valor}")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        codigo: P-101
+                        nombre: Monitor LED 24
+                        precio: 139.99
+                        stock: 12
+                        marca: TechPro</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 7.5: Módulo array (arreglos tipados) y
+                            collections.deque</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">import array
+from collections import deque
+
+# array('i', ...) solo acepta enteros (más eficiente en memoria)
+edades = array.array('i', [25, 30, 45, 50])
+edades.append(60)
+print("Arreglo de enteros:", edades.tolist())
+
+# deque es ideal para colas (agregar/quitar rápido al inicio o final)
+cola_turnos = deque(["Turno 1", "Turno 2", "Turno 3"])
+atendido = cola_turnos.popleft()
+print("Atendido:", atendido)
+print("Quedan en espera:", list(cola_turnos))</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Arreglo de enteros: [25, 30, 45, 50, 60]
+                        Atendido: Turno 1
+                        Quedan en espera: ['Turno 2', 'Turno 3']</div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SECCIÓN 8: CONEXIÓN CON BASES DE DATOS MYSQL
+            ========================================================= -->
+            <section id="sec8" class="topic">
+                <h2>8. Conexión con Bases de Datos MySQL</h2>
+                <p>
+                    Para conectar Python con MySQL usamos la librería oficial <strong>mysql-connector-python</strong>.
+                    Se instala desde la terminal ejecutando:
+                </p>
+                <div class="note-box">
+                    <strong>Comando de instalación:</strong> <code
+                        class="inline">pip install mysql-connector-python</code>
+                </div>
+                <p>
+                    <strong>Regla de seguridad fundamental:</strong> Nunca concatenes variables directamente en tus
+                    consultas SQL
+                    con f-strings. Usa siempre <strong>consultas parametrizadas</strong> con <code
+                        class="inline">%s</code>
+                    para prevenir ataques de <em>Inyección SQL</em>.
+                </p>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 8.1: Conexión básica y manejo de errores</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">import mysql.connector
+from mysql.connector import Error
+
+try:
+    conexion = mysql.connector.connect(
+        host="localhost",
+        user="root",
+        password="tu_password",
+        database="mi_tienda"
+    )
+    if conexion.is_connected():
+        print("¡Conexión exitosa a MySQL!")
+        print("Versión del servidor:", conexion.get_server_info())
+except Error as err:
+    print(f"Error al conectar a MySQL: {err}")
+finally:
+    if 'conexion' in locals() and conexion.is_connected():
+        conexion.close()
+        print("Conexión cerrada.")</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        ¡Conexión exitosa a MySQL!
+                        Versión del servidor: 8.0.35
+                        Conexión cerrada.</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 8.2: Consultar registros (SELECT)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">import mysql.connector
+
+conexion = mysql.connector.connect(
+    host="localhost", user="root", password="tu_password", database="mi_tienda"
+)
+# dictionary=True devuelve cada fila como un diccionario
+cursor = conexion.cursor(dictionary=True)
+
+cursor.execute("SELECT id, nombre, precio FROM productos")
+resultados = cursor.fetchall()
+
+for fila in resultados:
+    print(f"#{fila['id']} - {fila['nombre']}: ${fila['precio']}")
+
+cursor.close()
+conexion.close()</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        #1 - Teclado Mecánico: $45.00
+                        #2 - Ratón Inalámbrico: $18.50</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 8.3: Insertar datos de forma segura (INSERT)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">import mysql.connector
+
+conexion = mysql.connector.connect(
+    host="localhost", user="root", password="tu_password", database="mi_tienda"
+)
+cursor = conexion.cursor()
+
+sql = "INSERT INTO productos (nombre, precio) VALUES (%s, %s)"
+datos = ("Audífonos Bluetooth", 32.99)
+
+cursor.execute(sql, datos)
+conexion.commit()  # Obligatorio para confirmar cambios en la BD
+
+print("Registro insertado. ID generado:", cursor.lastrowid)
+cursor.close()
+conexion.close()</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Registro insertado. ID generado: 3</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 8.4: Actualizar registros (UPDATE)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">import mysql.connector
+
+conexion = mysql.connector.connect(
+    host="localhost", user="root", password="tu_password", database="mi_tienda"
+)
+cursor = conexion.cursor()
+
+sql = "UPDATE productos SET precio = %s WHERE id = %s"
+valores = (29.99, 3)
+
+cursor.execute(sql, valores)
+conexion.commit()
+
+print(f"Filas actualizadas: {cursor.rowcount}")
+cursor.close()
+conexion.close()</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Filas actualizadas: 1</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 8.5: Eliminar registros (DELETE)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">import mysql.connector
+
+conexion = mysql.connector.connect(
+    host="localhost", user="root", password="tu_password", database="mi_tienda"
+)
+cursor = conexion.cursor()
+
+sql = "DELETE FROM productos WHERE id = %s"
+# ¡Ojo! Una tupla de un solo elemento lleva coma al final: (3,)
+cursor.execute(sql, (3,))
+conexion.commit()
+
+print(f"Filas eliminadas: {cursor.rowcount}")
+cursor.close()
+conexion.close()</pre>
+                    <div class="output-box"><span class="output-label">Salida esperada</span>
+                        Filas eliminadas: 1</div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SECCIÓN 9: INSTALACIÓN DE LIBRERÍAS PARA FLET
+            ========================================================= -->
+            <section id="sec9" class="topic">
+                <h2>9. Instalación de Librerías para usar Flet</h2>
+                <p>
+                    <strong>Flet</strong> es un framework moderno que te permite crear aplicaciones gráficas para
+                    <strong>escritorio (Windows, macOS, Linux), web y móviles (Android/iOS)</strong> escribiendo
+                    únicamente Python,
+                    sin necesidad de saber HTML, CSS ni JavaScript.
+                </p>
+                <p>
+                    Siempre es recomendable trabajar dentro de un <strong>entorno virtual (venv)</strong> para que las
+                    librerías
+                    de tu proyecto no entren en conflicto con otros programas de Python en tu computadora.
+                </p>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 9.1: Crear una carpeta y un entorno virtual (venv)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block"># 1. Crear la carpeta del proyecto y entrar en ella
+mkdir mi_app_flet
+cd mi_app_flet
+
+# 2. Crear el entorno virtual llamado "venv"
+python -m venv venv</pre>
+                    <div class="output-box"><span class="output-label">Resultado esperado</span>
+                        Se crea una subcarpeta llamada "venv" con una instalación aislada de Python.</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 9.2: Activar el entorno virtual (Windows y Linux/Mac)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block"># En Windows (CMD o PowerShell):
+venv\Scripts\activate
+
+# En Linux o macOS:
+source venv/bin/activate</pre>
+                    <div class="output-box"><span class="output-label">Resultado esperado</span>
+                        (venv) C:\mi_app_flet> # Aparece "(venv)" al inicio de la línea</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 9.3: Instalar Flet con pip</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block"># Actualizar pip e instalar Flet
+python -m pip install --upgrade pip
+pip install flet</pre>
+                    <div class="output-box"><span class="output-label">Resultado esperado</span>
+                        Successfully installed flet-0.x.x ...</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 9.4: Verificar la versión instalada</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block"># Comprobar que Flet responde en la terminal
+flet --version
+
+# También puedes verificarlo desde Python:
+python -c "import flet as ft; print('Flet importado correctamente')"</pre>
+                    <div class="output-box"><span class="output-label">Resultado esperado</span>
+                        0.24.x (o la versión más reciente disponible)
+                        Flet importado correctamente</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 9.5: Ejecutar una app Flet con recarga automática</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block"># Ejecutar como aplicación de escritorio (se recarga al guardar)
+flet run app.py
+
+# Ejecutar en el navegador web
+flet run --web app.py</pre>
+                    <div class="output-box"><span class="output-label">Resultado esperado</span>
+                        Se abre una ventana nativa de escritorio o una pestaña del navegador mostrando tu app.</div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SECCIÓN 10: CREACIÓN DE PROGRAMAS CON FLET
+            ========================================================= -->
+            <section id="sec10" class="topic">
+                <h2>10. Creación de Programas con Flet</h2>
+                <p>
+                    Toda aplicación en Flet parte de una función <code class="inline">main(page: ft.Page)</code> que
+                    recibe
+                    el objeto <code class="inline">page</code> (la ventana o pantalla). Agregamos controles con
+                    <code class="inline">page.add(...)</code> y, cada vez que modificamos una propiedad en respuesta a
+                    un clic,
+                    llamamos a <code class="inline">page.update()</code> para refrescar la interfaz.
+                </p>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 10.1: "¡Hola Mundo!" en Flet</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">import flet as ft
+
+def main(page: ft.Page):
+    page.title = "Mi primera app en Flet"
+    page.vertical_alignment = ft.MainAxisAlignment.CENTER
+    page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
+
+    texto = ft.Text(
+        value="¡Hola, bienvenido a Flet!",
+        size=28,
+        weight=ft.FontWeight.BOLD,
+        color=ft.Colors.BLUE_800
+    )
+    page.add(texto)
+
+ft.app(target=main)</pre>
+                    <div class="output-box"><span class="output-label">Resultado visual</span>
+                        Una ventana centrada con el título "Mi primera app en Flet" y un texto grande en azul.</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 10.2: Contador interactivo con botones y estado</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">import flet as ft
+
+def main(page: ft.Page):
+    page.title = "Contador"
+    page.vertical_alignment = ft.MainAxisAlignment.CENTER
+
+    numero = ft.Text(value="0", size=40, weight=ft.FontWeight.BOLD)
+
+    def restar(e):
+        numero.value = str(int(numero.value) - 1)
+        page.update()
+
+    def sumar(e):
+        numero.value = str(int(numero.value) + 1)
+        page.update()
+
+    page.add(
+        ft.Row(
+            controls=[
+                ft.ElevatedButton("-", on_click=restar),
+                numero,
+                ft.ElevatedButton("+", on_click=sumar),
+            ],
+            alignment=ft.MainAxisAlignment.CENTER,
+            spacing=25
+        )
+    )
+
+ft.app(target=main)</pre>
+                    <div class="output-box"><span class="output-label">Resultado visual</span>
+                        Un número grande centrado flanqueado por botones "-" y "+" que actualizan el valor al instante.
+                    </div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 10.3: Formulario de saludo con TextField</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">import flet as ft
+
+def main(page: ft.Page):
+    page.title = "Saludo Personalizado"
+    page.padding = 30
+
+    campo_nombre = ft.TextField(label="Escribe tu nombre", width=300)
+    mensaje = ft.Text(size=22, color=ft.Colors.GREEN_800)
+
+    def saludar(e):
+        if campo_nombre.value.strip() == "":
+            mensaje.value = "Por favor, ingresa tu nombre."
+            mensaje.color = ft.Colors.RED_700
+        else:
+            mensaje.value = f"¡Hola, {campo_nombre.value}! Qué gusto verte."
+            mensaje.color = ft.Colors.GREEN_800
+        page.update()
+
+    page.add(
+        ft.Column(
+            controls=[
+                campo_nombre,
+                ft.ElevatedButton("Saludar", on_click=saludar),
+                mensaje
+            ],
+            spacing=15
+        )
+    )
+
+ft.app(target=main)</pre>
+                    <div class="output-box"><span class="output-label">Resultado visual</span>
+                        Un campo de texto, un botón "Saludar" y un mensaje dinámico en color verde o rojo según la
+                        validación.</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 10.4: Layouts combinados (Row y Column)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">import flet as ft
+
+def main(page: ft.Page):
+    page.title = "Panel de Control"
+    page.padding = 20
+
+    def crear_tarjeta(titulo, valor, color):
+        return ft.Container(
+            content=ft.Column([
+                ft.Text(titulo, size=14, color=ft.Colors.WHITE70),
+                ft.Text(valor, size=24, weight=ft.FontWeight.BOLD, color=ft.Colors.WHITE)
+            ]),
+            bgcolor=color,
+            padding=20,
+            border_radius=12,
+            expand=True
+        )
+
+    fila_tarjetas = ft.Row(
+        controls=[
+            crear_tarjeta("Ventas", "$1,250", ft.Colors.BLUE_700),
+            crear_tarjeta("Clientes", "48", ft.Colors.TEAL_700),
+            crear_tarjeta("Pendientes", "5", ft.Colors.ORANGE_700),
+        ],
+        spacing=15
+    )
+
+    page.add(
+        ft.Text("Resumen del Día", size=26, weight=ft.FontWeight.BOLD),
+        fila_tarjetas
+    )
+
+ft.app(target=main)</pre>
+                    <div class="output-box"><span class="output-label">Resultado visual</span>
+                        Un panel elegante con 3 tarjetas de colores distribuidas horizontalmente con bordes redondeados.
+                    </div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-header">
+                        <span class="example-title">Ejemplo 10.5: App completa de Lista de Tareas (To-Do)</span>
+                        <button class="btn-copy">Copiar código</button>
+                    </div>
+                    <pre class="code-block">import flet as ft
+
+def main(page: ft.Page):
+    page.title = "Mis Tareas"
+    page.padding = 25
+    page.window.width = 480
+    page.window.height = 600
+
+    nueva_tarea = ft.TextField(hint_text="¿Qué necesitas hacer hoy?", expand=True)
+    lista_tareas = ft.Column(spacing=10)
+
+    def agregar_tarea(e):
+        texto = nueva_tarea.value.strip()
+        if not texto:
+            return
+
+        casilla = ft.Checkbox(label=texto)
+
+        def eliminar_fila(ev, fila_ref):
+            lista_tareas.controls.remove(fila_ref)
+            page.update()
+
+        fila = ft.Row(
+            controls=[
+                casilla,
+                ft.IconButton(
+                    icon=ft.Icons.DELETE_OUTLINE,
+                    icon_color=ft.Colors.RED_600,
+                    on_click=lambda ev: eliminar_fila(ev, fila)
+                )
+            ],
+            alignment=ft.MainAxisAlignment.SPACE_BETWEEN
+        )
+
+        lista_tareas.controls.append(fila)
+        nueva_tarea.value = ""
+        page.update()
+
+    page.add(
+        ft.Text("Lista de Tareas", size=26, weight=ft.FontWeight.BOLD),
+        ft.Row([
+            nueva_tarea,
+            ft.ElevatedButton("Agregar", on_click=agregar_tarea)
+        ]),
+        ft.Divider(),
+        lista_tareas
+    )
+
+ft.app(target=main)</pre>
+                    <div class="output-box"><span class="output-label">Resultado visual</span>
+                        Una aplicación funcional completa donde puedes escribir tareas, marcarlas como completadas o
+                        eliminarlas.</div>
+                </div>
+            </section>
+
+            <footer class="footer">
+                Tutorial interactivo de Python y Flet &mdash; Diseñado para máxima legibilidad y accesibilidad sin
+                dependencias externas.
+            </footer>
+        </main>
+    </div>
+
+    <!-- Botón flotante Volver Arriba -->
+    <button class="back-top" id="backTop" title="Volver al inicio">↑ Subir</button>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // ---------------------------------------------------------
+            // 1. CONTROLES DE TAMAÑO DE FUENTE (PRESBICIA)
+            // ---------------------------------------------------------
+            let currentSize = 20;
+            const MIN_SIZE = 16;
+            const MAX_SIZE = 32;
+            const root = document.documentElement;
+
+            function applyFontSize(size) {
+                currentSize = Math.max(MIN_SIZE, Math.min(MAX_SIZE, size));
+                root.style.setProperty("--font-size-base", currentSize + "px");
+            }
+
+            document.getElementById("btnFontInc").addEventListener("click", function () {
+                applyFontSize(currentSize + 2);
+            });
+
+            document.getElementById("btnFontDec").addEventListener("click", function () {
+                applyFontSize(currentSize - 2);
+            });
+
+            document.getElementById("btnFontReset").addEventListener("click", function () {
+                applyFontSize(20);
+            });
+
+            // ---------------------------------------------------------
+            // 2. CAMBIO DE TEMA CLARO / OSCURO
+            // ---------------------------------------------------------
+            const btnTheme = document.getElementById("btnTheme");
+            btnTheme.addEventListener("click", function () {
+                document.body.classList.toggle("dark-theme");
+                const isDark = document.body.classList.contains("dark-theme");
+                btnTheme.textContent = isDark ? "☀️ Claro" : "🌙 Oscuro";
+            });
+
+            // ---------------------------------------------------------
+            // 3. MENÚ LATERAL RESPONSIVE (MÓVIL)
+            // ---------------------------------------------------------
+            const sidebar = document.getElementById("sidebar");
+            const menuToggle = document.getElementById("menuToggle");
+            const navLinks = document.querySelectorAll(".nav-link");
+
+            menuToggle.addEventListener("click", function () {
+                sidebar.classList.toggle("open");
+            });
+
+            navLinks.forEach(function (link) {
+                link.addEventListener("click", function () {
+                    navLinks.forEach(function (l) { l.classList.remove("active"); });
+                    link.classList.add("active");
+                    if (window.innerWidth <= 960) {
+                        sidebar.classList.remove("open");
+                    }
+                });
+            });
+
+            // ---------------------------------------------------------
+            // 4. BOTÓN COPIAR CÓDIGO (COMPATIBLE CON IFRAMES)
+            // ---------------------------------------------------------
+            document.querySelectorAll(".btn-copy").forEach(function (button) {
+                button.addEventListener("click", function () {
+                    const card = button.closest(".example-card");
+                    const codeBlock = card.querySelector("pre.code-block");
+                    const text = codeBlock.textContent;
+
+                    const textarea = document.createElement("textarea");
+                    textarea.value = text;
+                    textarea.style.position = "fixed";
+                    textarea.style.opacity = "0";
+                    document.body.appendChild(textarea);
+                    textarea.select();
+
+                    try {
+                        document.execCommand("copy");
+                        const originalText = button.textContent;
+                        button.textContent = "¡Copiado!";
+                        button.style.backgroundColor = "#16a34a";
+                        setTimeout(function () {
+                            button.textContent = originalText;
+                            button.style.backgroundColor = "";
+                        }, 1600);
+                    } catch (err) {
+                        button.textContent = "Error al copiar";
+                    } finally {
+                        document.body.removeChild(textarea);
+                    }
+                });
+            });
+
+            // ---------------------------------------------------------
+            // 5. BOTÓN VOLVER ARRIBA Y SECCIÓN ACTIVA AL HACER SCROLL
+            // ---------------------------------------------------------
+            const backTop = document.getElementById("backTop");
+            const sections = document.querySelectorAll("section.topic");
+
+            window.addEventListener("scroll", function () {
+                if (window.scrollY > 400) {
+                    backTop.style.display = "block";
+                } else {
+                    backTop.style.display = "none";
+                }
+
+                let currentId = "";
+                sections.forEach(function (sec) {
+                    const top = sec.offsetTop - 130;
+                    if (window.scrollY >= top) {
+                        currentId = sec.getAttribute("id");
+                    }
+                });
+
+                if (currentId) {
+                    navLinks.forEach(function (link) {
+                        link.classList.remove("active");
+                        if (link.getAttribute("href") === "#" + currentId) {
+                            link.classList.add("active");
+                        }
+                    });
+                }
+            });
+
+            backTop.addEventListener("click", function () {
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+        })();
+    </script>
+</body>
+
+</html>
