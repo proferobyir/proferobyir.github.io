@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tutorial Completo de Rust: De Cero a API REST con MySQL</title>
+    <style>
+        :root {
+            --font-size-base: 19px;
+            --bg-page: #f8f9fa;
+            --bg-card: #ffffff;
+            --bg-code: #1e222a;
+            --text-main: #1b1f24;
+            --text-muted: #4a5568;
+            --text-code: #e6edf3;
+            --accent: #b7410e;
+            /* Color óxido clásico de Rust, alto contraste */
+            --accent-hover: #8f3209;
+            --border: #d0d7de;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            --radius: 10px;
+        }
+
+        [data-theme="dark"] {
+            --bg-page: #12151a;
+            --bg-card: #1c2128;
+            --bg-code: #0d1117;
+            --text-main: #f0f6fc;
+            --text-muted: #b1bac4;
+            --text-code: #e6edf3;
+            --accent: #ff8a5b;
+            --accent-hover: #ffa885;
+            --border: #373e47;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: var(--font-size-base);
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, Arial, sans-serif;
+            line-height: 1.75;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* Barra superior fija para accesibilidad */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: var(--bg-card);
+            border-bottom: 2px solid var(--border);
+            padding: 0.75rem 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            box-shadow: var(--shadow);
+        }
+
+        .brand {
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .a11y-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 0.45rem 0.85rem;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .btn:hover,
+        .btn:focus-visible {
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        /* Layout principal */
+        .container {
+            max-width: 74ch;
+            margin: 0 auto;
+            padding: 2rem 1.25rem 4rem;
+        }
+
+        header.hero {
+            background-color: var(--bg-card);
+            border: 2px solid var(--border);
+            border-left: 6px solid var(--accent);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            font-size: 2rem;
+            line-height: 1.25;
+            margin-top: 0;
+            margin-bottom: 0.75rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            line-height: 1.3;
+            color: var(--accent);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.4rem;
+            margin-top: 0;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            margin-top: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            margin: 0 0 1rem;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 0;
+        }
+
+        /* Índice de contenidos */
+        nav.toc {
+            background-color: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        nav.toc h2 {
+            font-size: 1.15rem;
+            border-bottom: none;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0;
+        }
+
+        nav.toc ol {
+            margin: 0;
+            padding-left: 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 0.35rem 1.5rem;
+        }
+
+        nav.toc a {
+            color: var(--text-main);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            font-weight: 600;
+        }
+
+        nav.toc a:hover {
+            color: var(--accent);
+        }
+
+        /* Tarjetas de sección */
+        section.card {
+            background-color: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.75rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        ul,
+        ol {
+            padding-left: 1.5rem;
+            margin: 0 0 1rem;
+        }
+
+        li {
+            margin-bottom: 0.45rem;
+        }
+
+        /* Código en línea */
+        p code,
+        li code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.92em;
+            background-color: var(--bg-page);
+            border: 1px solid var(--border);
+            padding: 0.1rem 0.4rem;
+            border-radius: 5px;
+        }
+
+        /* Bloques de código */
+        .code-wrapper {
+            position: relative;
+            margin: 1.25rem 0;
+        }
+
+        pre {
+            margin: 0;
+            background-color: var(--bg-code);
+            color: var(--text-code);
+            padding: 1.25rem;
+            padding-top: 2.6rem;
+            border-radius: var(--radius);
+            overflow-x: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.92rem;
+            line-height: 1.6;
+            border: 2px solid var(--border);
+        }
+
+        .code-lang {
+            position: absolute;
+            top: 0.55rem;
+            left: 0.9rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #b1bac4;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 0.4rem;
+            right: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.3rem 0.7rem;
+            border-radius: 6px;
+            border: 1px solid #4a5568;
+            background-color: #2d333b;
+            color: #f0f6fc;
+            cursor: pointer;
+        }
+
+        .copy-btn:hover {
+            background-color: #444c56;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid var(--border);
+        }
+
+        @media (max-width: 640px) {
+
+            section.card,
+            header.hero {
+                padding: 1.25rem 1.1rem;
+            }
+
+            h1 {
+                font-size: 1.65rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="topbar">
+        <a href="#inicio" class="brand">🦀 Tutorial de Rust</a>
+        <div class="a11y-controls" aria-label="Controles de lectura">
+            <button type="button" class="btn" id="btn-dec" title="Reducir tamaño de letra">A−</button>
+            <button type="button" class="btn" id="btn-reset" title="Tamaño de letra normal">100%</button>
+            <button type="button" class="btn" id="btn-inc" title="Aumentar tamaño de letra">A+</button>
+            <button type="button" class="btn" id="btn-theme" title="Cambiar entre modo claro y oscuro">🌙
+                Oscuro</button>
+        </div>
+    </div>
+
+    <main class="container" id="inicio">
+        <header class="hero">
+            <h1>Tutorial Completo de Rust: De Cero a API REST</h1>
+            <p class="subtitle">
+                Guía práctica paso a paso: variables, tipos de datos, operadores, colecciones, POO con traits, conexión
+                a MySQL, arquitectura MVC y API REST con Axum.
+            </p>
+        </header>
+
+        <nav class="toc" aria-label="Tabla de contenidos">
+            <h2>Contenido del tutorial</h2>
+            <ol>
+                <li><a href="#variables">Variables, tipos y operadores</a></li>
+                <li><a href="#colecciones">Arreglos, vectores y diccionarios</a></li>
+                <li><a href="#poo">POO en Rust (Structs y Traits)</a></li>
+                <li><a href="#mysql">Conexión a MySQL con SQLx</a></li>
+                <li><a href="#mvc">Arquitectura MVC</a></li>
+                <li><a href="#apirest">API REST con Axum</a></li>
+            </ol>
+        </nav>
+
+        <!-- SECCIÓN 1 -->
+        <section class="card" id="variables">
+            <h2>1. Variables, tipos de datos y operadores</h2>
+            <p>
+                En Rust, las variables son <strong>inmutables por defecto</strong>. Si necesitas modificar su valor más
+                adelante, debes declararla explícitamente con la palabra clave <code>mut</code>.
+            </p>
+
+            <h3>Declaración de variables</h3>
+            <div class="code-wrapper">
+                <span class="code-lang">rust</span>
+                <button type="button" class="copy-btn">Copiar</button>
+                <pre><code>fn main() {
+    let nombre = "Robyir";       // Inmutable
+    let mut contador = 0;        // Mutable
+    contador += 1;
+
+    const MAX_INTENTOS: u8 = 3;  // Constante (siempre requiere tipo)
+
+    // Shadowing: redeclarar con el mismo nombre
+    let puerto = "8080";
+    let puerto: u16 = puerto.parse().unwrap();
+
+    println!("{nombre} | contador: {contador} | max: {MAX_INTENTOS} | puerto: {puerto}");
+}</code></pre>
+            </div>
+
+            <h3>Tipos de datos principales</h3>
+            <ul>
+                <li><strong>Enteros:</strong> <code>i8, i16, i32, i64, i128, isize</code> (con signo) y
+                    <code>u8, u16, u32, u64, u128, usize</code> (sin signo). Por defecto: <code>i32</code>.</li>
+                <li><strong>Flotantes:</strong> <code>f32</code> y <code>f64</code> (por defecto: <code>f64</code>).
+                </li>
+                <li><strong>Booleanos:</strong> <code>bool</code> (<code>true</code> o <code>false</code>).</li>
+                <li><strong>Caracteres:</strong> <code>char</code> (Unicode, comillas simples: <code>'A'</code>).</li>
+                <li><strong>Texto:</strong> <code>&amp;str</code> (referencia fija) y <code>String</code> (texto
+                    dinámico en memoria heap).</li>
+                <li><strong>Tuplas:</strong> agrupación fija de distintos tipos, por ejemplo
+                    <code>(i32, bool, &amp;str)</code>.</li>
+            </ul>
+
+            <h3>Operadores aritméticos y lógicos</h3>
+            <div class="code-wrapper">
+                <span class="code-lang">rust</span>
+                <button type="button" class="copy-btn">Copiar</button>
+                <pre><code>fn operadores() {
+    let a = 10;
+    let b = 3;
+
+    // Aritméticos
+    let suma = a + b;         // 13
+    let resta = a - b;        // 7
+    let mult = a * b;         // 30
+    let div_entera = a / b;   // 3
+    let modulo = a % b;       // 1
+
+    // Relacionales y lógicos
+    let es_mayor = a > b;
+    let y_logico = (a > 5) && (b < 5);
+    let o_logico = (a == 10) || (b == 99);
+    let negacion = !false;
+
+    println!("{suma}, {resta}, {mult}, {div_entera}, {modulo}");
+    println!("{es_mayor}, {y_logico}, {o_logico}, {negacion}");
+}</code></pre>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2 -->
+        <section class="card" id="colecciones">
+            <h2>2. Arreglos, listas (Vectores) y diccionarios (HashMap)</h2>
+            <p>
+                La biblioteca estándar de Rust (<code>std</code>) ofrece estructuras rápidas y seguras para manejar
+                colecciones de datos.
+            </p>
+
+            <div class="code-wrapper">
+                <span class="code-lang">rust</span>
+                <button type="button" class="copy-btn">Copiar</button>
+                <pre><code>use std::collections::HashMap;
+
+fn colecciones() {
+    // 1. Arreglo de tamaño fijo
+    let arr: [i32; 3] = [10, 20, 30];
+    println!("Primer elemento: {}", arr[0]);
+
+    // 2. Lista dinámica (Vector)
+    let mut tareas: Vec&lt;String&gt; = Vec::new();
+    tareas.push(String::from("Configurar MySQL"));
+    tareas.push(String::from("Crear API REST"));
+
+    for (i, tarea) in tareas.iter().enumerate() {
+        println!("{i}: {tarea}");
+    }
+
+    // 3. Diccionario (clave -> valor)
+    let mut precios: HashMap&lt;String, f64&gt; = HashMap::new();
+    precios.insert("plan_basico".to_string(), 15.0);
+    precios.insert("plan_pro".to_string(), 30.0);
+
+    if let Some(precio) = precios.get("plan_pro") {
+        println!("Plan pro: ${precio}");
+    }
+}</code></pre>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3 -->
+        <section class="card" id="poo">
+            <h2>3. POO en Rust: Structs, Impl y Traits</h2>
+            <p>
+                Rust no usa herencia clásica de clases. En su lugar, combina <strong><code>struct</code></strong> (para
+                los datos), <strong><code>impl</code></strong> (para métodos y constructores) y
+                <strong><code>trait</code></strong> (para definir contratos o interfaces).
+            </p>
+
+            <div class="code-wrapper">
+                <span class="code-lang">rust</span>
+                <button type="button" class="copy-btn">Copiar</button>
+                <pre><code>pub trait Describible {
+    fn describir(&self) -> String;
+}
+
+#[derive(Debug, Clone)]
+pub struct Usuario {
+    pub id: i32,
+    pub nombre: String,
+    pub correo: String,
+}
+
+impl Usuario {
+    pub fn new(id: i32, nombre: impl Into&lt;String&gt;, correo: impl Into&lt;String&gt;) -> Self {
+        Self {
+            id,
+            nombre: nombre.into(),
+            correo: correo.into(),
+        }
+    }
+}
+
+impl Describible for Usuario {
+    fn describir(&self) -> String {
+        format!("#{} {} &lt;{}&gt;", self.id, self.nombre, self.correo)
+    }
+}</code></pre>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4 -->
+        <section class="card" id="mysql">
+            <h2>4. Conexión a MySQL con SQLx</h2>
+            <p>
+                Para trabajar con MySQL de forma asíncrona, agrega las siguientes dependencias en tu archivo
+                <code>Cargo.toml</code>:
+            </p>
+
+            <div class="code-wrapper">
+                <span class="code-lang">toml</span>
+                <button type="button" class="copy-btn">Copiar</button>
+                <pre><code>[dependencies]
+tokio = { version = "1", features = ["full"] }
+sqlx = { version = "0.8", features = ["runtime-tokio", "mysql", "macros"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+axum = "0.7"</code></pre>
+            </div>
+
+            <h3>Script SQL inicial</h3>
+            <div class="code-wrapper">
+                <span class="code-lang">sql</span>
+                <button type="button" class="copy-btn">Copiar</button>
+                <pre><code>CREATE DATABASE IF NOT EXISTS app_rust;
+USE app_rust;
+
+CREATE TABLE usuarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    correo VARCHAR(150) NOT NULL UNIQUE
+);</code></pre>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 5 -->
+        <section class="card" id="mvc">
+            <h2>5. Arquitectura MVC en Rust</h2>
+            <p>
+                Organizamos el proyecto separando claramente las responsabilidades en módulos dentro de la carpeta
+                <code>src/</code>:
+            </p>
+
+            <div class="code-wrapper">
+                <span class="code-lang">text</span>
+                <button type="button" class="copy-btn">Copiar</button>
+                <pre><code>src/
+├── main.rs                      # Punto de entrada y rutas
+├── models/
+│   └── usuario.rs               # Model: entidades y DTOs
+├── repositories/
+│   └── usuario_repo.rs          # Acceso a datos MySQL
+├── controllers/
+│   └── usuario_controller.rs    # Controller: lógica HTTP y validaciones
+└── views/
+    └── respuesta.rs             # View: formato de respuesta JSON</code></pre>
+            </div>
+
+            <h3>Model: <code>src/models/usuario.rs</code></h3>
+            <div class="code-wrapper">
+                <span class="code-lang">rust</span>
+                <button type="button" class="copy-btn">Copiar</button>
+                <pre><code>use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Serialize, sqlx::FromRow, Clone)]
+pub struct Usuario {
+    pub id: i32,
+    pub nombre: String,
+    pub correo: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct CrearUsuarioDto {
+    pub nombre: String,
+    pub correo: String,
+}</code></pre>
+            </div>
+
+            <h3>Repository: <code>src/repositories/usuario_repo.rs</code></h3>
+            <div class="code-wrapper">
+                <span class="code-lang">rust</span>
+                <button type="button" class="copy-btn">Copiar</button>
+                <pre><code>use sqlx::MySqlPool;
+use crate::models::usuario::{CrearUsuarioDto, Usuario};
+
+pub async fn listar_usuarios(pool: &MySqlPool) -> Result&lt;Vec&lt;Usuario&gt;, sqlx::Error&gt; {
+    sqlx::query_as::&lt;_, Usuario&gt;(
+        "SELECT id, nombre, correo FROM usuarios ORDER BY id DESC"
+    )
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn crear_usuario(pool: &MySqlPool, dto: CrearUsuarioDto) -> Result&lt;u64, sqlx::Error&gt; {
+    let res = sqlx::query("INSERT INTO usuarios (nombre, correo) VALUES (?, ?)")
+        .bind(dto.nombre)
+        .bind(dto.correo)
+        .execute(pool)
+        .await?;
+    Ok(res.last_insert_id())
+}</code></pre>
+            </div>
+
+            <h3>View: <code>src/views/respuesta.rs</code></h3>
+            <div class="code-wrapper">
+                <span class="code-lang">rust</span>
+                <button type="button" class="copy-btn">Copiar</button>
+                <pre><code>use serde::Serialize;
+
+#[derive(Serialize)]
+pub struct ApiResponse&lt;T: Serialize&gt; {
+    pub ok: bool,
+    pub data: T,
+}</code></pre>
+            </div>
+
+            <h3>Controller: <code>src/controllers/usuario_controller.rs</code></h3>
+            <div class="code-wrapper">
+                <span class="code-lang">rust</span>
+                <button type="button" class="copy-btn">Copiar</button>
+                <pre><code>use axum::{extract::State, http::StatusCode, Json};
+use sqlx::MySqlPool;
+use crate::{
+    models::usuario::{CrearUsuarioDto, Usuario},
+    repositories::usuario_repo,
+    views::respuesta::ApiResponse,
+};
+
+pub async fn get_usuarios(
+    State(pool): State&lt;MySqlPool&gt;,
+) -> Result&lt;Json&lt;ApiResponse&lt;Vec&lt;Usuario&gt;&gt;&gt;, (StatusCode, String)&gt; {
+    let usuarios = usuario_repo::listar_usuarios(&pool)
+        .await
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+
+    Ok(Json(ApiResponse { ok: true, data: usuarios }))
+}
+
+pub async fn post_usuario(
+    State(pool): State&lt;MySqlPool&gt;,
+    Json(payload): Json&lt;CrearUsuarioDto&gt;,
+) -> Result&lt;(StatusCode, Json&lt;ApiResponse&lt;u64&gt;&gt;), (StatusCode, String)&gt; {
+    if payload.nombre.trim().is_empty() || !payload.correo.contains('@') {
+        return Err((StatusCode::BAD_REQUEST, "Datos inválidos".into()));
+    }
+
+    let id = usuario_repo::crear_usuario(&pool, payload)
+        .await
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+
+    Ok((StatusCode::CREATED, Json(ApiResponse { ok: true, data: id })))
+}</code></pre>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 6 -->
+        <section class="card" id="apirest">
+            <h2>6. API REST completa con Axum</h2>
+            <p>
+                Finalmente, unimos todos los módulos en <code>src/main.rs</code>, iniciamos el pool de MySQL y exponemos
+                los endpoints HTTP.
+            </p>
+
+            <div class="code-wrapper">
+                <span class="code-lang">rust</span>
+                <button type="button" class="copy-btn">Copiar</button>
+                <pre><code>mod controllers;
+mod models;
+mod repositories;
+mod views;
+
+use axum::{
+    routing::{get, post},
+    Router,
+};
+use sqlx::mysql::MySqlPoolOptions;
+use std::net::SocketAddr;
+
+#[tokio::main]
+async fn main() {
+    let database_url = std::env::var("DATABASE_URL")
+        .unwrap_or_else(|_| "mysql://root:password@127.0.0.1:3306/app_rust".to_string());
+
+    let pool = MySqlPoolOptions::new()
+        .max_connections(10)
+        .connect(&database_url)
+        .await
+        .expect("No se pudo conectar a MySQL");
+
+    let app = Router::new()
+        .route("/api/usuarios", get(controllers::usuario_controller::get_usuarios))
+        .route("/api/usuarios", post(controllers::usuario_controller::post_usuario))
+        .with_state(pool);
+
+    let addr = SocketAddr::from(([127, 0, 0, 1], 3000));
+    println!("API REST escuchando en http://{addr}");
+
+    let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
+    axum::serve(listener, app).await.unwrap();
+}</code></pre>
+            </div>
+
+            <h3>Probar los endpoints</h3>
+            <div class="code-wrapper">
+                <span class="code-lang">bash</span>
+                <button type="button" class="copy-btn">Copiar</button>
+                <pre><code># Listar usuarios
+curl http://127.0.0.1:3000/api/usuarios
+
+# Crear usuario
+curl -X POST http://127.0.0.1:3000/api/usuarios \
+  -H "Content-Type: application/json" \
+  -d '{"nombre":"Ana","correo":"ana@ejemplo.com"}'</code></pre>
+            </div>
+        </section>
+
+        <footer>
+            <p>Hecho en HTML, CSS y JavaScript puro — Sin dependencias externas.</p>
+        </footer>
+    </main>
+
+    <script>
+        (function () {
+            const root = document.documentElement;
+            const btnDec = document.getElementById("btn-dec");
+            const btnReset = document.getElementById("btn-reset");
+            const btnInc = document.getElementById("btn-inc");
+            const btnTheme = document.getElementById("btn-theme");
+
+            let currentSize = 19;
+            const MIN_SIZE = 16;
+            const MAX_SIZE = 28;
+
+            function updateFontSize(size) {
+                currentSize = Math.min(MAX_SIZE, Math.max(MIN_SIZE, size));
+                root.style.setProperty("--font-size-base", currentSize + "px");
+                btnReset.textContent = Math.round((currentSize / 19) * 100) + "%";
+            }
+
+            btnDec.addEventListener("click", () => updateFontSize(currentSize - 2));
+            btnReset.addEventListener("click", () => updateFontSize(19));
+            btnInc.addEventListener("click", () => updateFontSize(currentSize + 2));
+
+            btnTheme.addEventListener("click", () => {
+                const isDark = root.getAttribute("data-theme") === "dark";
+                if (isDark) {
+                    root.removeAttribute("data-theme");
+                    btnTheme.textContent = "🌙 Oscuro";
+                } else {
+                    root.setAttribute("data-theme", "dark");
+                    btnTheme.textContent = "☀️ Claro";
+                }
+            });
+
+            document.querySelectorAll(".copy-btn").forEach((button) => {
+                button.addEventListener("click", () => {
+                    const code = button.parentElement.querySelector("code").innerText;
+                    navigator.clipboard.writeText(code).then(() => {
+                        const original = button.textContent;
+                        button.textContent = "¡Copiado!";
+                        setTimeout(() => {
+                            button.textContent = original;
+                        }, 1600);
+                    });
+                });
+            });
+        })();
+    </script>
+</body>
+
+</html>
