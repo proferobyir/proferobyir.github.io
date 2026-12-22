@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matemáticas Bachillerato VE · Guía Paso a Paso</title>
+  <style>
+    /* =========================================
+       VARIABLES Y ARMONÍA DEL COLOR (TDAH-FRIENDLY)
+       ========================================= */
+    :root {
+      --bg-page: #F4F1EA;       /* Crema suave que reduce fatiga visual */
+      --bg-card: #FFFFFF;       /* Blanco limpio para bloques de lectura */
+      --bg-subtle: #EAE5D9;     /* Crema un poco más profundo para cajas de teoría */
+      --text-main: #1F2933;     /* Gris carbón suave (no negro puro) */
+      --text-muted: #52606D;    /* Gris pizarra para notas secundarias */
+      --primary: #2C4A52;       /* Azul pizarra calmante */
+      --primary-hover: #1E353B;
+      --primary-light: #E2ECEE;
+      --success: #4A7C59;       /* Verde salvia para aciertos y progreso */
+      --success-light: #E5F0E8;
+      --accent: #D97706;        /* Ámbar cálido para alertas/reglas clave */
+      --accent-light: #FEF3C7;
+      --border: #D9D2C5;
+      --shadow: 0 4px 14px rgba(44, 74, 82, 0.07);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #182026;
+      --bg-card: #222D35;
+      --bg-subtle: #2A3740;
+      --text-main: #E6EBEF;
+      --text-muted: #9FB3C8;
+      --primary: #6AA3B0;
+      --primary-hover: #82B8C4;
+      --primary-light: #1E353D;
+      --success: #6BA37C;
+      --success-light: #203628;
+      --accent: #F0A33B;
+      --accent-light: #3D2E18;
+      --border: #364550;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    /* =========================================
+       ESTILOS BASE Y TIPOGRAFÍA
+       ========================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      font-size: 16px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* =========================================
+       LAYOUT PRINCIPAL
+       ========================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: var(--primary);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .header-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .tool-btn:hover {
+      border-color: var(--primary);
+      background-color: var(--primary-light);
+    }
+
+    .tool-btn.active {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    /* Pomodoro compacto en cabecera */
+    .pomodoro-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-light);
+      border: 1px solid var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .pomo-time {
+      font-family: var(--font-mono);
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .pomo-mini-btn {
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    /* Contenedor con Sidebar + Contenido */
+    .app-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    body.focus-mode .app-container {
+      grid-template-columns: 1fr;
+      max-width: 900px;
+    }
+
+    body.focus-mode .sidebar {
+      display: none;
+    }
+
+    /* =========================================
+       SIDEBAR (NAVEGACIÓN Y PROGRESO)
+       ========================================= */
+    .sidebar {
+      position: sticky;
+      top: 78px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .progress-summary {
+      background-color: var(--success-light);
+      border: 1px solid var(--success);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--success);
+      margin-bottom: 0.4rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--bg-card);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--success);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .year-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .year-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .year-btn:hover {
+      background-color: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .year-btn.active {
+      background-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .year-badge {
+      font-size: 0.75rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 99px;
+      background-color: rgba(255, 255, 255, 0.2);
+      border: 1px solid var(--border);
+    }
+
+    .year-btn.active .year-badge {
+      border-color: rgba(255, 255, 255, 0.4);
+      color: #FFFFFF;
+    }
+
+    .tdah-tip {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background-color: var(--bg-subtle);
+      padding: 0.75rem;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--accent);
+    }
+
+    /* =========================================
+       ÁREA PRINCIPAL Y TARJETAS DE TEMA
+       ========================================= */
+    .main-content {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .year-header {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .year-header h1 {
+      font-size: 1.5rem;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .year-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .topic-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .topic-card.completed {
+      border-color: var(--success);
+    }
+
+    .topic-header {
+      width: 100%;
+      padding: 1.1rem 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      text-align: left;
+      background-color: var(--bg-card);
+      transition: background-color 0.2s ease;
+    }
+
+    .topic-header:hover {
+      background-color: var(--bg-page);
+    }
+
+    .topic-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .topic-number {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: var(--primary-light);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .topic-card.completed .topic-number {
+      background-color: var(--success);
+      color: #FFFFFF;
+    }
+
+    .topic-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .topic-status-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 99px;
+      background-color: var(--success-light);
+      color: var(--success);
+      display: none;
+    }
+
+    .topic-card.completed .topic-status-pill {
+      display: inline-block;
+    }
+
+    .chevron {
+      font-size: 1rem;
+      color: var(--text-muted);
+      transition: transform 0.25s ease;
+    }
+
+    .topic-card.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .topic-body {
+      display: none;
+      padding: 0 1.35rem 1.35rem 1.35rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .topic-card.open .topic-body {
+      display: block;
+    }
+
+    /* Secciones internas del tema */
+    .section-block {
+      margin-top: 1.25rem;
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 0.65rem;
+    }
+
+    .theory-box {
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.15rem;
+      font-size: 0.96rem;
+    }
+
+    .theory-box p {
+      margin-bottom: 0.65rem;
+    }
+
+    .theory-box ul {
+      padding-left: 1.3rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .theory-box li {
+      margin-bottom: 0.35rem;
+    }
+
+    .formula-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      margin: 0.7rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      overflow-x: auto;
+    }
+
+    .alert-box {
+      background-color: var(--accent-light);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      margin: 0.75rem 0;
+      font-size: 0.92rem;
+    }
+
+    /* Notación matemática visual sin dependencias */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.2rem;
+      font-size: 0.9em;
+      line-height: 1.1;
+    }
+
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 0.25rem 0.1rem 0.25rem;
+    }
+
+    .frac > span:last-child {
+      padding: 0.1rem 0.25rem 0 0.25rem;
+    }
+
+    /* Ejercicios Resueltos Paso a Paso */
+    .exercise-card {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.1rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .exercise-prompt {
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      font-size: 0.98rem;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .step-item {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--success);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+      font-size: 0.93rem;
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .step-item.visible {
+      display: block;
+    }
+
+    .step-tag {
+      font-weight: 800;
+      color: var(--success);
+      margin-right: 0.35rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .action-btn {
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      background-color: var(--bg-card);
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .action-btn.primary {
+      background-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .action-btn.primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .action-btn.amber {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .action-btn.amber:hover {
+      background-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .action-btn.success {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .action-btn.success.done,
+    .action-btn.success:hover {
+      background-color: var(--success);
+      color: #FFFFFF;
+    }
+
+    .hint-box, .solution-box {
+      display: none;
+      margin-top: 0.7rem;
+      padding: 0.75rem 0.95rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+    }
+
+    .hint-box {
+      background-color: var(--accent-light);
+      border: 1px solid var(--accent);
+    }
+
+    .solution-box {
+      background-color: var(--success-light);
+      border: 1px solid var(--success);
+    }
+
+    .hint-box.visible, .solution-box.visible {
+      display: block;
+    }
+
+    .topic-footer {
+      margin-top: 1.35rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================
+       RESPONSIVE (MÓVIL Y TABLET)
+       ========================================= */
+    @media (max-width: 900px) {
+      .app-container {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+      }
+      .year-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .year-btn {
+        width: auto;
+        flex: 1 1 140px;
+      }
+    }
+
+    /* =========================================
+       ESTILOS DE IMPRESIÓN LIMPIA
+       ========================================= */
+    @media print {
+      .app-header, .sidebar, .btn-row, .topic-footer {
+        display: none !important;
+      }
+      .app-container {
+        display: block;
+        max-width: 100%;
+        padding: 0;
+      }
+      .topic-card {
+        box-shadow: none;
+        border: 1px solid #999;
+        margin-bottom: 1rem;
+        break-inside: avoid;
+      }
+      .topic-body {
+        display: block !important;
+      }
+      .step-item, .hint-box, .solution-box {
+        display: block !important;
+      }
+      body {
+        background: #FFF;
+        color: #000;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABECERA SUPERIOR -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">∑</div>
+      <div>
+        <div class="brand-title">Matemáticas Bachillerato VE</div>
+        <div class="brand-subtitle">Guía paso a paso · 1.° a 5.° año</div>
+      </div>
+    </div>
+
+    <div class="header-tools">
+      <div class="pomodoro-box" title="Temporizador de estudio 25/5 min">
+        <span id="pomoLabel">Estudio</span>
+        <span class="pomo-time" id="pomoDisplay">25:00</span>
+        <button class="pomo-mini-btn" id="pomoToggleBtn">Iniciar</button>
+        <button class="pomo-mini-btn" id="pomoResetBtn">↻</button>
+      </div>
+      <button class="tool-btn" id="focusModeBtn" title="Ocultar barra lateral">Enfoque</button>
+      <button class="tool-btn" id="themeToggleBtn" title="Cambiar modo claro/oscuro">Oscuro</button>
+      <button class="tool-btn" id="printBtn" title="Imprimir o guardar en PDF">Imprimir</button>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="app-container">
+    <!-- BARRA LATERAL -->
+    <aside class="sidebar">
+      <div>
+        <input type="text" id="searchInput" class="search-input" placeholder="Buscar tema (ej. Ruffini, signos)...">
+      </div>
+
+      <div class="progress-summary">
+        <div class="progress-label">
+          <span>Tu progreso total</span>
+          <span id="progressText">0 / 20 temas</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <nav class="year-nav" id="yearNav"></nav>
+
+      <div class="tdah-tip">
+        <strong>Tip para repasar sin saturarte:</strong> abre un solo tema a la vez, revela los pasos uno por uno y marca el botón verde al terminar.
+      </div>
+    </aside>
+
+    <!-- CONTENIDO DINÁMICO -->
+    <main class="main-content" id="mainContent"></main>
+  </div>
+
+  <script>
+    /* =====================================================================
+       BASE DE DATOS COMPLETA DEL CURRÍCULO DE MATEMÁTICAS (VENEZUELA)
+       1.° a 5.° año · Teoría + Ejercicios resueltos paso a paso + Propuestos
+       ===================================================================== */
+    const CURRICULUM = [
+      {
+        id: "1ro",
+        label: "1.° Año",
+        subtitle: "7.° grado · Bases de aritmética, álgebra inicial y geometría",
+        topics: [
+          {
+            id: "1-z",
+            title: "Números Enteros (Z) y regla de los signos",
+            theory: `
+              <p>El conjunto de los <strong>números enteros (ℤ)</strong> reúne los números negativos, el cero y los positivos: <code>..., -3, -2, -1, 0, 1, 2, 3, ...</code></p>
+              <div class="formula-box"><strong>Valor absoluto |a|:</strong> distancia de <em>a</em> hasta el 0 (siempre ≥ 0). Ej.: |-7| = 7</div>
+              <ul>
+                <li><strong>Suma y resta en ℤ:</strong> Si tienen <em>igual signo</em>, se suman los valores y se conserva el signo. Si tienen <em>distinto signo</em>, se restan los valores y se conserva el signo del mayor en valor absoluto.</li>
+                <li><strong>Multiplicación y división en ℤ (Regla de los signos):</strong></li>
+              </ul>
+              <div class="formula-box">(+)·(+) = (+) &nbsp;|&nbsp; (−)·(−) = (+) &nbsp;|&nbsp; (+)·(−) = (−) &nbsp;|&nbsp; (−)·(+) = (−)</div>
+              <div class="alert-box"><strong>Ojo clave:</strong> Un signo menos delante de un paréntesis cambia el signo de todo lo que está adentro: <code>−(−5) = +5</code> y <code>−(+4) = −4</code>.</div>
+            `,
+            solved: [
+              {
+                prompt: "Calcular paso a paso: (−8) + 12 − (−5) + (−3) · 4",
+                steps: [
+                  "Respetamos jerarquía: primero resolvemos la multiplicación (−3) · 4 = −12 (signos distintos dan negativo).",
+                  "Eliminamos el doble signo −(−5) aplicando regla de signos: −(−5) = +5.",
+                  "Reescribimos la expresión limpia: −8 + 12 + 5 − 12.",
+                  "Agrupamos positivos y negativos: (12 + 5) + (−8 − 12) = 17 − 20.",
+                  "Como tienen distinto signo, restamos 20 − 17 = 3 y conservamos el signo del mayor (−). Resultado: <strong>−3</strong>."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Resuelve: 15 − (−6) + (−4) · (−5) − 10",
+                hint: "Primero haz (−4) · (−5) (recuerda: menos por menos da más) y luego elimina −(−6).",
+                solution: "1) (−4)·(−5) = +20.<br>2) −(−6) = +6.<br>3) Queda: 15 + 6 + 20 − 10.<br>4) Sumamos positivos: 15 + 6 + 20 = 41.<br>5) Restamos 10: 41 − 10 = <strong>31</strong>."
+              }
+            ]
+          },
+          {
+            id: "1-q",
+            title: "Fracciones y Números Racionales (Q)",
+            theory: `
+              <p>Un número racional es toda fracción <span class="frac"><span>a</span><span>b</span></span> donde <code>a, b ∈ ℤ</code> y <code>b ≠ 0</code> (el denominador nunca puede ser cero).</p>
+              <ul>
+                <li><strong>Suma/Resta de igual denominador:</strong> se suman o restan los numeradores y se deja el mismo denominador.</li>
+                <li><strong>Suma/Resta de distinto denominador:</strong> se busca el <strong>m.c.m.</strong> de los denominadores, se divide el m.c.m. entre cada denominador y se multiplica por su numerador.</li>
+                <li><strong>Multiplicación:</strong> en línea recta (numerador × numerador, denominador × denominador).</li>
+                <li><strong>División:</strong> se multiplica en cruz (o se invierte la segunda fracción y se multiplica).</li>
+              </ul>
+              <div class="formula-box">
+                <span class="frac"><span>a</span><span>b</span></span> · <span class="frac"><span>c</span><span>d</span></span> = <span class="frac"><span>a·c</span><span>b·d</span></span> &nbsp;&nbsp;|&nbsp;&nbsp;
+                <span class="frac"><span>a</span><span>b</span></span> ÷ <span class="frac"><span>c</span><span>d</span></span> = <span class="frac"><span>a·d</span><span>b·c</span></span>
+              </div>
+            `,
+            solved: [
+              {
+                prompt: "Calcular y simplificar: <span class='frac'><span>2</span><span>3</span></span> + <span class='frac'><span>5</span><span>4</span></span> − <span class='frac'><span>1</span><span>6</span></span>",
+                steps: [
+                  "Hallamos el m.c.m. de (3, 4, 6). Descomponemos: 3=3, 4=2², 6=2·3. Entonces m.c.m. = 2²·3 = 12.",
+                  "Convertimos cada fracción a denominador 12: (12÷3)·2 = 8 → 8/12; (12÷4)·5 = 15 → 15/12; (12÷6)·1 = 2 → 2/12.",
+                  "Operamos los numeradores: (8 + 15 − 2) / 12 = 21 / 12.",
+                  "Simplificamos dividiendo numerador y denominador entre 3: 21÷3 = 7 y 12÷3 = 4. Resultado: <strong>7/4</strong>."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Calcula y simplifica: (<span class='frac'><span>3</span><span>5</span></span>) ÷ (<span class='frac'><span>9</span><span>10</span></span>)",
+                hint: "Invierte la segunda fracción (10/9) y multiplica en línea recta; luego simplifica.",
+                solution: "1) Invertimos 9/10 → 10/9.<br>2) Multiplicamos: (3·10) / (5·9) = 30 / 45.<br>3) Dividimos arriba y abajo entre 15: 30÷15 = 2 y 45÷15 = 3.<br>Resultado: <strong>2/3</strong>."
+              }
+            ]
+          },
+          {
+            id: "1-eq",
+            title: "Ecuaciones de primer grado en Z y Q",
+            theory: `
+              <p>Una ecuación es una igualdad con una incógnita (normalmente <code>x</code>). Resolverla significa despejar <code>x</code> manteniendo el equilibrio en ambos lados.</p>
+              <ul>
+                <li>Lo que está <strong>sumando</strong> pasa <strong>restando</strong> (y viceversa).</li>
+                <li>Lo que está <strong>multiplicando</strong> pasa <strong>dividiendo</strong> (con su propio signo).</li>
+                <li>Lo que está <strong>dividiendo</strong> pasa <strong>multiplicando</strong>.</li>
+              </ul>
+              <div class="alert-box"><strong>Truco útil:</strong> Siempre comprueba sustituyendo tu resultado en la ecuación original. Si ambos lados dan igual, acertaste.</div>
+            `,
+            solved: [
+              {
+                prompt: "Resolver: 3x − 7 = x + 9",
+                steps: [
+                  "Agrupamos los términos con x a la izquierda y los números a la derecha: 3x − x = 9 + 7.",
+                  "Reducimos términos semejantes en ambos lados: 2x = 16.",
+                  "Despejamos x pasando el 2 a dividir: x = 16 / 2.",
+                  "Calculamos: x = <strong>8</strong>. Comprobación: 3(8)−7 = 17 y 8+9 = 17 ✓."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Resuelve: 5x + 4 = 2x − 11",
+                hint: "Pasa 2x restando a la izquierda y el 4 restando a la derecha.",
+                solution: "1) 5x − 2x = −11 − 4.<br>2) 3x = −15.<br>3) x = −15 / 3 = <strong>−5</strong>.<br>Comprobación: 5(−5)+4 = −21 y 2(−5)−11 = −21 ✓."
+              }
+            ]
+          },
+          {
+            id: "1-geo",
+            title: "Geometría básica: ángulos, triángulos, áreas y perímetros",
+            theory: `
+              <ul>
+                <li><strong>Ángulos:</strong> Agudo (&lt;90°), Recto (=90°), Obtuso (&gt;90° y &lt;180°), Llano (=180°). Dos ángulos son <em>complementarios</em> si suman 90° y <em>suplementarios</em> si suman 180°.</li>
+                <li><strong>Triángulos:</strong> La suma de sus ángulos internos es siempre <strong>180°</strong>.</li>
+              </ul>
+              <div class="formula-box">
+                Perímetro = suma de todos los lados &nbsp;|&nbsp;
+                Área rectángulo = b·h &nbsp;|&nbsp;
+                Área triángulo = <span class="frac"><span>b·h</span><span>2</span></span> &nbsp;|&nbsp;
+                Área círculo = π·r²
+              </div>
+            `,
+            solved: [
+              {
+                prompt: "En un triángulo, dos ángulos miden 45° y 75°. Hallar el tercer ángulo.",
+                steps: [
+                  "Recordamos la propiedad: A + B + C = 180°.",
+                  "Sustituimos los ángulos conocidos: 45° + 75° + C = 180°.",
+                  "Sumamos: 120° + C = 180°.",
+                  "Despejamos C: C = 180° − 120° = <strong>60°</strong>."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Halla el área y el perímetro de un rectángulo de base 8 cm y altura 5 cm.",
+                hint: "Área = base × altura. Perímetro = 2·base + 2·altura.",
+                solution: "Área = 8 cm × 5 cm = <strong>40 cm²</strong>.<br>Perímetro = 8 + 8 + 5 + 5 = <strong>26 cm</strong>."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "2do",
+        label: "2.° Año",
+        subtitle: "8.° grado · Polinomios, productos notables y función afín",
+        topics: [
+          {
+            id: "2-poli",
+            title: "Polinomios: definición, grado y operaciones básicas",
+            theory: `
+              <p>Un polinomio es una suma de monomios de la forma <code>a·xⁿ</code> donde <code>n</code> es un entero no negativo. El <strong>grado</strong> es el mayor exponente de la variable.</p>
+              <ul>
+                <li><strong>Suma y resta:</strong> solo se operan <em>términos semejantes</em> (misma letra y mismo exponente).</li>
+                <li><strong>Multiplicación:</strong> se aplica propiedad distributiva; al multiplicar potencias de igual base, se <strong>suman</strong> los exponentes (<code>xᵃ·xᵇ = xᵃ⁺ᵇ</code>).</li>
+              </ul>
+            `,
+            solved: [
+              {
+                prompt: "Si P(x) = 3x² − 2x + 5 y Q(x) = x² + 4x − 1, hallar P(x) − Q(x).",
+                steps: [
+                  "Escribimos la resta protegiendo Q(x) con paréntesis: (3x² − 2x + 5) − (x² + 4x − 1).",
+                  "El signo menos cambia todos los signos dentro de Q(x): 3x² − 2x + 5 − x² − 4x + 1.",
+                  "Agrupamos términos semejantes: (3x² − x²) + (−2x − 4x) + (5 + 1).",
+                  "Reducimos: <strong>2x² − 6x + 6</strong>."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Multiplica: 2x · (3x² − 5x + 4)",
+                hint: "Multiplica 2x por cada término y suma los exponentes de x.",
+                solution: "2x·3x² = 6x³; 2x·(−5x) = −10x²; 2x·4 = 8x.<br>Resultado: <strong>6x³ − 10x² + 8x</strong>."
+              }
+            ]
+          },
+          {
+            id: "2-pn",
+            title: "Productos Notables",
+            theory: `
+              <p>Son multiplicaciones algebraicas con fórmula directa para resolver rápido y sin errores:</p>
+              <div class="formula-box">
+                <strong>Cuadrado de una suma:</strong> (a + b)² = a² + 2ab + b²<br>
+                <strong>Cuadrado de una diferencia:</strong> (a − b)² = a² − 2ab + b²<br>
+                <strong>Suma por diferencia:</strong> (a + b)(a − b) = a² − b²
+              </div>
+              <div class="alert-box"><strong>Error muy común:</strong> (a + b)² <strong>NO</strong> es a² + b². Nunca olvides el término del medio <strong>2ab</strong>.</div>
+            `,
+            solved: [
+              {
+                prompt: "Desarrollar: (2x − 3)²",
+                steps: [
+                  "Identificamos a = 2x y b = 3 en la fórmula (a − b)² = a² − 2ab + b².",
+                  "Primer término al cuadrado: (2x)² = 4x².",
+                  "Doble del primero por el segundo: −2·(2x)·(3) = −12x.",
+                  "Segundo término al cuadrado: (3)² = 9.",
+                  "Unimos todo: <strong>4x² − 12x + 9</strong>."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Desarrolla: (x + 5)(x − 5)",
+                hint: "Es una suma por diferencia: primero al cuadrado menos segundo al cuadrado.",
+                solution: "a = x, b = 5 → x² − 5² = <strong>x² − 25</strong>."
+              }
+            ]
+          },
+          {
+            id: "2-eq",
+            title: "Ecuaciones con paréntesis y denominadores",
+            theory: `
+              <p>Para resolverlas sin enredarte, sigue siempre este orden fijo:</p>
+              <ul>
+                <li>1. Elimina paréntesis aplicando propiedad distributiva.</li>
+                <li>2. Elimina denominadores multiplicando <strong>toda</strong> la ecuación por el m.c.m. de los denominadores.</li>
+                <li>3. Agrupa las <code>x</code> de un lado y los números del otro.</li>
+                <li>4. Despeja <code>x</code> y comprueba.</li>
+              </ul>
+            `,
+            solved: [
+              {
+                prompt: "Resolver: <span class='frac'><span>x</span><span>2</span></span> + <span class='frac'><span>x − 1</span><span>3</span></span> = 4",
+                steps: [
+                  "Calculamos el m.c.m. de 2 y 3, que es 6.",
+                  "Multiplicamos cada término por 6: 6·(x/2) + 6·((x−1)/3) = 6·4.",
+                  "Simplificamos: 3x + 2(x − 1) = 24.",
+                  "Aplicamos distributiva: 3x + 2x − 2 = 24 → 5x = 26.",
+                  "Despejamos: <strong>x = 26/5</strong>."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Resuelve: 2(x + 3) − 4 = 10",
+                hint: "Primero distribuye el 2 dentro del paréntesis.",
+                solution: "2x + 6 − 4 = 10 → 2x + 2 = 10 → 2x = 8 → <strong>x = 4</strong>."
+              }
+            ]
+          },
+          {
+            id: "2-afin",
+            title: "Plano Cartesiano y Función Afín (y = mx + b)",
+            theory: `
+              <p>Todo punto se ubica como un par ordenado <code>(x, y)</code>. Una <strong>función afín</strong> tiene gráfica de línea recta:</p>
+              <div class="formula-box">y = m·x + b &nbsp;|&nbsp; m = <span class="frac"><span>y₂ − y₁</span><span>x₂ − x₁</span></span></div>
+              <ul>
+                <li><strong>m (pendiente):</strong> si m &gt; 0 la recta sube; si m &lt; 0 la recta baja; si m = 0 es horizontal.</li>
+                <li><strong>b (ordenada en el origen):</strong> punto donde la recta corta al eje Y: <code>(0, b)</code>.</li>
+              </ul>
+            `,
+            solved: [
+              {
+                prompt: "Hallar la pendiente de la recta que pasa por A(1, 2) y B(3, 8).",
+                steps: [
+                  "Identificamos x₁=1, y₁=2 y x₂=3, y₂=8.",
+                  "Sustituimos en la fórmula: m = (8 − 2) / (3 − 1).",
+                  "Calculamos: m = 6 / 2 = <strong>3</strong> (recta creciente)."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "En la función y = −2x + 5, indica la pendiente y dónde corta al eje Y.",
+                hint: "Compara directamente con y = mx + b.",
+                solution: "Pendiente <strong>m = −2</strong> (decreciente). Corte con eje Y en <strong>b = 5</strong>, es decir, el punto <strong>(0, 5)</strong>."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "3ro",
+        label: "3.° Año",
+        subtitle: "9.° grado · Reales, factorización, sistemas 2×2 y cuadrática",
+        topics: [
+          {
+            id: "3-rad",
+            title: "Números Reales, Potenciación y Radicación",
+            theory: `
+              <div class="formula-box">
+                aᵐ·aⁿ = aᵐ⁺ⁿ &nbsp;|&nbsp;
+                <span class="frac"><span>aᵐ</span><span>aⁿ</span></span> = aᵐ⁻ⁿ &nbsp;|&nbsp;
+                (aᵐ)ⁿ = aᵐ·ⁿ &nbsp;|&nbsp;
+                a⁻ⁿ = <span class="frac"><span>1</span><span>aⁿ</span></span> &nbsp;|&nbsp;
+                a⁰ = 1 (a ≠ 0)
+              </div>
+              <p><strong>Racionalizar:</strong> eliminar raíces del denominador multiplicando arriba y abajo por la misma raíz (si es raíz cuadrada simple).</p>
+            `,
+            solved: [
+              {
+                prompt: "Racionalizar: <span class='frac'><span>5</span><span>√2</span></span>",
+                steps: [
+                  "Multiplicamos numerador y denominador por √2: (5·√2) / (√2·√2).",
+                  "En el denominador, √2·√2 = √4 = 2.",
+                  "Resultado racionalizado: <strong>(5√2) / 2</strong>."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Simplifica: √12 + √27",
+                hint: "Descompón 12 = 4·3 y 27 = 9·3 para sacar las raíces exactas.",
+                solution: "√(4·3) + √(9·3) = 2√3 + 3√3 = <strong>5√3</strong>."
+              }
+            ]
+          },
+          {
+            id: "3-fact",
+            title: "Factorización básica",
+            theory: `
+              <p>Factorizar es escribir una suma/resta como una multiplicación de factores:</p>
+              <ul>
+                <li><strong>Factor común:</strong> sacar la letra/número que se repite con el menor exponente.</li>
+                <li><strong>Diferencia de cuadrados:</strong> <code>a² − b² = (a + b)(a − b)</code>.</li>
+                <li><strong>Trinomio x² + bx + c:</strong> buscar dos números que <em>multiplicados</em> den <code>c</code> y <em>sumados</em> den <code>b</code>.</li>
+              </ul>
+            `,
+            solved: [
+              {
+                prompt: "Factorizar: x² + 5x + 6",
+                steps: [
+                  "Buscamos dos números que multiplicados den +6 y sumados den +5.",
+                  "Esos números son +2 y +3 (2·3 = 6 y 2+3 = 5).",
+                  "Escribimos el producto: <strong>(x + 2)(x + 3)</strong>."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Factoriza: 9x² − 16",
+                hint: "Es una diferencia de cuadrados: (3x)² − 4².",
+                solution: "<strong>(3x + 4)(3x − 4)</strong>."
+              }
+            ]
+          },
+          {
+            id: "3-sis",
+            title: "Sistemas de Ecuaciones Lineales 2×2",
+            theory: `
+              <p>Un sistema 2×2 busca el par <code>(x, y)</code> que cumple dos ecuaciones al mismo tiempo. Los 3 métodos clásicos son <strong>Reducción</strong> (sumar/restar para eliminar una variable), <strong>Sustitución</strong> e <strong>Igualación</strong>.</p>
+            `,
+            solved: [
+              {
+                prompt: "Resolver por reducción: { x + y = 10 ; x − y = 4 }",
+                steps: [
+                  "Como +y y −y son opuestos, sumamos ambas ecuaciones verticalmente.",
+                  "(x + x) + (y − y) = 10 + 4 → 2x = 14 → x = 7.",
+                  "Sustituimos x = 7 en la primera ecuación: 7 + y = 10 → y = 3.",
+                  "Solución: <strong>x = 7, y = 3</strong>."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Resuelve: { 2x + y = 9 ; x − y = 3 }",
+                hint: "Suma ambas ecuaciones directamente para eliminar y.",
+                solution: "3x = 12 → x = 4. Sustituyendo en x − y = 3: 4 − y = 3 → y = 1. Solución: <strong>(4, 1)</strong>."
+              }
+            ]
+          },
+          {
+            id: "3-cuad",
+            title: "Ecuación de Segundo Grado (Fórmula Resolvente)",
+            theory: `
+              <p>Toda ecuación cuadrática ordenada tiene la forma <code>ax² + bx + c = 0</code> (con <code>a ≠ 0</code>).</p>
+              <div class="formula-box">
+                x = <span class="frac"><span>−b ± √(b² − 4ac)</span><span>2a</span></span>
+              </div>
+              <div class="alert-box"><strong>Discriminante Δ = b² − 4ac:</strong> si Δ &gt; 0 hay 2 soluciones reales; si Δ = 0 hay 1 solución real; si Δ &lt; 0 no tiene soluciones reales.</div>
+            `,
+            solved: [
+              {
+                prompt: "Resolver: x² − 5x + 6 = 0",
+                steps: [
+                  "Identificamos a = 1, b = −5, c = 6.",
+                  "Calculamos Δ = (−5)² − 4(1)(6) = 25 − 24 = 1.",
+                  "Aplicamos la fórmula: x = (5 ± √1) / 2 = (5 ± 1) / 2.",
+                  "Separamos: x₁ = (5 + 1)/2 = <strong>3</strong>; x₂ = (5 − 1)/2 = <strong>2</strong>."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Resuelve: x² − 4x − 5 = 0",
+                hint: "Usa a = 1, b = −4, c = −5. Cuidado con el signo al hacer −4·a·c.",
+                solution: "Δ = (−4)² − 4(1)(−5) = 16 + 20 = 36. √36 = 6.<br>x = (4 ± 6)/2 → x₁ = <strong>5</strong>, x₂ = <strong>−1</strong>."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "4to",
+        label: "4.° Año",
+        subtitle: "1.° de camisa beige · Funciones, trigonometría, vectores y complejos",
+        topics: [
+          {
+            id: "4-log",
+            title: "Funciones, Exponenciales y Logaritmos",
+            theory: `
+              <p>Una función es <strong>inyectiva</strong> (a distintos x corresponden distintas y), <strong>sobreyectiva</strong> (todo el codominio es imagen) y <strong>biyectiva</strong> (cumple ambas).</p>
+              <div class="formula-box">
+                log<sub>b</sub>(x) = y ⇔ bʸ = x &nbsp;|&nbsp;
+                log(A·B) = log A + log B &nbsp;|&nbsp;
+                log(A/B) = log A − log B &nbsp;|&nbsp;
+                log(Aⁿ) = n·log A
+              </div>
+              <div class="alert-box"><strong>Restricción:</strong> El argumento del logaritmo debe ser estrictamente positivo (<code>x &gt; 0</code>) y la base <code>b &gt; 0, b ≠ 1</code>.</div>
+            `,
+            solved: [
+              {
+                prompt: "Resolver: log₂(x) = 5",
+                steps: [
+                  "Aplicamos la definición de logaritmo: base elevada al resultado igual al argumento.",
+                  "2⁵ = x.",
+                  "Calculamos 2⁵ = 2·2·2·2·2 = <strong>32</strong>."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Resuelve: log₃(x − 1) = 2",
+                hint: "Convierte a forma exponencial: 3² = x − 1.",
+                solution: "3² = x − 1 → 9 = x − 1 → <strong>x = 10</strong> (cumple 10−1 &gt; 0 ✓)."
+              }
+            ]
+          },
+          {
+            id: "4-trig",
+            title: "Trigonometría básica (SOH-CAH-TOA)",
+            theory: `
+              <div class="formula-box">
+                sen(α) = <span class="frac"><span>CO</span><span>H</span></span> &nbsp;|&nbsp;
+                cos(α) = <span class="frac"><span>CA</span><span>H</span></span> &nbsp;|&nbsp;
+                tan(α) = <span class="frac"><span>CO</span><span>CA</span></span> &nbsp;|&nbsp;
+                <strong>Identidad:</strong> sen²α + cos²α = 1
+              </div>
+              <p>Ángulos notables: sen(30°)=1/2, sen(45°)=√2/2, sen(60°)=√3/2. Recuerda que 180° = π radianes.</p>
+            `,
+            solved: [
+              {
+                prompt: "En un triángulo rectángulo, el cateto opuesto mide 6 y la hipotenusa 10. Hallar sen(α) y cos(α).",
+                steps: [
+                  "sen(α) = CO / H = 6 / 10 = <strong>3/5 (0.6)</strong>.",
+                  "Hallamos CA por Pitágoras: CA = √(10² − 6²) = √(100 − 36) = √64 = 8.",
+                  "cos(α) = CA / H = 8 / 10 = <strong>4/5 (0.8)</strong>."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Convierte 90° y 60° a radianes.",
+                hint: "Multiplica los grados por (π / 180°) y simplifica.",
+                solution: "90°·(π/180°) = <strong>π/2 rad</strong>.<br>60°·(π/180°) = <strong>π/3 rad</strong>."
+              }
+            ]
+          },
+          {
+            id: "4-vec",
+            title: "Vectores en el plano",
+            theory: `
+              <p>Si <code>u = (u₁, u₂)</code> y <code>v = (v₁, v₂)</code>:</p>
+              <div class="formula-box">
+                u + v = (u₁ + v₁, u₂ + v₂) &nbsp;|&nbsp;
+                |u| (módulo) = √(u₁² + u₂²)
+              </div>
+            `,
+            solved: [
+              {
+                prompt: "Dados u = (3, 4) y v = (−1, 2), hallar u + v y el módulo |u|.",
+                steps: [
+                  "Suma componente a componente: u + v = (3 + (−1), 4 + 2) = <strong>(2, 6)</strong>.",
+                  "Módulo de u: |u| = √(3² + 4²) = √(9 + 16) = √25 = <strong>5</strong>."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Calcula u − v si u = (5, −2) y v = (2, 3).",
+                hint: "Resta las primeras componentes y las segundas componentes.",
+                solution: "(5 − 2, −2 − 3) = <strong>(3, −5)</strong>."
+              }
+            ]
+          },
+          {
+            id: "4-comp",
+            title: "Números Complejos (forma binómica)",
+            theory: `
+              <p>Un número complejo es <code>z = a + bi</code>, donde <code>i = √(−1)</code> y por lo tanto <strong>i² = −1</strong>.</p>
+              <ul>
+                <li><strong>Suma/Resta:</strong> parte real con real, parte imaginaria con imaginaria.</li>
+                <li><strong>Conjugado de z = a + bi:</strong> <code>z̄ = a − bi</code>.</li>
+              </ul>
+            `,
+            solved: [
+              {
+                prompt: "Multiplicar: (2 + 3i)(1 − 4i)",
+                steps: [
+                  "Distribuimos: 2(1) + 2(−4i) + 3i(1) + 3i(−4i) = 2 − 8i + 3i − 12i².",
+                  "Sustituimos i² = −1: −12(−1) = +12.",
+                  "Agrupamos reales e imaginarios: (2 + 12) + (−8i + 3i) = <strong>14 − 5i</strong>."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Calcula (4 + 2i) − (1 − 5i).",
+                hint: "Cambia el signo del segundo paréntesis antes de sumar.",
+                solution: "4 + 2i − 1 + 5i = <strong>3 + 7i</strong>."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "5to",
+        label: "5.° Año",
+        subtitle: "2.° de camisa beige · Ruffini, matrices, cónicas y cálculo básico",
+        topics: [
+          {
+            id: "5-ruf",
+            title: "Polinomios: Regla de Ruffini y Teorema del Resto",
+            theory: `
+              <p>La <strong>Regla de Ruffini</strong> permite dividir un polinomio <code>P(x)</code> entre un binomio <code>(x − a)</code> usando solo coeficientes.</p>
+              <div class="alert-box"><strong>Regla de oro:</strong> Completa con <strong>0</strong> los grados que falten (ej. si no hay término x², pon un 0). El <strong>Teorema del Resto</strong> dice que el resto de dividir P(x) entre (x − a) es igual a <code>P(a)</code>.</div>
+            `,
+            solved: [
+              {
+                prompt: "Hallar el resto de dividir P(x) = x³ − 2x² + 4 entre (x − 2).",
+                steps: [
+                  "Identificamos el valor de a en (x − a): a = 2.",
+                  "Por Teorema del Resto, evaluamos P(2) = (2)³ − 2(2)² + 4.",
+                  "Calculamos: 8 − 8 + 4 = <strong>4</strong> (este es el resto)."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Verifica si x = 1 es raíz de P(x) = x³ − 3x² + 2.",
+                hint: "Una raíz cumple P(1) = 0.",
+                solution: "P(1) = (1)³ − 3(1)² + 2 = 1 − 3 + 2 = <strong>0</strong>. ¡Sí es raíz!"
+              }
+            ]
+          },
+          {
+            id: "5-mat",
+            title: "Matrices y Determinantes (2×2 y Sarrus)",
+            theory: `
+              <div class="formula-box">
+                det <span style="font-size:1.2em;">|</span> a &nbsp; b <br> c &nbsp; d <span style="font-size:1.2em;">|</span> = a·d − b·c
+              </div>
+              <p>En 3×3 (<strong>Regla de Sarrus</strong>): se repiten las dos primeras filas debajo, se suman los productos de las diagonales principales y se restan los productos de las diagonales secundarias.</p>
+            `,
+            solved: [
+              {
+                prompt: "Calcular el determinante de A = [ [3, 2], [1, 5] ]",
+                steps: [
+                  "Diagonal principal: 3 × 5 = 15.",
+                  "Diagonal secundaria: 2 × 1 = 2.",
+                  "Restamos: det(A) = 15 − 2 = <strong>13</strong>."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Calcula el determinante de B = [ [4, −2], [3, 1] ]",
+                hint: "Cuidado con el signo al restar una diagonal negativa.",
+                solution: "(4·1) − (−2·3) = 4 − (−6) = 4 + 6 = <strong>10</strong>."
+              }
+            ]
+          },
+          {
+            id: "5-con",
+            title: "Cónicas: Circunferencia y Parábola",
+            theory: `
+              <div class="formula-box">
+                <strong>Circunferencia centro (h, k) y radio r:</strong> (x − h)² + (y − k)² = r²<br>
+                <strong>Parábola vertical:</strong> y = ax² + bx + c &nbsp;|&nbsp; Vértice x<sub>v</sub> = <span class="frac"><span>−b</span><span>2a</span></span>
+              </div>
+            `,
+            solved: [
+              {
+                prompt: "Identificar centro y radio de (x − 2)² + (y + 3)² = 16",
+                steps: [
+                  "Comparamos con (x − h)² + (y − k)² = r².",
+                  "Centro: cambiamos signos → <strong>C(2, −3)</strong>.",
+                  "Radio: r = √16 = <strong>4</strong>."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Escribe la ecuación de la circunferencia con centro (0, 0) y radio 5.",
+                hint: "Sustituye h=0, k=0 y r=5.",
+                solution: "(x − 0)² + (y − 0)² = 5² → <strong>x² + y² = 25</strong>."
+              }
+            ]
+          },
+          {
+            id: "5-lim",
+            title: "Límites y Derivadas básicas",
+            theory: `
+              <p>Para un <strong>límite 0/0</strong> con polinomios, se factoriza para cancelar el factor que anula el denominador y luego se vuelve a sustituir.</p>
+              <div class="formula-box">
+                <strong>Regla de la potencia:</strong> si f(x) = a·xⁿ ⇒ f'(x) = a·n·xⁿ⁻¹ &nbsp;|&nbsp; Derivada de constante = 0
+              </div>
+            `,
+            solved: [
+              {
+                prompt: "Derivar: f(x) = 4x³ − 5x² + 7x − 9",
+                steps: [
+                  "Derivada de 4x³: 4·3·x² = 12x².",
+                  "Derivada de −5x²: −5·2·x = −10x.",
+                  "Derivada de 7x: 7. Derivada de −9: 0.",
+                  "Resultado: <strong>f'(x) = 12x² − 10x + 7</strong>."
+                ]
+              }
+            ],
+            proposed: [
+              {
+                prompt: "Calcula el límite: lim<sub>x→2</sub> (x² − 4) / (x − 2)",
+                hint: "Si sustituyes x=2 da 0/0. Factoriza x² − 4 como diferencia de cuadrados.",
+                solution: "(x²−4)/(x−2) = [(x−2)(x+2)]/(x−2) = x + 2.<br>Evaluamos en x = 2: 2 + 2 = <strong>4</strong>."
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       ESTADO DE LA APLICACIÓN (con persistencia en localStorage)
+       ===================================================================== */
+    let activeYearId = "1ro";
+    let searchQuery = "";
+    let completedTopics = JSON.parse(localStorage.getItem("ve_math_completed") || "{}");
+
+    const yearNavEl = document.getElementById("yearNav");
+    const mainContentEl = document.getElementById("mainContent");
+    const progressTextEl = document.getElementById("progressText");
+    const progressFillEl = document.getElementById("progressFill");
+    const searchInputEl = document.getElementById("searchInput");
+
+    function saveProgress() {
+      localStorage.setItem("ve_math_completed", JSON.stringify(completedTopics));
+      updateProgressUI();
+    }
+
+    function updateProgressUI() {
+      const total = CURRICULUM.reduce((sum, y) => sum + y.topics.length, 0);
+      const done = Object.values(completedTopics).filter(Boolean).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      progressTextEl.textContent = `${done} / ${total} temas`;
+      progressFillEl.style.width = `${pct}%`;
+      renderYearNav();
+    }
+
+    function renderYearNav() {
+      yearNavEl.innerHTML = "";
+      CURRICULUM.forEach(year => {
+        const doneInYear = year.topics.filter(t => completedTopics[t.id]).length;
+        const btn = document.createElement("button");
+        btn.className = "year-btn" + (year.id === activeYearId && !searchQuery ? " active" : "");
+        btn.innerHTML = `<span>${year.label}</span><span class="year-badge">${doneInYear}/${year.topics.length}</span>`;
+        btn.addEventListener("click", () => {
+          searchQuery = "";
+          searchInputEl.value = "";
+          activeYearId = year.id;
+          renderYearNav();
+          renderMainContent();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        yearNavEl.appendChild(btn);
+      });
+    }
+
+    function renderMainContent() {
+      mainContentEl.innerHTML = "";
+
+      let displayTitle = "";
+      let displaySubtitle = "";
+      let topicsToShow = [];
+
+      if (searchQuery.trim() !== "") {
+        const q = searchQuery.toLowerCase();
+        displayTitle = `Resultados para "${searchQuery}"`;
+        displaySubtitle = "Temas encontrados en todo el currículo (1.° a 5.° año)";
+        CURRICULUM.forEach(year => {
+          year.topics.forEach(t => {
+            if (t.title.toLowerCase().includes(q) || t.theory.toLowerCase().includes(q)) {
+              topicsToShow.push({ ...t, yearLabel: year.label });
+            }
+          });
+        });
+      } else {
+        const yearObj = CURRICULUM.find(y => y.id === activeYearId);
+        displayTitle = `${yearObj.label} de Bachillerato`;
+        displaySubtitle = yearObj.subtitle;
+        topicsToShow = yearObj.topics.map(t => ({ ...t, yearLabel: yearObj.label }));
+      }
+
+      const headerCard = document.createElement("div");
+      headerCard.className = "year-header";
+      headerCard.innerHTML = `<h1>${displayTitle}</h1><p>${displaySubtitle}</p>`;
+      mainContentEl.appendChild(headerCard);
+
+      if (topicsToShow.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "year-header";
+        empty.innerHTML = `<p>No se encontraron temas con esa palabra. Prueba con "fracciones", "signos", "Ruffini" o "logaritmo".</p>`;
+        mainContentEl.appendChild(empty);
+        return;
+      }
+
+      topicsToShow.forEach((topic, idx) => {
+        const isDone = !!completedTopics[topic.id];
+        const card = document.createElement("article");
+        card.className = "topic-card" + (isDone ? " completed" : "") + (idx === 0 ? " open" : "");
+
+        // Construir ejercicios resueltos con revelador de pasos
+        const solvedHTML = topic.solved.map((ex, sIdx) => {
+          const stepsHTML = ex.steps.map((st, stIdx) => `
+            <div class="step-item" data-step="${stIdx}">
+              <span class="step-tag">Paso ${stIdx + 1}:</span> ${st}
+            </div>
+          `).join("");
+
+          return `
+            <div class="exercise-card" data-exercise="${topic.id}-${sIdx}">
+              <div class="exercise-prompt">${ex.prompt}</div>
+              <div class="step-list">${stepsHTML}</div>
+              <div class="btn-row">
+                <button class="action-btn primary next-step-btn">Mostrar siguiente paso</button>
+                <button class="action-btn show-all-btn">Ver todos</button>
+                <button class="action-btn reset-steps-btn">Ocultar</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        // Construir ejercicios propuestos con pista y solución
+        const proposedHTML = topic.proposed.map(ex => `
+          <div class="exercise-card">
+            <div class="exercise-prompt">${ex.prompt}</div>
+            <div class="btn-row">
+              <button class="action-btn amber toggle-hint-btn">Ver pista</button>
+              <button class="action-btn success toggle-sol-btn">Ver solución paso a paso</button>
+            </div>
+            <div class="hint-box"><strong>Pista:</strong> ${ex.hint}</div>
+            <div class="solution-box"><strong>Solución:</strong><br>${ex.solution}</div>
+          </div>
+        `).join("");
+
+        card.innerHTML = `
+          <button class="topic-header">
+            <div class="topic-title-wrap">
+              <span class="topic-number">${isDone ? "✓" : idx + 1}</span>
+              <span class="topic-title">${topic.title}</span>
+              <span class="topic-status-pill">Repasado</span>
+            </div>
+            <span class="chevron">▼</span>
+          </button>
+          <div class="topic-body">
+            <div class="section-block">
+              <div class="section-label">📘 Teoría esencial</div>
+              <div class="theory-box">${topic.theory}</div>
+            </div>
+            <div class="section-block">
+              <div class="section-label">🧩 Ejercicios resueltos paso a paso</div>
+              ${solvedHTML}
+            </div>
+            <div class="section-block">
+              <div class="section-label">✍️ Ejercicio propuesto</div>
+              ${proposedHTML}
+            </div>
+            <div class="topic-footer">
+              <span style="font-size:0.85rem;color:var(--text-muted);">${topic.yearLabel}</span>
+              <button class="action-btn success mark-done-btn ${isDone ? "done" : ""}">
+                ${isDone ? "✓ Tema repasado" : "Marcar como repasado"}
+              </button>
+            </div>
+          </div>
+        `;
+
+        // Eventos del acordeón
+        card.querySelector(".topic-header").addEventListener("click", () => {
+          card.classList.toggle("open");
+        });
+
+        // Marcar como repasado
+        card.querySelector(".mark-done-btn").addEventListener("click", () => {
+          completedTopics[topic.id] = !completedTopics[topic.id];
+          saveProgress();
+          renderMainContent();
+        });
+
+        // Revelador paso a paso
+        card.querySelectorAll(".exercise-card").forEach(exCard => {
+          const steps = Array.from(exCard.querySelectorAll(".step-item"));
+          const nextBtn = exCard.querySelector(".next-step-btn");
+          const allBtn = exCard.querySelector(".show-all-btn");
+          const resetBtn = exCard.querySelector(".reset-steps-btn");
+
+          if (nextBtn) {
+            nextBtn.addEventListener("click", () => {
+              const hidden = steps.find(s => !s.classList.contains("visible"));
+              if (hidden) hidden.classList.add("visible");
+            });
+          }
+          if (allBtn) {
+            allBtn.addEventListener("click", () => steps.forEach(s => s.classList.add("visible")));
+          }
+          if (resetBtn) {
+            resetBtn.addEventListener("click", () => steps.forEach(s => s.classList.remove("visible")));
+          }
+
+          const hintBtn = exCard.querySelector(".toggle-hint-btn");
+          const solBtn = exCard.querySelector(".toggle-sol-btn");
+          if (hintBtn) {
+            hintBtn.addEventListener("click", () => {
+              exCard.querySelector(".hint-box").classList.toggle("visible");
+            });
+          }
+          if (solBtn) {
+            solBtn.addEventListener("click", () => {
+              exCard.querySelector(".solution-box").classList.toggle("visible");
+            });
+          }
+        });
+
+        mainContentEl.appendChild(card);
+      });
+    }
+
+    /* =====================================================================
+       HERRAMIENTAS TDAH: Búsqueda, Enfoque, Modo Oscuro, Imprimir, Pomodoro
+       ===================================================================== */
+    searchInputEl.addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderYearNav();
+      renderMainContent();
+    });
+
+    const focusModeBtn = document.getElementById("focusModeBtn");
+    focusModeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("focus-mode");
+      focusModeBtn.classList.toggle("active");
+    });
+
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    if (localStorage.getItem("ve_math_theme") === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+      themeToggleBtn.textContent = "Claro";
+    }
+    themeToggleBtn.addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (isDark) {
+        document.documentElement.removeAttribute("data-theme");
+        localStorage.setItem("ve_math_theme", "light");
+        themeToggleBtn.textContent = "Oscuro";
+      } else {
+        document.documentElement.setAttribute("data-theme", "dark");
+        localStorage.setItem("ve_math_theme", "dark");
+        themeToggleBtn.textContent = "Claro";
+      }
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    // Pomodoro 25/5 min
+    let pomoSeconds = 25 * 60;
+    let pomoIsBreak = false;
+    let pomoInterval = null;
+    const pomoDisplay = document.getElementById("pomoDisplay");
+    const pomoLabel = document.getElementById("pomoLabel");
+    const pomoToggleBtn = document.getElementById("pomoToggleBtn");
+
+    function updatePomoUI() {
+      const m = String(Math.floor(pomoSeconds / 60)).padStart(2, "0");
+      const s = String(pomoSeconds % 60).padStart(2, "0");
+      pomoDisplay.textContent = `${m}:${s}`;
+      pomoLabel.textContent = pomoIsBreak ? "Descanso" : "Estudio";
+    }
+
+    pomoToggleBtn.addEventListener("click", () => {
+      if (pomoInterval) {
+        clearInterval(pomoInterval);
+        pomoInterval = null;
+        pomoToggleBtn.textContent = "Iniciar";
+      } else {
+        pomoToggleBtn.textContent = "Pausa";
+        pomoInterval = setInterval(() => {
+          if (pomoSeconds > 0) {
+            pomoSeconds--;
+          } else {
+            pomoIsBreak = !pomoIsBreak;
+            pomoSeconds = (pomoIsBreak ? 5 : 25) * 60;
+          }
+          updatePomoUI();
+        }, 1000);
+      }
+    });
+
+    document.getElementById("pomoResetBtn").addEventListener("click", () => {
+      clearInterval(pomoInterval);
+      pomoInterval = null;
+      pomoIsBreak = false;
+      pomoSeconds = 25 * 60;
+      pomoToggleBtn.textContent = "Iniciar";
+      updatePomoUI();
+    });
+
+    // Inicialización
+    updateProgressUI();
+    renderMainContent();
+  </script>
+</body>
+</html>
