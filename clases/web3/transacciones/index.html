@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-width="comfortable">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tutorial de Transacciones y Procedimientos Almacenados en MySQL</title>
+  <style>
+    /* =====================================================================
+       VARIABLES DE DISEÑO Y ACCESIBILIDAD (MODO CLARO CREMA / MODO OSCURO)
+       Optimizado para presbicia: alto contraste (WCAG AAA), sin deslumbramiento
+       ===================================================================== */
+    :root {
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Consolas, 'Liberation Mono', monospace;
+      --base-font-size: 21px; /* 1.3125rem cómodo por defecto para presbicia */
+      --code-font-size: 19px;
+      --line-height: 1.75;
+      --radius: 12px;
+      --max-reading-width: 78ch;
+      --max-wide-width: 1180px;
+
+      /* Modo Claro de Alto Contraste (Fondo crema cálido para evitar fatiga visual) */
+      --bg-page: #FAF8F2;
+      --bg-surface: #FFFFFF;
+      --bg-surface-alt: #F1EDE2;
+      --bg-header: #F5F1E6;
+      --text-primary: #1A1A1A;
+      --text-secondary: #3A3A3A;
+      --accent: #0B4F8A;
+      --accent-hover: #083963;
+      --accent-soft: #E3EEF8;
+      --border-color: #C5BCA8;
+      --border-strong: #7A7260;
+
+      --success-bg: #E6F4EA;
+      --success-border: #1E6B38;
+      --success-text: #0F4221;
+
+      --warning-bg: #FFF4E0;
+      --warning-border: #9E5E00;
+      --warning-text: #593500;
+
+      --danger-bg: #FDECEA;
+      --danger-border: #A51D1D;
+      --danger-text: #6B0E0E;
+
+      --code-bg: #1E242B;
+      --code-text: #F4F7FA;
+      --code-comment: #9FB0C2;
+      --code-keyword: #7CC4FA;
+      --code-string: #9AE6B4;
+      --code-number: #FBD38D;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #12151A;
+      --bg-surface: #1A1F26;
+      --bg-surface-alt: #232A34;
+      --bg-header: #161A20;
+      --text-primary: #F2F4F8;
+      --text-secondary: #CDD4DE;
+      --accent: #7CC4FA;
+      --accent-hover: #A5D8FF;
+      --accent-soft: #1B3347;
+      --border-color: #3B4656;
+      --border-strong: #6A788E;
+
+      --success-bg: #132E1E;
+      --success-border: #4ADE80;
+      --success-text: #BBF7D0;
+
+      --warning-bg: #33250B;
+      --warning-border: #FBBF24;
+      --warning-text: #FDE68A;
+
+      --danger-bg: #3A1414;
+      --danger-border: #F87171;
+      --danger-text: #FECACA;
+
+      --code-bg: #0D1014;
+      --code-text: #F4F7FA;
+      --code-comment: #9FB0C2;
+      --code-keyword: #7CC4FA;
+      --code-string: #9AE6B4;
+      --code-number: #FBD38D;
+    }
+
+    /* =====================================================================
+       RESET Y BASE
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--base-font-size);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: var(--line-height);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Enlace para saltar navegación (accesibilidad teclado) */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 1rem;
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius);
+      font-weight: 700;
+      z-index: 2000;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      top: 1rem;
+    }
+
+    /* =====================================================================
+       BARRA SUPERIOR FIJA DE ACCESIBILIDAD Y PROGRESO
+       ===================================================================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background-color: var(--bg-header);
+      border-bottom: 2px solid var(--border-color);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .top-bar-inner {
+      max-width: var(--max-wide-width);
+      margin: 0 auto;
+      padding: 0.65rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text-primary);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-badge {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    html[data-theme="dark"] .brand-badge {
+      color: #0B1926;
+    }
+
+    .a11y-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn-control {
+      min-height: 48px;
+      min-width: 48px;
+      padding: 0.4rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-control:hover,
+    .btn-control:focus-visible {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-control:active {
+      transform: scale(0.98);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--border-color);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--accent);
+      transition: width 0.15s linear;
+    }
+
+    /* =====================================================================
+       CONTENEDOR PRINCIPAL Y ANCHO DE LECTURA CÓMODO
+       ===================================================================== */
+    .container {
+      width: 100%;
+      max-width: var(--max-reading-width);
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 4rem;
+      transition: max-width 0.25s ease;
+    }
+
+    html[data-width="wide"] .container {
+      max-width: var(--max-wide-width);
+    }
+
+    /* =====================================================================
+       PORTADA E ÍNDICE DE NAVEGACIÓN
+       ===================================================================== */
+    .hero {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 2rem 1.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.9rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin: 0 0 0.5rem;
+    }
+
+    h1 {
+      font-size: clamp(1.7rem, 4vw, 2.35rem);
+      line-height: 1.22;
+      margin: 0 0 1rem;
+      color: var(--text-primary);
+    }
+
+    h2 {
+      font-size: clamp(1.4rem, 3vw, 1.8rem);
+      line-height: 1.3;
+      margin: 2.5rem 0 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 3px solid var(--accent);
+      color: var(--text-primary);
+    }
+
+    h3 {
+      font-size: clamp(1.18rem, 2.4vw, 1.4rem);
+      line-height: 1.35;
+      margin: 1.8rem 0 0.75rem;
+      color: var(--text-primary);
+    }
+
+    p {
+      margin: 0 0 1.2rem;
+    }
+
+    ul, ol {
+      margin: 0 0 1.3rem;
+      padding-left: 1.5rem;
+    }
+
+    li {
+      margin-bottom: 0.6rem;
+    }
+
+    .toc-nav {
+      background-color: var(--bg-surface-alt);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .toc-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin: 0 0 0.75rem;
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .toc-list a {
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+      padding: 0.5rem 0.85rem;
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .toc-list a:hover,
+    .toc-list a:focus-visible {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       TARJETAS PEDAGÓGICAS (AUSUBEL)
+       ===================================================================== */
+    .module-section {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.75rem;
+      margin-bottom: 2.25rem;
+    }
+
+    .module-section h2 {
+      margin-top: 0;
+    }
+
+    .callout {
+      border-radius: var(--radius);
+      padding: 1.25rem 1.4rem;
+      margin: 1.5rem 0;
+      border: 2px solid var(--border-color);
+      border-left-width: 8px;
+    }
+
+    .callout-title {
+      font-weight: 800;
+      font-size: 1.02rem;
+      margin: 0 0 0.5rem;
+      display: block;
+    }
+
+    .callout-organizer {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .callout-success {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .callout-warning {
+      background-color: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning-text);
+    }
+
+    .callout-danger {
+      background-color: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    /* =====================================================================
+       BLOQUES DE CÓDIGO SQL CON BOTÓN COPIAR
+       ===================================================================== */
+    .code-card {
+      margin: 1.5rem 0;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background-color: var(--code-bg);
+    }
+
+    .code-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.65rem 1rem;
+      background-color: #2B333D;
+      border-bottom: 1px solid #455160;
+      color: #F2F4F8;
+    }
+
+    .code-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-family: var(--font-sans);
+    }
+
+    .btn-copy {
+      min-height: 48px;
+      padding: 0.35rem 1rem;
+      background-color: #F2F4F8;
+      color: #12151A;
+      border: 2px solid #FFFFFF;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-copy:hover,
+    .btn-copy:focus-visible {
+      background-color: #7CC4FA;
+      border-color: #7CC4FA;
+      outline: 3px solid #FFFFFF;
+      outline-offset: 2px;
+    }
+
+    pre {
+      margin: 0;
+      padding: 1.25rem;
+      overflow-x: auto;
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: max(18px, var(--code-font-size));
+      line-height: 1.65;
+      tab-size: 4;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      background-color: var(--bg-surface-alt);
+      padding: 0.12rem 0.38rem;
+      border-radius: 6px;
+      font-size: 0.94em;
+      border: 1px solid var(--border-color);
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+      border: none;
+      font-size: inherit;
+    }
+
+    .kw { color: var(--code-keyword); font-weight: 700; }
+    .cm { color: var(--code-comment); font-style: italic; }
+    .st { color: var(--code-string); }
+    .nm { color: var(--code-number); }
+
+    /* =====================================================================
+       TABLAS RESPONSIVE
+       ===================================================================== */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 540px;
+    }
+
+    th, td {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: top;
+    }
+
+    th {
+      background-color: var(--bg-surface-alt);
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* =====================================================================
+       SIMULADOR INTERACTIVO DE TRANSFERENCIA BANCARIA
+       ===================================================================== */
+    .simulator {
+      background-color: var(--bg-surface-alt);
+      border: 3px solid var(--accent);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin: 1.75rem 0;
+    }
+
+    .sim-accounts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+
+    .account-box {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+    }
+
+    .account-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    .account-balance {
+      font-size: 1.9rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+    }
+
+    .sim-status {
+      padding: 0.9rem 1.1rem;
+      border-radius: 10px;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+    }
+
+    .sim-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .btn-sim {
+      min-height: 48px;
+      padding: 0.6rem 1.1rem;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #FFFFFF;
+    }
+    html[data-theme="dark"] .btn-primary {
+      color: #0B1926;
+    }
+
+    .btn-success {
+      background-color: #1E6B38;
+      color: #FFFFFF;
+    }
+
+    .btn-danger {
+      background-color: #A51D1D;
+      color: #FFFFFF;
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-sim:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sim:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sim-log {
+      background-color: var(--code-bg);
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      padding: 1rem;
+      border-radius: 10px;
+      min-height: 110px;
+      max-height: 240px;
+      overflow-y: auto;
+      line-height: 1.55;
+    }
+
+    /* =====================================================================
+       AUTOEVALUACIÓN INTERACTIVA
+       ===================================================================== */
+    .quiz-item {
+      background-color: var(--bg-surface-alt);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .quiz-question {
+      font-weight: 800;
+      margin: 0 0 1rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .quiz-btn {
+      width: 100%;
+      min-height: 48px;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .quiz-btn:hover,
+    .quiz-btn:focus-visible {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .quiz-feedback {
+      margin-top: 0.9rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: 10px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .quiz-feedback.correct {
+      display: block;
+      background-color: var(--success-bg);
+      border: 2px solid var(--success-border);
+      color: var(--success-text);
+    }
+
+    .quiz-feedback.incorrect {
+      display: block;
+      background-color: var(--danger-bg);
+      border: 2px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    /* =====================================================================
+       GLOSARIO DESPLEGABLE (<details>)
+       ===================================================================== */
+    details.glossary-item {
+      background-color: var(--bg-surface-alt);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+      margin-bottom: 0.85rem;
+      padding: 0.25rem 1.15rem;
+    }
+
+    details.glossary-item summary {
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--accent);
+      list-style: none;
+    }
+
+    details.glossary-item summary::before {
+      content: "▸ ";
+      margin-right: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    details.glossary-item[open] summary::before {
+      content: "▾ ";
+    }
+
+    details.glossary-item p {
+      padding-top: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    /* =====================================================================
+       PIE DE PÁGINA
+       ===================================================================== */
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      border-top: 2px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 640px) {
+      .module-section, .hero {
+        padding: 1.25rem;
+      }
+      .top-bar-inner {
+        justify-content: center;
+      }
+      .brand-title {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#contenido-principal" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- BARRA SUPERIOR FIJA DE ACCESIBILIDAD -->
+  <header class="top-bar" role="banner">
+    <div class="top-bar-inner">
+      <p class="brand-title">
+        <span class="brand-badge">MySQL</span>
+        Guía de Transacciones y Procedimientos
+      </p>
+      <div class="a11y-controls" role="group" aria-label="Controles de lectura y accesibilidad">
+        <button type="button" class="btn-control" id="btn-font-dec" aria-label="Disminuir tamaño de letra">A−</button>
+        <button type="button" class="btn-control" id="btn-font-reset" aria-label="Restablecer tamaño de letra">A</button>
+        <button type="button" class="btn-control" id="btn-font-inc" aria-label="Aumentar tamaño de letra">A+</button>
+        <button type="button" class="btn-control" id="btn-theme" aria-label="Cambiar entre modo claro y oscuro">Modo oscuro</button>
+        <button type="button" class="btn-control" id="btn-width" aria-label="Alternar ancho de lectura">Ancho cómodo</button>
+      </div>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </header>
+
+  <main id="contenido-principal" class="container">
+    <!-- PORTADA E ÍNDICE -->
+    <section class="hero">
+      <p class="hero-eyebrow">Tutorial interactivo · Aprendizaje significativo (Ausubel)</p>
+      <h1>Transacciones y Procedimientos Almacenados en MySQL</h1>
+      <p>
+        Esta guía está diseñada para una lectura descansada, con letra amplia, alto contraste y sin
+        dependencias externas. Cada módulo parte de una analogía cotidiana para anclar los conceptos
+        nuevos a tu experiencia previa, avanza paso a paso hacia los detalles técnicos y termina con
+        ejercicios prácticos.
+      </p>
+
+      <nav class="toc-nav" aria-label="Índice del tutorial">
+        <p class="toc-title">Recorrido de aprendizaje</p>
+        <ul class="toc-list">
+          <li><a href="#modulo-1">1. ¿Qué es una transacción? (ACID)</a></li>
+          <li><a href="#modulo-2">2. Autocommit, cursores y control</a></li>
+          <li><a href="#modulo-3">3. Simulador interactivo de transferencia</a></li>
+          <li><a href="#modulo-4">4. Niveles de aislamiento y bloqueos</a></li>
+          <li><a href="#modulo-5">5. Procedimientos almacenados</a></li>
+          <li><a href="#modulo-6">6. Integración: procedimiento transaccional</a></li>
+          <li><a href="#modulo-7">7. Autoevaluación práctica</a></li>
+          <li><a href="#glosario">8. Glosario rápido</a></li>
+        </ul>
+      </nav>
+    </section>
+
+    <!-- MÓDULO 1 -->
+    <section id="modulo-1" class="module-section">
+      <h2>1. ¿Qué es una transacción en MySQL?</h2>
+
+      <div class="callout callout-organizer">
+        <span class="callout-title">Organizador previo: la analogía de la firma ante notario</span>
+        Imagina que compras una vivienda. No firmas solo la entrega de las llaves y te vas sin pagar,
+        ni pagas el dinero sin que el notario registre el cambio de dueño. O <strong>se cumplen todos
+        los pasos del acuerdo</strong>, o la operación completa se anula y cada parte conserva lo que
+        tenía al principio. Una transacción en MySQL funciona exactamente igual.
+      </div>
+
+      <p>
+        En bases de datos, una <strong>transacción</strong> es un grupo de una o más sentencias SQL
+        (principalmente <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code> y <code>DELETE</code>)
+        que se ejecutan como una <strong>única unidad atómica de trabajo</strong>. Para que funcione,
+        la tabla debe usar un motor transaccional como <strong>InnoDB</strong> (el motor predeterminado
+        en MySQL moderno).
+      </p>
+
+      <h3>Las cuatro propiedades ACID</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Propiedad</th>
+              <th>Qué significa en la práctica</th>
+              <th>Ejemplo cotidiano</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>A — Atomicidad</strong></td>
+              <td>Todo o nada: si falla un paso, se deshacen todos los anteriores.</td>
+              <td>Si se descuenta dinero de la Cuenta A pero falla el abono a la Cuenta B, el retiro se revierte.</td>
+            </tr>
+            <tr>
+              <td><strong>C — Consistencia</strong></td>
+              <td>La base de datos pasa de un estado válido a otro estado válido (reglas, claves, saldos).</td>
+              <td>La suma total del dinero entre ambas cuentas sigue siendo la misma antes y después.</td>
+            </tr>
+            <tr>
+              <td><strong>I — Aislamiento</strong></td>
+              <td>Las operaciones de una transacción en curso no deben corromper lo que ven otras sesiones.</td>
+              <td>Dos cajeros operando a la vez no se pisan el mismo saldo intermedio.</td>
+            </tr>
+            <tr>
+              <td><strong>D — Durabilidad</strong></td>
+              <td>Una vez confirmado el <code>COMMIT</code>, el cambio sobrevive incluso a un corte eléctrico.</td>
+              <td>El comprobante bancario ya quedó registrado de forma definitiva.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Estructura básica de una transacción</h3>
+      <div class="code-card">
+        <div class="code-header">
+          <span class="code-label">SQL · Estructura mínima con START TRANSACTION y SAVEPOINT</span>
+          <button type="button" class="btn-copy" onclick="copiarCodigo(this)">Copiar código</button>
+        </div>
+        <pre><code><span class="cm">-- 1. Abrimos el bloque transaccional</span>
+<span class="kw">START TRANSACTION</span>;
+
+    <span class="cm">-- 2. Descontamos $100 de la cuenta origen (id = 1)</span>
+    <span class="kw">UPDATE</span> cuentas <span class="kw">SET</span> saldo = saldo - <span class="nm">100</span> <span class="kw">WHERE</span> id = <span class="nm">1</span>;
+
+    <span class="cm">-- 3. Creamos un punto de control intermedio opcional</span>
+    <span class="kw">SAVEPOINT</span> despues_del_retiro;
+
+    <span class="cm">-- 4. Abonamos $100 a la cuenta destino (id = 2)</span>
+    <span class="kw">UPDATE</span> cuentas <span class="kw">SET</span> saldo = saldo + <span class="nm">100</span> <span class="kw">WHERE</span> id = <span class="nm">2</span>;
+
+    <span class="cm">-- Si solo fallara el paso 4, podríamos volver al punto intermedio:</span>
+    <span class="cm">-- ROLLBACK TO SAVEPOINT despues_del_retiro;</span>
+
+<span class="cm">-- 5. Confirmamos de forma permanente (o usamos ROLLBACK para deshacer todo)</span>
+<span class="kw">COMMIT</span>;</code></pre>
+      </div>
+    </section>
+
+    <!-- MÓDULO 2 -->
+    <section id="modulo-2" class="module-section">
+      <h2>2. Autocommit y cursores: aclarando dudas clave</h2>
+
+      <div class="callout callout-organizer">
+        <span class="callout-title">Organizador previo: el borrador frente al botón «Enviar»</span>
+        Escribir un correo electrónico y guardarlo en borradores te permite corregir o borrar todo
+        antes de enviarlo. En cambio, enviar un mensaje instantáneo confirma cada frase al momento.
+        <code>autocommit</code> decide si MySQL «envía» cada sentencia suelta al instante o espera
+        a que tú pulses <code>COMMIT</code>.
+      </div>
+
+      <h3>¿Debo cambiar <code>autocommit</code> para controlar transacciones?</h3>
+      <p>
+        <strong>No es obligatorio cambiarlo de forma global.</strong> En MySQL, el valor por defecto
+        es <code>autocommit = 1</code> (activado). Así es como se comporta en cada caso:
+      </p>
+      <ul>
+        <li>
+          <strong>Sentencia suelta con <code>autocommit = 1</code>:</strong> MySQL confirma el cambio
+          apenas termina. Si luego ejecutas <code>ROLLBACK</code>, <em>no deshará nada</em>.
+        </li>
+        <li>
+          <strong>Bloque <code>START TRANSACTION</code> con <code>autocommit = 1</code>:</strong>
+          MySQL suspende temporalmente el guardado automático solo para ese bloque. Puedes hacer
+          <code>ROLLBACK</code> o <code>COMMIT</code> con total seguridad. Al cerrar, la sesión
+          vuelve automáticamente a <code>autocommit = 1</code>.
+        </li>
+        <li>
+          <strong>Con <code>SET autocommit = 0;</code>:</strong> Toda la sesión queda en modo
+          transaccional continuo. Útil solo en sesiones muy controladas; si olvidas cerrar con
+          <code>COMMIT</code>, puedes dejar filas bloqueadas o afectar a otra petición en un pool
+          de conexiones.
+        </li>
+      </ul>
+
+      <div class="callout callout-warning">
+        <span class="callout-title">Aclaración importante: el tipo de cursor</span>
+        Para controlar transacciones <strong>no necesitas cambiar el tipo de cursor</strong>. Las
+        transacciones dependen de la sesión, de <code>autocommit</code> y del motor InnoDB. Los
+        cursores solo definen cómo recorres los resultados fila por fila. Solo cambia el tipo de
+        cursor si manejas volúmenes muy grandes y necesitas reducir consumo de memoria.
+      </div>
+
+      <div class="code-card">
+        <div class="code-header">
+          <span class="code-label">SQL · Comparativa práctica de autocommit = 1 vs START TRANSACTION</span>
+          <button type="button" class="btn-copy" onclick="copiarCodigo(this)">Copiar código</button>
+        </div>
+        <pre><code><span class="cm">-- Consultar el estado actual en tu sesión</span>
+<span class="kw">SELECT</span> @@autocommit; <span class="cm">-- Por defecto devuelve 1</span>
+
+<span class="cm">-- Caso A: Sentencia suelta (NO se puede revertir)</span>
+<span class="kw">UPDATE</span> cuentas <span class="kw">SET</span> saldo = saldo - <span class="nm">50</span> <span class="kw">WHERE</span> id = <span class="nm">1</span>;
+<span class="kw">ROLLBACK</span>; <span class="cm">-- El cambio ya quedó guardado definitivamente</span>
+
+<span class="cm">-- Caso B: Dentro de START TRANSACTION (SÍ se puede revertir)</span>
+<span class="kw">START TRANSACTION</span>;
+    <span class="kw">UPDATE</span> cuentas <span class="kw">SET</span> saldo = saldo - <span class="nm">50</span> <span class="kw">WHERE</span> id = <span class="nm">1</span>;
+<span class="kw">ROLLBACK</span>; <span class="cm">-- Aquí SÍ se deshace el descuento</span></code></pre>
+      </div>
+    </section>
+
+    <!-- MÓDULO 3: SIMULADOR INTERACTIVO -->
+    <section id="modulo-3" class="module-section">
+      <h2>3. Simulador interactivo de transferencia</h2>
+      <p>
+        Prueba en vivo cómo se comporta una sesión con <code>autocommit = 1</code> al ejecutar una
+        transferencia de <strong>$200</strong> desde la Cuenta A hacia la Cuenta B. Observa qué
+        sucede si provocas un error y luego aplicas <code>ROLLBACK</code> frente a <code>COMMIT</code>.
+      </p>
+
+      <div class="simulator" role="region" aria-label="Simulador de transacciones MySQL">
+        <div class="sim-status" id="sim-status">
+          Estado: Sin transacción activa (autocommit = 1). Saldos confirmados en disco.
+        </div>
+
+        <div class="sim-accounts">
+          <div class="account-box">
+            <div class="account-name">Cuenta A (Origen)</div>
+            <div class="account-balance" id="bal-a">$1,000</div>
+          </div>
+          <div class="account-box">
+            <div class="account-name">Cuenta B (Destino)</div>
+            <div class="account-balance" id="bal-b">$500</div>
+          </div>
+        </div>
+
+        <div class="sim-buttons">
+          <button type="button" class="btn-sim btn-primary" id="btn-sim-start">1. START TRANSACTION</button>
+          <button type="button" class="btn-sim btn-secondary" id="btn-sim-debit" disabled>2. Retirar $200 de A</button>
+          <button type="button" class="btn-sim btn-secondary" id="btn-sim-credit" disabled>3. Abonar $200 a B</button>
+          <button type="button" class="btn-sim btn-danger" id="btn-sim-error" disabled>Simular error en red</button>
+          <button type="button" class="btn-sim btn-success" id="btn-sim-commit" disabled>COMMIT</button>
+          <button type="button" class="btn-sim btn-danger" id="btn-sim-rollback" disabled>ROLLBACK</button>
+          <button type="button" class="btn-sim btn-secondary" id="btn-sim-reset">Reiniciar</button>
+        </div>
+
+        <div class="sim-log" id="sim-log" aria-live="polite">
+          -- Registro de sentencias SQL ejecutadas --<br>
+          Listo para iniciar. Pulsa «1. START TRANSACTION».
+        </div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 4 -->
+    <section id="modulo-4" class="module-section">
+      <h2>4. Niveles de aislamiento y bloqueos <code>FOR UPDATE</code></h2>
+
+      <div class="callout callout-organizer">
+        <span class="callout-title">Organizador previo: las cabinas de votación</span>
+        El nivel de aislamiento es como el grado de privacidad entre cabinas contiguas: mientras más
+        estricto, menos riesgo de que dos personas se influyan al leer la misma boleta, pero más
+        cuidado se requiere para evitar filas de espera (bloqueos).
+      </div>
+
+      <p>
+        El nivel de aislamiento predeterminado en MySQL InnoDB es <strong><code>REPEATABLE READ</code></strong>:
+        si lees una fila dos veces dentro de la misma transacción, obtendrás una vista consistente.
+        Para proteger un saldo que vas a modificar de inmediato, añade <code>FOR UPDATE</code> al final
+        de tu consulta de lectura:
+      </p>
+
+      <div class="code-card">
+        <div class="code-header">
+          <span class="code-label">SQL · Bloqueo de fila para evitar doble gasto</span>
+          <button type="button" class="btn-copy" onclick="copiarCodigo(this)">Copiar código</button>
+        </div>
+        <pre><code><span class="kw">START TRANSACTION</span>;
+
+    <span class="cm">-- Bloquea la fila id = 1 hasta que termine la transacción</span>
+    <span class="kw">SELECT</span> saldo <span class="kw">FROM</span> cuentas <span class="kw">WHERE</span> id = <span class="nm">1</span> <span class="kw">FOR UPDATE</span>;
+
+    <span class="cm">-- Ninguna otra transacción puede modificar esa fila mientras tanto</span>
+    <span class="kw">UPDATE</span> cuentas <span class="kw">SET</span> saldo = saldo - <span class="nm">100</span> <span class="kw">WHERE</span> id = <span class="nm">1</span>;
+
+<span class="kw">COMMIT</span>;</code></pre>
+      </div>
+    </section>
+
+    <!-- MÓDULO 5 -->
+    <section id="modulo-5" class="module-section">
+      <h2>5. Procedimientos almacenados en MySQL</h2>
+
+      <div class="callout callout-organizer">
+        <span class="callout-title">Organizador previo: la receta estandarizada de un restaurante</span>
+        En lugar de dictarle al cocinero paso por paso cada vez que alguien pide un plato, la cocina
+        tiene una receta numerada y probada. El mesero solo dice «Prepara la receta #12 para la mesa 4».
+        Un <strong>procedimiento almacenado</strong> es esa receta guardada dentro de MySQL.
+      </div>
+
+      <p>
+        Sus piezas fundamentales son:
+      </p>
+      <ul>
+        <li><strong><code>DELIMITER //</code>:</strong> Cambia temporalmente el separador de sentencias para que los puntos y coma internos (<code>;</code>) no corten la creación del procedimiento.</li>
+        <li><strong>Parámetros:</strong> <code>IN</code> (solo entrada), <code>OUT</code> (solo salida) e <code>INOUT</code> (entrada y salida modificable).</li>
+        <li><strong>Variables locales y control:</strong> <code>DECLARE</code> para variables, además de <code>IF ... THEN ... ELSE</code>, <code>CASE</code> y bucles <code>WHILE</code>.</li>
+      </ul>
+
+      <div class="code-card">
+        <div class="code-header">
+          <span class="code-label">SQL · Procedimiento con parámetros IN y OUT</span>
+          <button type="button" class="btn-copy" onclick="copiarCodigo(this)">Copiar código</button>
+        </div>
+        <pre><code><span class="kw">DELIMITER</span> //
+
+<span class="kw">CREATE PROCEDURE</span> obtener_saldo(
+    <span class="kw">IN</span>  p_cuenta_id <span class="kw">INT</span>,
+    <span class="kw">OUT</span> p_saldo     <span class="kw">DECIMAL</span>(<span class="nm">12</span>, <span class="nm">2</span>)
+)
+<span class="kw">BEGIN</span>
+    <span class="kw">SELECT</span> saldo <span class="kw">INTO</span> p_saldo
+    <span class="kw">FROM</span> cuentas
+    <span class="kw">WHERE</span> id = p_cuenta_id;
+<span class="kw">END</span> //
+
+<span class="kw">DELIMITER</span> ;
+
+<span class="cm">-- Cómo llamarlo</span>
+<span class="kw">CALL</span> obtener_saldo(<span class="nm">1</span>, @saldo_actual);
+<span class="kw">SELECT</span> @saldo_actual;</code></pre>
+      </div>
+    </section>
+
+    <!-- MÓDULO 6: RECONCILIACIÓN INTEGRADORA -->
+    <section id="modulo-6" class="module-section">
+      <h2>6. Integración: procedimiento almacenado transaccional</h2>
+
+      <div class="callout callout-success">
+        <span class="callout-title">Reconciliación integradora</span>
+        Aquí unimos ambos mundos: encapsulamos la transferencia bancaria dentro de un procedimiento
+        almacenado con <code>DECLARE EXIT HANDLER FOR SQLEXCEPTION</code>. Así, ante cualquier error
+        SQL inesperado, MySQL ejecuta automáticamente un <code>ROLLBACK</code> y devuelve un mensaje
+        claro en lugar de dejar saldos descuadrados.
+      </div>
+
+      <div class="code-card">
+        <div class="code-header">
+          <span class="code-label">SQL · Transferencia segura completa (Transacción + Procedimiento)</span>
+          <button type="button" class="btn-copy" onclick="copiarCodigo(this)">Copiar código</button>
+        </div>
+        <pre><code><span class="kw">DELIMITER</span> //
+
+<span class="kw">CREATE PROCEDURE</span> transferir_fondos(
+    <span class="kw">IN</span>  p_origen  <span class="kw">INT</span>,
+    <span class="kw">IN</span>  p_destino <span class="kw">INT</span>,
+    <span class="kw">IN</span>  p_monto   <span class="kw">DECIMAL</span>(<span class="nm">12</span>, <span class="nm">2</span>),
+    <span class="kw">OUT</span> p_mensaje <span class="kw">VARCHAR</span>(<span class="nm">120</span>)
+)
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE</span> v_saldo_origen <span class="kw">DECIMAL</span>(<span class="nm">12</span>, <span class="nm">2</span>);
+
+    <span class="cm">-- Manejador automático: si ocurre un error SQL, revierte todo</span>
+    <span class="kw">DECLARE EXIT HANDLER FOR SQLEXCEPTION</span>
+    <span class="kw">BEGIN</span>
+        <span class="kw">ROLLBACK</span>;
+        <span class="kw">SET</span> p_mensaje = <span class="st">'Error inesperado: operación revertida.'</span>;
+    <span class="kw">END</span>;
+
+    <span class="cm">-- Validación previa antes de abrir la transacción</span>
+    <span class="kw">IF</span> p_monto &lt;= <span class="nm">0</span> <span class="kw">THEN</span>
+        <span class="kw">SET</span> p_mensaje = <span class="st">'El monto debe ser mayor a cero.'</span>;
+    <span class="kw">ELSE</span>
+        <span class="kw">START TRANSACTION</span>;
+
+            <span class="cm">-- Leemos y bloqueamos la cuenta origen</span>
+            <span class="kw">SELECT</span> saldo <span class="kw">INTO</span> v_saldo_origen
+            <span class="kw">FROM</span> cuentas
+            <span class="kw">WHERE</span> id = p_origen
+            <span class="kw">FOR UPDATE</span>;
+
+            <span class="kw">IF</span> v_saldo_origen &lt; p_monto <span class="kw">THEN</span>
+                <span class="kw">ROLLBACK</span>;
+                <span class="kw">SET</span> p_mensaje = <span class="st">'Saldo insuficiente. No se aplicaron cambios.'</span>;
+            <span class="kw">ELSE</span>
+                <span class="kw">UPDATE</span> cuentas <span class="kw">SET</span> saldo = saldo - p_monto <span class="kw">WHERE</span> id = p_origen;
+                <span class="kw">UPDATE</span> cuentas <span class="kw">SET</span> saldo = saldo + p_monto <span class="kw">WHERE</span> id = p_destino;
+                <span class="kw">COMMIT</span>;
+                <span class="kw">SET</span> p_mensaje = <span class="st">'Transferencia realizada con éxito.'</span>;
+            <span class="kw">END IF</span>;
+    <span class="kw">END IF</span>;
+<span class="kw">END</span> //
+
+<span class="kw">DELIMITER</span> ;</code></pre>
+      </div>
+    </section>
+
+    <!-- MÓDULO 7: AUTOEVALUACIÓN -->
+    <section id="modulo-7" class="module-section">
+      <h2>7. Autoevaluación práctica</h2>
+      <p>Comprueba tu comprensión con estas situaciones reales. Al elegir una respuesta recibirás retroalimentación inmediata.</p>
+
+      <div class="quiz-item" data-quiz="1">
+        <p class="quiz-question">1. Tienes <code>autocommit = 1</code> en tu sesión. Ejecutas un <code>UPDATE</code> suelto (sin <code>START TRANSACTION</code>) y luego te das cuenta del error y escribes <code>ROLLBACK;</code>. ¿Qué ocurre?</p>
+        <div class="quiz-options">
+          <button type="button" class="quiz-btn" onclick="responderQuiz(1, false, 'Con autocommit = 1, una sentencia suelta se confirma apenas termina; ROLLBACK ya no tiene nada que deshacer.')">A) Se deshace el UPDATE y el dato vuelve a su valor anterior.</button>
+          <button type="button" class="quiz-btn" onclick="responderQuiz(1, true, 'Exacto. Para poder hacer ROLLBACK con autocommit = 1 debes envolver tus sentencias dentro de START TRANSACTION ... COMMIT/ROLLBACK.')">B) No se deshace nada porque el cambio ya se confirmó automáticamente.</button>
+        </div>
+        <div class="quiz-feedback" id="quiz-fb-1"></div>
+      </div>
+
+      <div class="quiz-item" data-quiz="2">
+        <p class="quiz-question">2. Para garantizar que una transferencia pueda revertirse con <code>ROLLBACK</code>, ¿es obligatorio cambiar el tipo de cursor en MySQL?</p>
+        <div class="quiz-options">
+          <button type="button" class="quiz-btn" onclick="responderQuiz(2, true, 'Correcto. El control de transacciones depende de START TRANSACTION, COMMIT, ROLLBACK, autocommit y del motor InnoDB, no del tipo de cursor.')">A) No, el cursor por defecto sirve perfectamente para controlar transacciones.</button>
+          <button type="button" class="quiz-btn" onclick="responderQuiz(2, false, 'El cursor solo afecta cómo recorres los resultados de una consulta, no la capacidad transaccional de MySQL.')">B) Sí, sin un cursor especial no funciona ROLLBACK.</button>
+        </div>
+        <div class="quiz-feedback" id="quiz-fb-2"></div>
+      </div>
+
+      <div class="quiz-item" data-quiz="3">
+        <p class="quiz-question">3. Dentro de un procedimiento almacenado transaccional, ¿para qué se usa <code>DECLARE EXIT HANDLER FOR SQLEXCEPTION</code>?</p>
+        <div class="quiz-options">
+          <button type="button" class="quiz-btn" onclick="responderQuiz(3, true, 'Muy bien. Permite capturar cualquier error SQL inesperado, ejecutar ROLLBACK de forma automática y devolver un mensaje controlado.')">A) Para capturar errores SQL y ejecutar ROLLBACK automáticamente sin dejar datos a medias.</button>
+          <button type="button" class="quiz-btn" onclick="responderQuiz(3, false, 'Para cambiar el separador de sentencias se usa DELIMITER, no EXIT HANDLER.')">B) Para reemplazar la instrucción DELIMITER //.</button>
+        </div>
+        <div class="quiz-feedback" id="quiz-fb-3"></div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 8: GLOSARIO -->
+    <section id="glosario" class="module-section">
+      <h2>8. Glosario rápido</h2>
+      <p>Pulsa en cualquier término para desplegar su definición.</p>
+
+      <details class="glossary-item">
+        <summary>Autocommit</summary>
+        <p>Modo predeterminado de MySQL (<code>autocommit = 1</code>) en el que cada sentencia SQL suelta se confirma permanentemente al ejecutarse. Se suspende temporalmente al abrir un bloque con <code>START TRANSACTION</code>.</p>
+      </details>
+
+      <details class="glossary-item">
+        <summary>COMMIT y ROLLBACK</summary>
+        <p><code>COMMIT</code> guarda de forma permanente todos los cambios de la transacción activa. <code>ROLLBACK</code> deshace todos los cambios realizados desde el inicio de la transacción.</p>
+      </details>
+
+      <details class="glossary-item">
+        <summary>DELIMITER</summary>
+        <p>Comando del cliente MySQL que cambia temporalmente el símbolo que finaliza una sentencia (por ejemplo, de <code>;</code> a <code>//</code>) para poder crear procedimientos almacenados que contienen varios puntos y coma internos.</p>
+      </details>
+
+      <details class="glossary-item">
+        <summary>FOR UPDATE</summary>
+        <p>Cláusula añadida a un <code>SELECT</code> dentro de una transacción para bloquear las filas leídas e impedir que otras sesiones las modifiquen hasta que termine la transacción actual.</p>
+      </details>
+
+      <details class="glossary-item">
+        <summary>SAVEPOINT</summary>
+        <p>Punto de control intermedio dentro de una transacción que permite deshacer solo una parte del trabajo mediante <code>ROLLBACK TO SAVEPOINT nombre</code> sin abortar toda la transacción.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <p>Tutorial interactivo autocontenido de MySQL · Diseñado para lectura cómoda y aprendizaje significativo.</p>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+         1. CONTROLES DE ACCESIBILIDAD (TAMAÑO, TEMA, ANCHO, PROGRESO)
+         ------------------------------------------------------------------- */
+      var htmlEl = document.documentElement;
+      var baseSize = 21;
+      var minSize = 18;
+      var maxSize = 28;
+
+      function aplicarTamano(px) {
+        baseSize = Math.min(maxSize, Math.max(minSize, px));
+        htmlEl.style.setProperty('--base-font-size', baseSize + 'px');
+        htmlEl.style.setProperty('--code-font-size', Math.max(18, baseSize - 2) + 'px');
+      }
+
+      document.getElementById('btn-font-dec').addEventListener('click', function () {
+        aplicarTamano(baseSize - 2);
+      });
+
+      document.getElementById('btn-font-reset').addEventListener('click', function () {
+        aplicarTamano(21);
+      });
+
+      document.getElementById('btn-font-inc').addEventListener('click', function () {
+        aplicarTamano(baseSize + 2);
+      });
+
+      var btnTheme = document.getElementById('btn-theme');
+      btnTheme.addEventListener('click', function () {
+        var esOscuro = htmlEl.getAttribute('data-theme') === 'dark';
+        htmlEl.setAttribute('data-theme', esOscuro ? 'light' : 'dark');
+        btnTheme.textContent = esOscuro ? 'Modo oscuro' : 'Modo claro';
+      });
+
+      var btnWidth = document.getElementById('btn-width');
+      btnWidth.addEventListener('click', function () {
+        var esAmplio = htmlEl.getAttribute('data-width') === 'wide';
+        htmlEl.setAttribute('data-width', esAmplio ? 'comfortable' : 'wide');
+        btnWidth.textContent = esAmplio ? 'Ancho cómodo' : 'Ancho amplio';
+      });
+
+      var progressFill = document.getElementById('progress-fill');
+      window.addEventListener('scroll', function () {
+        var scrollTop = window.scrollY || document.documentElement.scrollTop;
+        var docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        var porcentaje = docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0;
+        progressFill.style.width = porcentaje + '%';
+      }, { passive: true });
+
+      /* -------------------------------------------------------------------
+         2. BOTÓN COPIAR CÓDIGO (COMPATIBLE CON IFRAME)
+         ------------------------------------------------------------------- */
+      window.copiarCodigo = function (boton) {
+        var codeEl = boton.closest('.code-card').querySelector('pre code');
+        var texto = codeEl.textContent;
+        var area = document.createElement('textarea');
+        area.value = texto;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.top = '-9999px';
+        document.body.appendChild(area);
+        area.select();
+        try {
+          document.execCommand('copy');
+          var textoOriginal = boton.textContent;
+          boton.textContent = '¡Copiado!';
+          setTimeout(function () {
+            boton.textContent = textoOriginal;
+          }, 1800);
+        } catch (err) {
+          boton.textContent = 'No se pudo copiar';
+        }
+        document.body.removeChild(area);
+      };
+
+      /* -------------------------------------------------------------------
+         3. SIMULADOR INTERACTIVO DE TRANSFERENCIA BANCARIA
+         ------------------------------------------------------------------- */
+      var saldoA = 1000;
+      var saldoB = 500;
+      var snapshotA = 1000;
+      var snapshotB = 500;
+      var enTransaccion = false;
+      var debitado = false;
+      var acreditado = false;
+
+      var elBalA = document.getElementById('bal-a');
+      var elBalB = document.getElementById('bal-b');
+      var elStatus = document.getElementById('sim-status');
+      var elLog = document.getElementById('sim-log');
+
+      var btnStart = document.getElementById('btn-sim-start');
+      var btnDebit = document.getElementById('btn-sim-debit');
+      var btnCredit = document.getElementById('btn-sim-credit');
+      var btnError = document.getElementById('btn-sim-error');
+      var btnCommit = document.getElementById('btn-sim-commit');
+      var btnRollback = document.getElementById('btn-sim-rollback');
+      var btnReset = document.getElementById('btn-sim-reset');
+
+      function formatear(n) {
+        return '$' + n.toLocaleString('es-ES');
+      }
+
+      function log(linea) {
+        elLog.innerHTML += '<br>' + linea;
+        elLog.scrollTop = elLog.scrollHeight;
+      }
+
+      function actualizarVista() {
+        elBalA.textContent = formatear(saldoA);
+        elBalB.textContent = formatear(saldoB);
+        btnStart.disabled = enTransaccion;
+        btnDebit.disabled = !enTransaccion || debitado;
+        btnCredit.disabled = !enTransaccion || !debitado || acreditado;
+        btnError.disabled = !enTransaccion || !debitado || acreditado;
+        btnCommit.disabled = !enTransaccion;
+        btnRollback.disabled = !enTransaccion;
+      }
+
+      btnStart.addEventListener('click', function () {
+        enTransaccion = true;
+        debitado = false;
+        acreditado = false;
+        snapshotA = saldoA;
+        snapshotB = saldoB;
+        elStatus.textContent = 'Estado: Transacción ABIERTA (autocommit suspendido temporalmente).';
+        log('&gt; START TRANSACTION;');
+        actualizarVista();
+      });
+
+      btnDebit.addEventListener('click', function () {
+        saldoA -= 200;
+        debitado = true;
+        elStatus.textContent = 'Estado: Cambio pendiente en Cuenta A. Aún NO está confirmado.';
+        log('&gt; UPDATE cuentas SET saldo = saldo - 200 WHERE id = 1;  -- (sin confirmar)');
+        actualizarVista();
+      });
+
+      btnCredit.addEventListener('click', function () {
+        saldoB += 200;
+        acreditado = true;
+        elStatus.textContent = 'Estado: Ambos pasos listos. Puedes confirmar con COMMIT o deshacer con ROLLBACK.';
+        log('&gt; UPDATE cuentas SET saldo = saldo + 200 WHERE id = 2;  -- (sin confirmar)');
+        actualizarVista();
+      });
+
+      btnError.addEventListener('click', function () {
+        elStatus.textContent = 'Estado: ¡ERROR SIMULADO! Cuenta A perdió $200 pero Cuenta B no recibió nada. Pulsa ROLLBACK.';
+        log('! ERROR DE RED: Falló el abono a Cuenta B. Debes ejecutar ROLLBACK.');
+        btnCredit.disabled = true;
+        btnError.disabled = true;
+        btnCommit.disabled = true;
+      });
+
+      btnCommit.addEventListener('click', function () {
+        enTransaccion = false;
+        debitado = false;
+        acreditado = false;
+        snapshotA = saldoA;
+        snapshotB = saldoB;
+        elStatus.textContent = 'Estado: COMMIT ejecutado. Cambios guardados permanentemente.';
+        log('&gt; COMMIT;  -- Transacción confirmada.');
+        actualizarVista();
+      });
+
+      btnRollback.addEventListener('click', function () {
+        saldoA = snapshotA;
+        saldoB = snapshotB;
+        enTransaccion = false;
+        debitado = false;
+        acreditado = false;
+        elStatus.textContent = 'Estado: ROLLBACK ejecutado. Saldos restaurados al estado inicial.';
+        log('&gt; ROLLBACK;  -- Cambios revertidos correctamente.');
+        actualizarVista();
+      });
+
+      btnReset.addEventListener('click', function () {
+        saldoA = 1000;
+        saldoB = 500;
+        snapshotA = 1000;
+        snapshotB = 500;
+        enTransaccion = false;
+        debitado = false;
+        acreditado = false;
+        elStatus.textContent = 'Estado: Sin transacción activa (autocommit = 1). Saldos confirmados en disco.';
+        elLog.innerHTML = '-- Registro de sentencias SQL ejecutadas --<br>Listo para iniciar. Pulsa «1. START TRANSACTION».';
+        actualizarVista();
+      });
+
+      /* -------------------------------------------------------------------
+         4. AUTOEVALUACIÓN INTERACTIVA
+         ------------------------------------------------------------------- */
+      window.responderQuiz = function (num, esCorrecta, mensaje) {
+        var fb = document.getElementById('quiz-fb-' + num);
+        fb.textContent = mensaje;
+        fb.className = 'quiz-feedback ' + (esCorrecta ? 'correct' : 'incorrect');
+      };
+    })();
+  </script>
+</body>
+</html>
