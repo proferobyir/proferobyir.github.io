@@ -1,0 +1,3813 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contabilidad para Devs — Del Invariante al ERP</title>
+    <meta name="description"
+        content="Guía interactiva paso a paso para aprender contabilidad de principio a fin desde la perspectiva de un programador full stack. Sin dependencias externas." />
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6370'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='monospace' font-size='34' font-weight='800' fill='%23ffffff'%3E%CE%A3%3C/text%3E%3C/svg%3E" />
+    <style>
+        /* ============================================================================
+   DESIGN SYSTEM & COLOR HARMONY (60-30-10 | Split-Complementary HSL)
+   - Light Mode: Warm Alabaster paper (reduces eye strain) + Ink Charcoal
+   - Dark Mode: Deep Slate Ink + Soft Parchment text (zero harsh #000/#FFF)
+   - Primary Accent: Petroleum Teal hsl(188,56%,28%) — Trust, Clarity, Structure
+   - Secondary Accent: Muted Terracotta hsl(28,70%,42%) — Attention & Conflicts
+   - Semantic Ledger Pair (Colorblind-safe with icons/symbols):
+       Balanced / Asset↑ / Income: hsl(158,52%,28%)
+       Alert / Expense / Unbalanced: hsl(10,64%,43%)
+   ============================================================================ */
+        :root {
+            /* 60% Neutral Canvas */
+            --bg: hsl(42, 28%, 95%);
+            --bg-subtle: hsl(40, 22%, 91%);
+            /* 30% Structural Surfaces */
+            --surface: hsl(0, 0%, 100%);
+            --surface-elevated: hsl(42, 33%, 98%);
+            --border: hsl(38, 18%, 83%);
+            --border-strong: hsl(38, 16%, 71%);
+            /* Ink Hierarchy (WCAG AA+ >= 4.5:1) */
+            --ink: hsl(194, 18%, 14%);
+            --ink-secondary: hsl(194, 12%, 31%);
+            --ink-muted: hsl(194, 10%, 44%);
+            /* 10% Split-Complementary Accents */
+            --primary: hsl(188, 56%, 28%);
+            --primary-hover: hsl(188, 60%, 22%);
+            --primary-soft: hsl(188, 42%, 92%);
+            --primary-ink: hsl(0, 0%, 100%);
+            --accent: hsl(28, 70%, 42%);
+            --accent-soft: hsl(32, 72%, 92%);
+            --accent-ink: hsl(24, 70%, 26%);
+            /* Semantic Ledger Tokens */
+            --ok: hsl(158, 54%, 27%);
+            --ok-soft: hsl(154, 42%, 91%);
+            --err: hsl(10, 62%, 43%);
+            --err-soft: hsl(12, 68%, 93%);
+            --info: hsl(208, 52%, 34%);
+            --info-soft: hsl(208, 50%, 92%);
+            /* Account Family Colors (Balanced editorial hues) */
+            --acc-a: hsl(188, 54%, 30%);
+            /* Activo */
+            --acc-a-bg: hsl(188, 44%, 92%);
+            --acc-p: hsl(28, 68%, 40%);
+            /* Pasivo */
+            --acc-p-bg: hsl(30, 72%, 92%);
+            --acc-e: hsl(158, 46%, 28%);
+            /* Patrimonio */
+            --acc-e-bg: hsl(156, 40%, 91%);
+            --acc-i: hsl(206, 54%, 33%);
+            /* Ingreso */
+            --acc-i-bg: hsl(206, 48%, 92%);
+            --acc-g: hsl(10, 56%, 41%);
+            /* Gasto / Costo */
+            --acc-g-bg: hsl(12, 60%, 93%);
+            /* Typography */
+            --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-serif: Georgia, Cambria, "Times New Roman", serif;
+            --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+            /* Layout & Elevation */
+            --sidebar-w: 288px;
+            --topbar-h: 58px;
+            --radius-sm: 6px;
+            --radius: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 2px hsla(194, 24%, 12%, 0.06);
+            --shadow-md: 0 6px 20px hsla(194, 24%, 12%, 0.08);
+            --shadow-lg: 0 16px 40px hsla(194, 24%, 12%, 0.14);
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --code-bg: hsl(198, 22%, 14%);
+            --code-fg: hsl(42, 30%, 92%);
+        }
+
+        [data-theme="dark"] {
+            --bg: hsl(198, 20%, 10%);
+            --bg-subtle: hsl(198, 18%, 13%);
+            --surface: hsl(198, 17%, 15%);
+            --surface-elevated: hsl(198, 16%, 18%);
+            --border: hsl(198, 14%, 25%);
+            --border-strong: hsl(198, 14%, 34%);
+            --ink: hsl(42, 24%, 92%);
+            --ink-secondary: hsl(40, 14%, 78%);
+            --ink-muted: hsl(196, 12%, 62%);
+            --primary: hsl(184, 52%, 54%);
+            --primary-hover: hsl(184, 58%, 62%);
+            --primary-soft: hsl(188, 36%, 20%);
+            --primary-ink: hsl(198, 26%, 9%);
+            --accent: hsl(30, 74%, 60%);
+            --accent-soft: hsl(28, 38%, 21%);
+            --accent-ink: hsl(32, 78%, 74%);
+            --ok: hsl(156, 48%, 54%);
+            --ok-soft: hsl(156, 30%, 18%);
+            --err: hsl(12, 70%, 62%);
+            --err-soft: hsl(12, 34%, 20%);
+            --info: hsl(204, 62%, 62%);
+            --info-soft: hsl(206, 32%, 20%);
+            --acc-a: hsl(184, 54%, 60%);
+            --acc-a-bg: hsl(186, 34%, 19%);
+            --acc-p: hsl(30, 74%, 62%);
+            --acc-p-bg: hsl(28, 36%, 19%);
+            --acc-e: hsl(156, 50%, 56%);
+            --acc-e-bg: hsl(156, 30%, 18%);
+            --acc-i: hsl(204, 64%, 64%);
+            --acc-i-bg: hsl(206, 34%, 20%);
+            --acc-g: hsl(12, 70%, 64%);
+            --acc-g-bg: hsl(12, 34%, 20%);
+            --shadow-sm: 0 1px 2px hsla(0, 0%, 0%, 0.28);
+            --shadow-md: 0 8px 24px hsla(0, 0%, 0%, 0.36);
+            --shadow-lg: 0 20px 48px hsla(0, 0%, 0%, 0.5);
+            --code-bg: hsl(200, 24%, 8%);
+            --code-fg: hsl(42, 24%, 90%);
+        }
+
+        /* Reset & Base */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-sans);
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            margin: 0 0 0.5em;
+            line-height: 1.24;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+        }
+
+        h1 {
+            font-size: clamp(1.7rem, 3vw, 2.3rem);
+            font-family: var(--font-serif);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        h2 {
+            font-size: clamp(1.25rem, 2.1vw, 1.55rem);
+            margin-top: 1.8rem;
+            font-weight: 700;
+        }
+
+        h3 {
+            font-size: 1.06rem;
+            font-weight: 700;
+            margin-top: 1.2rem;
+        }
+
+        p {
+            margin: 0 0 0.95rem;
+            max-width: 72ch;
+            color: var(--ink-secondary);
+        }
+
+        p strong,
+        li strong {
+            color: var(--ink);
+        }
+
+        ul,
+        ol {
+            margin: 0 0 1rem;
+            padding-left: 1.35rem;
+            color: var(--ink-secondary);
+            max-width: 72ch;
+        }
+
+        li {
+            margin-bottom: 0.35rem;
+        }
+
+        code {
+            font-family: var(--font-mono);
+            font-size: 0.87em;
+            background: var(--bg-subtle);
+            color: var(--primary);
+            padding: 0.14em 0.38em;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+        }
+
+        pre {
+            background: var(--code-bg);
+            color: var(--code-fg);
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            line-height: 1.55;
+            padding: 1rem 1.15rem;
+            border-radius: var(--radius);
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            margin: 0.75rem 0 1.2rem;
+        }
+
+        pre code {
+            background: none;
+            border: none;
+            color: inherit;
+            padding: 0;
+            font-size: inherit;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font-family: inherit;
+            font-size: inherit;
+            color: inherit;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        a:focus-visible {
+            outline: 2.5px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .num {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .skip-link {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            z-index: 1000;
+            background: var(--primary);
+            color: var(--primary-ink);
+            padding: 0.7rem 1rem;
+            border-radius: var(--radius-sm);
+        }
+
+        .skip-link:focus {
+            left: 0.75rem;
+            top: 0.75rem;
+        }
+
+        /* App Shell */
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .mobile-topbar {
+            display: none;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            height: var(--topbar-h);
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 0.85rem;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+        }
+
+        .mobile-topbar .tool-btn {
+            white-space: nowrap;
+            flex-shrink: 0;
+            padding: 0.35rem 0.6rem;
+        }
+
+        .brand-mini {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-weight: 700;
+            font-size: 0.87rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 0;
+        }
+
+        .brand-mini span:last-child {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand-mark {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: var(--primary);
+            color: var(--primary-ink);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-weight: 800;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .sidebar {
+            width: var(--sidebar-w);
+            flex-shrink: 0;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            z-index: 50;
+        }
+
+        .sidebar-header {
+            padding: 1.15rem 1.15rem 0.95rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .brand-title {
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+        }
+
+        .brand-sub {
+            font-size: 0.76rem;
+            color: var(--ink-muted);
+            margin-top: 2px;
+        }
+
+        .progress-card {
+            margin-top: 0.9rem;
+            padding: 0.65rem 0.75rem;
+            background: var(--bg-subtle);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--ink-secondary);
+            margin-bottom: 0.4rem;
+        }
+
+        .progress-track {
+            height: 7px;
+            border-radius: 99px;
+            background: var(--border);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 99px;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.45s var(--ease);
+        }
+
+        .nav-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.65rem;
+        }
+
+        .nav-group-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ink-muted);
+            padding: 0.65rem 0.55rem 0.25rem;
+        }
+
+        .nav-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.56rem 0.6rem;
+            min-height: 42px;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            text-align: left;
+            cursor: pointer;
+            color: var(--ink-secondary);
+            font-size: 0.855rem;
+            font-weight: 500;
+            transition: background-color 0.16s, color 0.16s, border-color 0.16s;
+            margin-bottom: 2px;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-subtle);
+            color: var(--ink);
+        }
+
+        .nav-item[aria-current="page"] {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: hsla(188, 56%, 28%, 0.18);
+            font-weight: 700;
+        }
+
+        .nav-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 700;
+            background: var(--bg-subtle);
+            color: var(--ink-muted);
+            flex-shrink: 0;
+            border: 1px solid var(--border);
+        }
+
+        .nav-item[aria-current="page"] .nav-num {
+            background: var(--primary);
+            color: var(--primary-ink);
+            border-color: var(--primary);
+        }
+
+        .nav-item.done .nav-num {
+            background: var(--ok-soft);
+            color: var(--ok);
+            border-color: transparent;
+        }
+
+        .nav-label {
+            flex: 1;
+            min-width: 0;
+            line-height: 1.25;
+        }
+
+        .nav-time {
+            font-size: 0.7rem;
+            color: var(--ink-muted);
+            font-family: var(--font-mono);
+        }
+
+        .sidebar-footer {
+            padding: 0.75rem;
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.45rem;
+        }
+
+        .tool-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            min-height: 38px;
+            padding: 0.4rem 0.55rem;
+            background: var(--bg-subtle);
+            color: var(--ink-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .tool-btn:hover {
+            background: var(--surface-elevated);
+            color: var(--ink);
+            border-color: var(--border-strong);
+        }
+
+        .tool-btn.span-2 {
+            grid-column: span 2;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(12, 18, 22, 0.46);
+            z-index: 45;
+        }
+
+        /* Main Workspace */
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 2rem clamp(1rem, 3.5vw, 3rem) 4rem;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        /* Module Header & Advance Organizer */
+        .module-head {
+            padding-bottom: 1.25rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .module-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.7rem;
+            font-size: 0.76rem;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.32rem;
+            padding: 0.22rem 0.6rem;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: 0.73rem;
+            letter-spacing: 0.01em;
+            background: var(--bg-subtle);
+            color: var(--ink-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .chip-primary {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: transparent;
+        }
+
+        .chip-accent {
+            background: var(--accent-soft);
+            color: var(--accent-ink);
+            border-color: transparent;
+        }
+
+        .chip-ok {
+            background: var(--ok-soft);
+            color: var(--ok);
+            border-color: transparent;
+        }
+
+        .chip-err {
+            background: var(--err-soft);
+            color: var(--err);
+            border-color: transparent;
+        }
+
+        .chip-info {
+            background: var(--info-soft);
+            color: var(--info);
+            border-color: transparent;
+        }
+
+        /* Theory Badges (Subtle Pedagogical Tags) */
+        .theory-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.75rem;
+        }
+
+        .theory-tag {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--ink-muted);
+            padding: 0.18rem 0.5rem;
+            border-radius: 4px;
+            background: var(--bg-subtle);
+            border: 1px dashed var(--border-strong);
+        }
+
+        /* Cards & Callouts (No heavy clutter or over-nesting) */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem 1.35rem;
+            box-shadow: var(--shadow-sm);
+            margin: 1.15rem 0;
+        }
+
+        .card-subtle {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem 1.15rem;
+            margin: 1rem 0;
+        }
+
+        .callout {
+            border-radius: var(--radius);
+            padding: 1rem 1.15rem;
+            margin: 1.15rem 0;
+            border: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .callout-head {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.4rem;
+        }
+
+        .callout p:last-child,
+        .callout ul:last-child {
+            margin-bottom: 0;
+        }
+
+        .callout-ausubel {
+            background: var(--primary-soft);
+            border-color: hsla(188, 56%, 28%, 0.2);
+        }
+
+        .callout-ausubel .callout-head {
+            color: var(--primary);
+        }
+
+        .callout-piaget {
+            background: var(--accent-soft);
+            border-color: hsla(28, 70%, 42%, 0.22);
+        }
+
+        .callout-piaget .callout-head {
+            color: var(--accent-ink);
+        }
+
+        .callout-bandura {
+            background: var(--info-soft);
+            border-color: hsla(208, 52%, 34%, 0.2);
+        }
+
+        .callout-bandura .callout-head {
+            color: var(--info);
+        }
+
+        .callout-vygotsky {
+            background: var(--ok-soft);
+            border-color: hsla(158, 54%, 27%, 0.2);
+        }
+
+        .callout-vygotsky .callout-head {
+            color: var(--ok);
+        }
+
+        /* Glossary Inline Term Button */
+        .term {
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            color: var(--primary);
+            font-weight: 600;
+            border-bottom: 1.5px dotted var(--primary);
+            transition: opacity 0.15s;
+        }
+
+        .term:hover {
+            opacity: 0.78;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            min-height: 42px;
+            padding: 0.55rem 1rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            background: var(--surface);
+            color: var(--ink);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.16s, border-color 0.16s, transform 0.1s;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--bg-subtle);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--primary-ink);
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .btn-ok {
+            background: var(--ok);
+            color: #fff;
+            border-color: var(--ok);
+        }
+
+        .btn-sm {
+            min-height: 34px;
+            padding: 0.32rem 0.7rem;
+            font-size: 0.8rem;
+        }
+
+        .btn-danger-ghost {
+            color: var(--err);
+            border-color: var(--err-soft);
+            background: var(--err-soft);
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+            align-items: center;
+        }
+
+        /* Grids */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.9rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.9rem;
+        }
+
+        .grid-5 {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 0.65rem;
+        }
+
+        /* Account Family Badges */
+        .fam-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.16rem 0.48rem;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            white-space: nowrap;
+        }
+
+        .fam-A {
+            background: var(--acc-a-bg);
+            color: var(--acc-a);
+        }
+
+        .fam-P {
+            background: var(--acc-p-bg);
+            color: var(--acc-p);
+        }
+
+        .fam-E {
+            background: var(--acc-e-bg);
+            color: var(--acc-e);
+        }
+
+        .fam-I {
+            background: var(--acc-i-bg);
+            color: var(--acc-i);
+        }
+
+        .fam-G {
+            background: var(--acc-g-bg);
+            color: var(--acc-g);
+        }
+
+        /* Tables */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: 0.65rem 0;
+        }
+
+        table.ledger {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+            min-width: 520px;
+        }
+
+        table.ledger th {
+            text-align: left;
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--ink-muted);
+            padding: 0.6rem 0.65rem;
+            border-bottom: 2px solid var(--border-strong);
+            background: var(--bg-subtle);
+            white-space: nowrap;
+        }
+
+        table.ledger th.r,
+        table.ledger td.r {
+            text-align: right;
+        }
+
+        table.ledger td {
+            padding: 0.58rem 0.65rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+            color: var(--ink-secondary);
+        }
+
+        table.ledger tr.total-row td {
+            font-weight: 800;
+            color: var(--ink);
+            background: var(--bg-subtle);
+            border-top: 2px solid var(--border-strong);
+            border-bottom: 2px solid var(--border-strong);
+        }
+
+        table.ledger tr.reversed td {
+            opacity: 0.52;
+            text-decoration: line-through;
+        }
+
+        /* KPI Strip */
+        .kpi {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 0.85rem 1rem;
+        }
+
+        .kpi-label {
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--ink-muted);
+        }
+
+        .kpi-val {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 1.32rem;
+            font-weight: 800;
+            color: var(--ink);
+            margin-top: 0.2rem;
+        }
+
+        .kpi-sub {
+            font-size: 0.76rem;
+            color: var(--ink-muted);
+            margin-top: 0.15rem;
+        }
+
+        /* Equation Visualizer */
+        .eq-bar {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto 1fr;
+            gap: 0.65rem;
+            align-items: stretch;
+            margin: 1rem 0;
+        }
+
+        .eq-op {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--ink-muted);
+            font-family: var(--font-mono);
+        }
+
+        .eq-box {
+            border-radius: var(--radius);
+            padding: 0.9rem 1rem;
+            border: 1.5px solid var(--border);
+            text-align: center;
+            transition: transform 0.22s var(--ease);
+        }
+
+        .eq-box.eq-a {
+            background: var(--acc-a-bg);
+            border-color: var(--acc-a);
+        }
+
+        .eq-box.eq-p {
+            background: var(--acc-p-bg);
+            border-color: var(--acc-p);
+        }
+
+        .eq-box.eq-e {
+            background: var(--acc-e-bg);
+            border-color: var(--acc-e);
+        }
+
+        .eq-box .eq-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .eq-box .eq-amt {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 1.38rem;
+            font-weight: 800;
+            margin: 0.25rem 0;
+            color: var(--ink);
+        }
+
+        .eq-box .eq-list {
+            font-size: 0.74rem;
+            color: var(--ink-secondary);
+        }
+
+        .invariant-pill {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.6rem 0.95rem;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .invariant-ok {
+            background: var(--ok-soft);
+            color: var(--ok);
+        }
+
+        .invariant-err {
+            background: var(--err-soft);
+            color: var(--err);
+        }
+
+        /* T-Account */
+        .t-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+            gap: 0.9rem;
+            margin: 0.8rem 0;
+        }
+
+        .t-acc {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .t-head {
+            padding: 0.5rem 0.7rem;
+            background: var(--bg-subtle);
+            border-bottom: 2px solid var(--ink);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .t-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 76px;
+        }
+
+        .t-col {
+            padding: 0.45rem 0.55rem;
+            font-family: var(--font-mono);
+            font-size: 0.77rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .t-col.t-debe {
+            border-right: 2px solid var(--ink);
+            text-align: right;
+        }
+
+        .t-col.t-haber {
+            text-align: left;
+        }
+
+        .t-col-lbl {
+            font-family: var(--font-sans);
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .t-foot {
+            padding: 0.42rem 0.7rem;
+            border-top: 1px solid var(--border);
+            background: var(--surface-elevated);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.25rem;
+            overflow-x: auto;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0;
+            margin: 0.9rem 0 1.1rem;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tab-btn {
+            padding: 0.54rem 0.72rem;
+            min-height: 42px;
+            border: none;
+            border-bottom: 2.5px solid transparent;
+            background: transparent;
+            color: var(--ink-muted);
+            font-size: 0.81rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color 0.15s, border-color 0.15s;
+        }
+
+        .tab-btn:hover {
+            color: var(--ink);
+        }
+
+        .tab-btn[aria-selected="true"] {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* Accordion / Progressive Disclosure */
+        details.fold {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin: 0.75rem 0;
+            overflow: hidden;
+        }
+
+        details.fold summary {
+            padding: 0.75rem 1rem;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            color: var(--ink);
+            min-height: 44px;
+        }
+
+        details.fold summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details.fold summary::after {
+            content: "+";
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+
+        details.fold[open] summary::after {
+            content: "−";
+        }
+
+        details.fold[open] summary {
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-subtle);
+        }
+
+        .fold-body {
+            padding: 0.95rem 1.05rem;
+        }
+
+        /* Quiz & Cognitive Conflict Options */
+        .quiz-opt {
+            width: 100%;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.65rem;
+            padding: 0.7rem 0.9rem;
+            margin-bottom: 0.45rem;
+            text-align: left;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--ink);
+            transition: border-color 0.15s, background-color 0.15s;
+            min-height: 44px;
+        }
+
+        .quiz-opt:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .quiz-opt.is-correct {
+            border-color: var(--ok);
+            background: var(--ok-soft);
+            color: var(--ok);
+            font-weight: 600;
+        }
+
+        .quiz-opt.is-wrong {
+            border-color: var(--err);
+            background: var(--err-soft);
+            color: var(--err);
+        }
+
+        .quiz-feedback {
+            margin-top: 0.55rem;
+            padding: 0.75rem 0.95rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            line-height: 1.5;
+        }
+
+        .quiz-feedback.ok {
+            background: var(--ok-soft);
+            color: var(--ink);
+            border-left: 4px solid var(--ok);
+        }
+
+        .quiz-feedback.err {
+            background: var(--err-soft);
+            color: var(--ink);
+            border-left: 4px solid var(--err);
+        }
+
+        /* Form Inputs */
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .field label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--ink-secondary);
+        }
+
+        .input,
+        .select {
+            min-height: 40px;
+            padding: 0.45rem 0.65rem;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            background: var(--surface);
+            color: var(--ink);
+            width: 100%;
+        }
+
+        .input-num {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }
+
+        .entry-line {
+            display: grid;
+            grid-template-columns: 2.1fr 1fr 1fr auto;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 0.45rem;
+        }
+
+        input[type="range"] {
+            accent-color: var(--primary);
+            width: 100%;
+            cursor: pointer;
+        }
+
+        /* Worked Example Step List (Bandura) */
+        .step-list {
+            list-style: none;
+            padding: 0;
+            margin: 0.7rem 0;
+            counter-reset: stp;
+        }
+
+        .step-list li {
+            position: relative;
+            padding: 0.55rem 0.75rem 0.55rem 2.5rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            margin-bottom: 0.45rem;
+            max-width: none;
+            counter-increment: stp;
+            font-size: 0.9rem;
+        }
+
+        .step-list li::before {
+            content: counter(stp);
+            position: absolute;
+            left: 0.65rem;
+            top: 0.58rem;
+            width: 22px;
+            height: 22px;
+            border-radius: 99px;
+            background: var(--info);
+            color: #fff;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* SVG Wrapper */
+        .diagram-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 0.9rem;
+            overflow-x: auto;
+            margin: 0.9rem 0;
+        }
+
+        .diagram-box svg {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            margin: 0 auto;
+        }
+
+        /* Interactive Cycle Nodes */
+        .cycle-node {
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+
+        .cycle-node:hover rect,
+        .cycle-node:hover circle {
+            stroke-width: 2.8;
+        }
+
+        /* Module Footer Navigation */
+        .module-footer {
+            margin-top: 2.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .complete-panel {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem 1.2rem;
+            margin-top: 1.75rem;
+        }
+
+        /* Drawers / Modals */
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            background: rgba(12, 18, 22, 0.5);
+            backdrop-filter: blur(2px);
+            justify-content: flex-end;
+        }
+
+        .overlay.open {
+            display: flex;
+        }
+
+        .overlay.center {
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .drawer {
+            width: min(460px, 100%);
+            height: 100%;
+            background: var(--surface);
+            border-left: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal {
+            width: min(720px, 100%);
+            max-height: 90vh;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .drawer-head {
+            padding: 1rem 1.2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .drawer-body {
+            padding: 1rem 1.2rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .gloss-item {
+            padding: 0.7rem 0.85rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            margin-bottom: 0.55rem;
+            background: var(--surface-elevated);
+        }
+
+        .gloss-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .gloss-term {
+            font-weight: 800;
+            color: var(--ink);
+            font-size: 0.92rem;
+        }
+
+        .gloss-dev {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Inline Tooltip Popover */
+        .popover {
+            position: fixed;
+            z-index: 120;
+            max-width: 310px;
+            background: var(--surface);
+            color: var(--ink);
+            border: 1px solid var(--primary);
+            border-radius: var(--radius);
+            padding: 0.75rem 0.9rem;
+            box-shadow: var(--shadow-lg);
+            font-size: 0.83rem;
+            line-height: 1.48;
+            display: none;
+        }
+
+        .popover.open {
+            display: block;
+        }
+
+        .popover-dev {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-top: 0.3rem;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 1.2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            z-index: 130;
+            padding: 0.65rem 1.1rem;
+            border-radius: 99px;
+            background: var(--ink);
+            color: var(--bg);
+            font-size: 0.84rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s var(--ease);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Color Swatch Strip for Pedagogy Modal */
+        .swatch-bar {
+            display: flex;
+            height: 42px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            margin: 0.6rem 0;
+        }
+
+        .swatch-bar div {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        /* Reconciliation Checklist */
+        .recon-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.6rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            margin-bottom: 0.45rem;
+            background: var(--surface);
+            cursor: pointer;
+        }
+
+        .recon-row.checked {
+            background: var(--ok-soft);
+            border-color: var(--ok);
+        }
+
+        .recon-row input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--ok);
+            flex-shrink: 0;
+        }
+
+        /* Ratios Grid */
+        .ratio-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 0.85rem 1rem;
+        }
+
+        .ratio-val {
+            font-family: var(--font-mono);
+            font-size: 1.3rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ratio-meter {
+            height: 6px;
+            border-radius: 99px;
+            background: var(--bg-subtle);
+            overflow: hidden;
+            margin: 0.45rem 0;
+        }
+
+        .ratio-meter>div {
+            height: 100%;
+            border-radius: 99px;
+        }
+
+        /* Badge Pill List */
+        .badges-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-top: 0.5rem;
+        }
+
+        .badge-item {
+            padding: 0.3rem 0.65rem;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border: 1px solid var(--border);
+            background: var(--bg-subtle);
+            color: var(--ink-muted);
+        }
+
+        .badge-item.unlocked {
+            background: var(--accent-soft);
+            color: var(--accent-ink);
+            border-color: var(--accent);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .app {
+                flex-direction: column;
+            }
+
+            .mobile-topbar {
+                display: flex;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                transform: translateX(-100%);
+                transition: transform 0.25s var(--ease);
+                box-shadow: var(--shadow-lg);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar-backdrop.open {
+                display: block;
+            }
+
+            .main {
+                padding: 1.25rem 1rem 3.5rem;
+            }
+
+            .grid-5 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 720px) {
+
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .eq-bar {
+                grid-template-columns: 1fr;
+                gap: 0.35rem;
+            }
+
+            .eq-op {
+                font-size: 1.15rem;
+                padding: 0;
+            }
+
+            .entry-line {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .entry-line select {
+                grid-column: span 2;
+            }
+
+            .t-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        @media print {
+
+            .sidebar,
+            .mobile-topbar,
+            .module-footer,
+            .btn,
+            .overlay {
+                display: none !important;
+            }
+
+            .main {
+                padding: 0;
+            }
+
+            body {
+                background: #fff;
+                color: #000;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <!-- Mobile Top Bar -->
+    <header class="mobile-topbar">
+        <button id="menu-toggle" class="tool-btn" aria-label="Abrir menú de módulos" aria-expanded="false">☰
+            Módulos</button>
+        <div class="brand-mini">
+            <span class="brand-mark">A=</span>
+            <span>Contabilidad para Devs</span>
+        </div>
+        <button id="theme-toggle-mob" class="tool-btn" aria-label="Cambiar tema claro/oscuro">◐</button>
+    </header>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="app">
+        <!-- Persistent Sidebar -->
+        <aside id="sidebar" class="sidebar" aria-label="Navegación del curso">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <span class="brand-mark" aria-hidden="true">Σ</span>
+                    <div>
+                        <div class="brand-title">Contabilidad para Devs</div>
+                        <div class="brand-sub">De cero al ERP paso a paso</div>
+                    </div>
+                </div>
+                <div class="progress-card">
+                    <div class="progress-meta">
+                        <span>Progreso del curso</span>
+                        <span id="progress-text" class="num">0 / 10</span>
+                    </div>
+                    <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="10"
+                        aria-valuenow="0" id="progress-bar">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="nav-scroll" id="sidebar-nav" aria-label="Módulos de aprendizaje"></nav>
+
+            <div class="sidebar-footer">
+                <button id="open-glossary" class="tool-btn" type="button">Glosario</button>
+                <button id="open-pedagogy" class="tool-btn" type="button">Método</button>
+                <button id="theme-toggle" class="tool-btn span-2" type="button">◐ Cambiar tema (Claro / Oscuro)</button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main id="main-content" class="main" tabindex="-1">
+            <div id="module-root" class="container"></div>
+        </main>
+    </div>
+
+    <!-- Glossary Drawer -->
+    <div id="glossary-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+        <div class="drawer">
+            <div class="drawer-head">
+                <div>
+                    <h3 id="glossary-title" style="margin:0;">Glosario Contable ↔ Dev</h3>
+                    <div style="font-size:0.78rem;color:var(--ink-muted);">Tu referencia rápida (Andamiaje Vygotsky)
+                    </div>
+                </div>
+                <button id="close-glossary" class="btn btn-sm" aria-label="Cerrar glosario">✕</button>
+            </div>
+            <div class="drawer-body">
+                <input id="glossary-search" class="input" type="search"
+                    placeholder="Buscar término (ej. devengo, FIFO, haber, SaaS)..." style="margin-bottom:0.85rem;" />
+                <div id="glossary-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pedagogy & Color Harmony Modal -->
+    <div id="pedagogy-overlay" class="overlay center" role="dialog" aria-modal="true" aria-labelledby="pedagogy-title">
+        <div class="modal">
+            <div class="drawer-head">
+                <div>
+                    <h3 id="pedagogy-title" style="margin:0;">Diseño Pedagógico, UX/UI y Armonía del Color</h3>
+                    <div style="font-size:0.78rem;color:var(--ink-muted);">Por qué este material se siente claro y
+                        funciona</div>
+                </div>
+                <button id="close-pedagogy" class="btn btn-sm" aria-label="Cerrar ventana">✕</button>
+            </div>
+            <div class="drawer-body" id="pedagogy-body"></div>
+        </div>
+    </div>
+
+    <!-- Inline Term Tooltip Popover -->
+    <div id="term-popover" class="popover" role="tooltip"></div>
+
+    <!-- Global Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (() => {
+            "use strict";
+
+            /* ============================================================================
+               1. PERSISTENCE & UTILITIES (Exact Integer Cents — never IEEE 754 FLOAT!)
+               ============================================================================ */
+            const STORAGE_KEY = "contabilidad_devs_v1";
+
+            const DEFAULT_STATE = {
+                currentModule: 0,
+                completed: [],
+                theme: "light",
+                confidence: {},
+                quizzes: {},
+                sandboxEntries: null, // null => loaded from SEED_ENTRIES
+                reconChecked: []
+            };
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return structuredClone(DEFAULT_STATE);
+                    const parsed = JSON.parse(raw);
+                    return { ...structuredClone(DEFAULT_STATE), ...parsed };
+                } catch {
+                    return structuredClone(DEFAULT_STATE);
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch {
+                    // Graceful no-op inside restricted sandboxes
+                }
+            }
+
+            const state = loadState();
+
+            function fmt(cents) {
+                const neg = cents < 0;
+                const abs = Math.abs(Math.round(cents));
+                const dollars = Math.floor(abs / 100);
+                const rem = String(abs % 100).padStart(2, "0");
+                const withCommas = dollars.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+                return `${neg ? "−" : ""}$${withCommas}.${rem}`;
+            }
+
+            function toCents(val) {
+                const clean = String(val || "").replace(/[^0-9.\-]/g, "");
+                const num = parseFloat(clean);
+                return Number.isFinite(num) ? Math.round(num * 100) : 0;
+            }
+
+            function esc(str) {
+                return String(str).replace(/[&<>"']/g, c => ({
+                    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+                }[c]));
+            }
+
+            let toastTimer = null;
+            function toast(msg) {
+                const el = document.getElementById("toast");
+                el.textContent = msg;
+                el.classList.add("show");
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+            }
+
+            /* ============================================================================
+               2. CHART OF ACCOUNTS (El Schema Universal) & SEED CASE: Nexo Café & Cloud
+               ============================================================================ */
+            const FAMILIES = {
+                A: { code: "A", name: "Activo", normal: "D", desc: "Recursos controlados por el negocio que generan valor futuro." },
+                P: { code: "P", name: "Pasivo", normal: "H", desc: "Obligaciones y deudas actuales con terceros." },
+                E: { code: "E", name: "Patrimonio", normal: "H", desc: "Capital propio y resultados acumulados de los dueños." },
+                I: { code: "I", name: "Ingreso", normal: "H", desc: "Flujo de valor ganado por ventas o servicios prestados." },
+                G: { code: "G", name: "Costo / Gasto", normal: "D", desc: "Recursos consumidos para operar y generar ingresos." }
+            };
+
+            const ACCOUNTS = [
+                { code: "1.1.01", name: "Caja y Bancos", fam: "A", group: "corriente", normal: "D", cash: true },
+                { code: "1.1.02", name: "Cuentas por Cobrar", fam: "A", group: "corriente", normal: "D" },
+                { code: "1.1.03", name: "Inventario de Mercadería", fam: "A", group: "corriente", normal: "D" },
+                { code: "1.1.04", name: "IVA Crédito Fiscal", fam: "A", group: "corriente", normal: "D" },
+                { code: "1.1.05", name: "Seguros Pagados por Adelantado", fam: "A", group: "corriente", normal: "D" },
+                { code: "1.2.01", name: "Equipos de Cómputo", fam: "A", group: "no_corriente", normal: "D" },
+                { code: "1.2.02", name: "Depreciación Acumulada", fam: "A", group: "no_corriente", normal: "H", contra: true },
+                { code: "2.1.01", name: "Cuentas por Pagar Proveedores", fam: "P", group: "corriente", normal: "H" },
+                { code: "2.1.02", name: "IVA Débito Fiscal", fam: "P", group: "corriente", normal: "H" },
+                { code: "2.1.03", name: "Ingresos Diferidos SaaS", fam: "P", group: "corriente", normal: "H" },
+                { code: "2.1.04", name: "Sueldos y Retenciones por Pagar", fam: "P", group: "corriente", normal: "H" },
+                { code: "2.2.01", name: "Préstamo Bancario LP", fam: "P", group: "no_corriente", normal: "H" },
+                { code: "3.1.01", name: "Capital Social", fam: "E", group: "patrimonio", normal: "H" },
+                { code: "3.2.01", name: "Utilidades Retenidas", fam: "E", group: "patrimonio", normal: "H" },
+                { code: "4.1.01", name: "Ingresos por Licencias SaaS", fam: "I", group: "operativo", normal: "H" },
+                { code: "4.1.02", name: "Ingresos por Venta de Productos", fam: "I", group: "operativo", normal: "H" },
+                { code: "5.1.01", name: "Costo de Ventas (COGS)", fam: "G", group: "costo", normal: "D" },
+                { code: "5.2.01", name: "Gasto de Sueldos y Nómina", fam: "G", group: "operativo", normal: "D" },
+                { code: "5.2.02", name: "Gasto de Alquiler y Cloud", fam: "G", group: "operativo", normal: "D" },
+                { code: "5.2.03", name: "Gasto por Depreciación", fam: "G", group: "operativo", normal: "D" },
+                { code: "5.2.04", name: "Gasto de Seguros", fam: "G", group: "operativo", normal: "D" },
+                { code: "5.3.01", name: "Gastos Financieros / Intereses", fam: "G", group: "financiero", normal: "D" }
+            ];
+
+            const ACC_MAP = Object.fromEntries(ACCOUNTS.map(a => [a.code, a]));
+
+            const SEED_ENTRIES = [
+                {
+                    id: "A01", date: "2026-01-01", desc: "Aporte inicial de socios depositado en banco", ref: "ACTA-01", type: "financiamiento", lines: [
+                        { acc: "1.1.01", d: 2000000, h: 0 }, { acc: "3.1.01", d: 0, h: 2000000 }
+                    ]
+                },
+                {
+                    id: "A02", date: "2026-01-03", desc: "Desembolso de préstamo bancario a largo plazo", ref: "CRED-88", type: "financiamiento", lines: [
+                        { acc: "1.1.01", d: 1000000, h: 0 }, { acc: "2.2.01", d: 0, h: 1000000 }
+                    ]
+                },
+                {
+                    id: "A03", date: "2026-01-05", desc: "Compra de laptops y servidores (vida útil 36 meses)", ref: "FAC-102", type: "inversion", lines: [
+                        { acc: "1.2.01", d: 360000, h: 0 }, { acc: "1.1.01", d: 0, h: 360000 }
+                    ]
+                },
+                {
+                    id: "A04", date: "2026-01-08", desc: "Compra de inventario (kits hardware) a crédito + 16% IVA", ref: "FAC-219", type: "operacion", lines: [
+                        { acc: "1.1.03", d: 400000, h: 0 }, { acc: "1.1.04", d: 64000, h: 0 }, { acc: "2.1.01", d: 0, h: 464000 }
+                    ]
+                },
+                {
+                    id: "A05a", date: "2026-01-12", desc: "Venta de kits a crédito + 16% IVA (factura emitida)", ref: "FV-001", type: "operacion", lines: [
+                        { acc: "1.1.02", d: 348000, h: 0 }, { acc: "4.1.02", d: 0, h: 300000 }, { acc: "2.1.02", d: 0, h: 48000 }
+                    ]
+                },
+                {
+                    id: "A05b", date: "2026-01-12", desc: "Salida de inventario / costo de kits vendidos (FV-001)", ref: "KAR-001", type: "operacion", lines: [
+                        { acc: "5.1.01", d: 160000, h: 0 }, { acc: "1.1.03", d: 0, h: 160000 }
+                    ]
+                },
+                {
+                    id: "A06", date: "2026-01-15", desc: "Cobro adelantado suscripción anual SaaS (12 meses × $200)", ref: "FV-002", type: "operacion", lines: [
+                        { acc: "1.1.01", d: 240000, h: 0 }, { acc: "2.1.03", d: 0, h: 240000 }
+                    ]
+                },
+                {
+                    id: "A07", date: "2026-01-20", desc: "Cobro parcial de cliente sobre factura FV-001", ref: "REC-014", type: "operacion", lines: [
+                        { acc: "1.1.01", d: 200000, h: 0 }, { acc: "1.1.02", d: 0, h: 200000 }
+                    ]
+                },
+                {
+                    id: "A08", date: "2026-01-25", desc: "Pago mensual de alquiler y servidores cloud", ref: "FAC-401", type: "operacion", lines: [
+                        { acc: "5.2.02", d: 120000, h: 0 }, { acc: "1.1.01", d: 0, h: 120000 }
+                    ]
+                },
+                {
+                    id: "A09", date: "2026-01-30", desc: "Nómina enero ($2,100 pagado neto + $400 retenciones por pagar)", ref: "NOM-01", type: "operacion", lines: [
+                        { acc: "5.2.01", d: 250000, h: 0 }, { acc: "1.1.01", d: 0, h: 210000 }, { acc: "2.1.04", d: 0, h: 40000 }
+                    ]
+                },
+                {
+                    id: "A10a", date: "2026-01-31", desc: "Ajuste: reconocer 1 mes de licencia SaaS devengada", ref: "AJU-01", type: "operacion", lines: [
+                        { acc: "2.1.03", d: 20000, h: 0 }, { acc: "4.1.01", d: 0, h: 20000 }
+                    ]
+                },
+                {
+                    id: "A10b", date: "2026-01-31", desc: "Ajuste: depreciación mensual equipos ($3,600 / 36)", ref: "AJU-02", type: "operacion", lines: [
+                        { acc: "5.2.03", d: 10000, h: 0 }, { acc: "1.2.02", d: 0, h: 10000 }
+                    ]
+                },
+                {
+                    id: "A10c", date: "2026-01-31", desc: "Pago de intereses del préstamo bancario (1% mensual)", ref: "BNK-01", type: "operacion", lines: [
+                        { acc: "5.3.01", d: 10000, h: 0 }, { acc: "1.1.01", d: 0, h: 10000 }
+                    ]
+                }
+            ];
+
+            function getSandboxEntries() {
+                if (!Array.isArray(state.sandboxEntries)) {
+                    state.sandboxEntries = structuredClone(SEED_ENTRIES);
+                }
+                return state.sandboxEntries;
+            }
+
+            /* Pure functional ledger reducer: Event Log -> Projections */
+            function computeAccounting(entries) {
+                const byAcc = {};
+                for (const acc of ACCOUNTS) {
+                    byAcc[acc.code] = { ...acc, debits: 0, credits: 0, lines: [] };
+                }
+                let totalJournalD = 0, totalJournalH = 0;
+
+                for (const entry of entries) {
+                    for (const ln of entry.lines) {
+                        const bucket = byAcc[ln.acc];
+                        if (!bucket) continue;
+                        bucket.debits += ln.d;
+                        bucket.credits += ln.h;
+                        bucket.lines.push({ entryId: entry.id, date: entry.date, d: ln.d, h: ln.h, reversed: !!entry.reversed });
+                        totalJournalD += ln.d;
+                        totalJournalH += ln.h;
+                    }
+                }
+
+                // Signed balance in natural orientation
+                const trial = [];
+                let sumBalD = 0, sumBalH = 0;
+                for (const acc of ACCOUNTS) {
+                    const b = byAcc[acc.code];
+                    if (b.debits === 0 && b.credits === 0) continue;
+                    const netD = b.debits - b.credits;
+                    const balD = netD > 0 ? netD : 0;
+                    const balH = netD < 0 ? -netD : 0;
+                    sumBalD += balD;
+                    sumBalH += balH;
+                    const naturalBal = acc.normal === "D" ? (b.debits - b.credits) : (b.credits - b.debits);
+                    trial.push({ ...b, balD, balH, naturalBal });
+                }
+
+                // P&L (Income Statement)
+                const revenues = trial.filter(a => a.fam === "I").reduce((s, a) => s + a.naturalBal, 0);
+                const cogs = trial.filter(a => a.group === "costo").reduce((s, a) => s + a.naturalBal, 0);
+                const opex = trial.filter(a => a.fam === "G" && a.group === "operativo").reduce((s, a) => s + a.naturalBal, 0);
+                const finExp = trial.filter(a => a.group === "financiero").reduce((s, a) => s + a.naturalBal, 0);
+                const grossProfit = revenues - cogs;
+                const operatingIncome = grossProfit - opex;
+                const netIncome = operatingIncome - finExp;
+
+                // Balance Sheet (Contra-assets subtract from Assets!)
+                const assetsCurrent = trial.filter(a => a.fam === "A" && a.group === "corriente")
+                    .reduce((s, a) => s + (a.contra ? -a.naturalBal : a.naturalBal), 0);
+                const assetsNonCurrent = trial.filter(a => a.fam === "A" && a.group === "no_corriente")
+                    .reduce((s, a) => s + (a.contra ? -a.naturalBal : a.naturalBal), 0);
+                const totalAssets = assetsCurrent + assetsNonCurrent;
+
+                const liabCurrent = trial.filter(a => a.fam === "P" && a.group === "corriente")
+                    .reduce((s, a) => s + a.naturalBal, 0);
+                const liabNonCurrent = trial.filter(a => a.fam === "P" && a.group === "no_corriente")
+                    .reduce((s, a) => s + a.naturalBal, 0);
+                const totalLiab = liabCurrent + liabNonCurrent;
+
+                const baseEquity = trial.filter(a => a.fam === "E").reduce((s, a) => s + a.naturalBal, 0);
+                const totalEquity = baseEquity + netIncome;
+
+                // Direct Cash Flow breakdown (movements touching 1.1.01)
+                let cfOp = 0, cfInv = 0, cfFin = 0;
+                for (const e of entries) {
+                    const cashDelta = e.lines.filter(l => l.acc === "1.1.01").reduce((s, l) => s + (l.d - l.h), 0);
+                    if (cashDelta === 0) continue;
+                    const cat = e.type || "operacion";
+                    if (cat === "inversion") cfInv += cashDelta;
+                    else if (cat === "financiamiento") cfFin += cashDelta;
+                    else cfOp += cashDelta;
+                }
+
+                return {
+                    byAcc, trial,
+                    totalJournalD, totalJournalH, sumBalD, sumBalH,
+                    revenues, cogs, grossProfit, opex, operatingIncome, finExp, netIncome,
+                    assetsCurrent, assetsNonCurrent, totalAssets,
+                    liabCurrent, liabNonCurrent, totalLiab,
+                    baseEquity, totalEquity,
+                    cfOp, cfInv, cfFin, cfTotal: cfOp + cfInv + cfFin,
+                    cashBal: (byAcc["1.1.01"].debits - byAcc["1.1.01"].credits),
+                    invariantDiff: totalAssets - (totalLiab + totalEquity)
+                };
+            }
+
+            /* ============================================================================
+               3. GLOSSARY (MKO Reference) & MODULE REGISTRY
+               ============================================================================ */
+            const GLOSSARY = [
+                { t: "Activo", dev: "Resource / Asset State", d: "Recurso controlado por la empresa del cual se espera obtener beneficios económicos futuros (ej. efectivo, cuentas por cobrar, inventario, laptops)." },
+                { t: "Pasivo", dev: "External Claim / Debt", d: "Obligación presente con terceros surgida de eventos pasados (ej. facturas de proveedores, préstamos, impuestos por pagar, SaaS cobrado por adelantado)." },
+                { t: "Patrimonio", dev: "Owner Equity", d: "Valor residual de los activos tras restar todos los pasivos (Capital aportado + utilidades retenidas + resultado del ejercicio)." },
+                { t: "Ingreso", dev: "Revenue Event (+Equity)", d: "Flujo de valor ganado al entregar un producto o servicio (ej. licencias SaaS devengadas, venta de kits). Aumenta el Patrimonio y crece por el Haber." },
+                { t: "Costo / Gasto", dev: "Resource Consumed (−Equity)", d: "Salida o consumo de recursos necesario para operar y generar ingresos (ej. nómina, cloud, COGS, depreciación). Disminuye el Patrimonio y crece por el Debe." },
+                { t: "Partida Doble", dev: "Zero-Sum Transaction", d: "Principio por el cual todo registro afecta al menos dos cuentas de forma que la suma del Debe siempre iguala a la suma del Haber." },
+                { t: "Debe / Débito", dev: "Left Side (D)", d: "Columna izquierda de un asiento o Cuenta T. Aumenta Activos y Gastos; disminuye Pasivos, Patrimonio e Ingresos." },
+                { t: "Haber / Crédito", dev: "Right Side (H)", d: "Columna derecha de un asiento o Cuenta T. Aumenta Pasivos, Patrimonio e Ingresos; disminuye Activos y Gastos." },
+                { t: "Asiento Contable", dev: "Immutable Log Entry", d: "Registro estructurado y fechado de una transacción económica en el Libro Diario. Nunca se borra ni sobrescribe: se revierte con un contraasiento." },
+                { t: "Contraasiento", dev: "Compensating Transaction", d: "Asiento que invierte el Debe y Haber de un registro previo para anular su efecto manteniendo íntegra la pista de auditoría." },
+                { t: "Libro Diario", dev: "Append-Only Event Log", d: "Registro cronológico de todos los asientos contables de la empresa." },
+                { t: "Libro Mayor", dev: "Materialized View / GROUP BY", d: "Agrupación de movimientos por cuenta contable (frecuentemente visualizada como Cuentas T) que muestra el saldo acumulado de cada una." },
+                { t: "Balance de Comprobación", dev: "Integrity Checksum / Test", d: "Tabla de verificación previa a los estados financieros que comprueba que la suma de saldos deudores iguale a los acreedores." },
+                { t: "Devengo", dev: "Event Occurred (Async)", d: "Criterio contable según el cual ingresos y gastos se reconocen cuando ocurren económicamente, independientemente de cuándo entra o sale efectivo." },
+                { t: "Ingresos Diferidos", dev: "Deferred Revenue / Unearned", d: "Dinero cobrado por adelantado antes de prestar el servicio (clave en SaaS anual). Es un Pasivo hasta que mes a mes se entrega el servicio." },
+                { t: "COGS / Costo de Ventas", dev: "Direct Cost per Unit", d: "Costo directo de los bienes o servicios vendidos en el periodo. Se resta de los Ingresos para obtener la Utilidad Bruta." },
+                { t: "Depreciación", dev: "Scheduled CapEx Allocation", d: "Distribución sistemática del costo de un activo físico a lo largo de su vida útil (convierte gradualmente un Activo en Gasto)." },
+                { t: "FIFO / PEPS", dev: "Queue (First In, First Out)", d: "Método de valuación de inventario donde se asume que las primeras unidades compradas son las primeras que salen al costo de ventas." },
+                { t: "IVA Crédito Fiscal", dev: "Input Tax Asset", d: "Impuesto al valor agregado que pagas en tus compras y puedes descontar del IVA Débito que cobras en tus ventas." },
+                { t: "IVA Débito Fiscal", dev: "Output Tax Liability", d: "Impuesto que cobras a tus clientes en nombre del Estado; no es ingreso tuyo sino un pasivo hasta declararlo y pagarlo." },
+                { t: "Conciliación Bancaria", dev: "State Diff & Sync", d: "Proceso periódico de comparar tu cuenta de Bancos contra el extracto oficial del banco, identificando comisiones o partidas en tránsito." },
+                { t: "EBITDA", dev: "Operating Cash Proxy", d: "Utilidad antes de intereses, impuestos, depreciación y amortización. Mide la rentabilidad operativa pura del negocio." },
+                { t: "Runway", dev: "Months to Zero Cash", d: "Cantidad de meses que una empresa puede seguir operando con su caja actual dado su consumo neto mensual (Burn Rate)." }
+            ];
+
+            function termBtn(label, key) {
+                return `<button type="button" class="term" data-term="${esc(key || label)}">${esc(label)}</button>`;
+            }
+
+            const MODULES = [
+                { id: 0, phase: "Fundamentos", short: "Mapa Mental y Ciclo", time: "6 min", badge: "Explorador", icon: "0" },
+                { id: 1, phase: "Fundamentos", short: "Ecuación Patrimonial", time: "8 min", badge: "Guardián del Invariante", icon: "1" },
+                { id: 2, phase: "Fundamentos", short: "Partida Doble (D/H)", time: "10 min", badge: "Maestro de Cuentas T", icon: "2" },
+                { id: 3, phase: "Motor Contable", short: "Diario, Mayor y Balance", time: "12 min", badge: "Constructor de Asientos", icon: "3" },
+                { id: 4, phase: "Motor Contable", short: "Devengo vs Caja", time: "9 min", badge: "Estratega del Devengo", icon: "4" },
+                { id: 5, phase: "Operaciones", short: "Compras, Inventario e IVA", time: "14 min", badge: "Operador Pro", icon: "5" },
+                { id: 6, phase: "Cierre", short: "Ajustes y Cierre Contable", time: "11 min", badge: "Auditor de Cierres", icon: "6" },
+                { id: 7, phase: "Reportes", short: "Los 3 Estados Financieros", time: "12 min", badge: "Lector Ejecutivo", icon: "7" },
+                { id: 8, phase: "Avanzado", short: "Conciliación, Ratios y SQL", time: "15 min", badge: "Arquitecto de Ledgers", icon: "8" },
+                { id: 9, phase: "Práctica Total", short: "Laboratorio Mini-ERP", time: "Libre", badge: "CFO Full Stack", icon: "★" }
+            ];
+
+            /* ============================================================================
+               4. REUSABLE UI HELPERS (Quiz, Confidence, Header, Footer)
+               ============================================================================ */
+            function renderModuleHeader(mod, title, subtitle, tags, bridgeHtml) {
+                return `
+    <div class="module-head">
+      <div class="module-meta">
+        <span class="chip chip-primary">Módulo ${mod.id} · ${esc(mod.phase)}</span>
+        <span class="chip">⏱ ${esc(mod.time)}</span>
+        ${state.completed.includes(mod.id) ? `<span class="chip chip-ok">✓ Completado</span>` : ""}
+      </div>
+      <h1>${title}</h1>
+      <p style="font-size:1.03rem;color:var(--ink-secondary);margin-bottom:0.4rem;">${subtitle}</p>
+      <div class="theory-strip">${tags.map(t => `<span class="theory-tag">${esc(t)}</span>`).join("")}</div>
+    </div>
+    ${bridgeHtml ? `<div class="callout callout-ausubel"><div class="callout-head">⚓ Organizador Previo (Ausubel) · Puente mental para devs</div>${bridgeHtml}</div>` : ""}
+  `;
+            }
+
+            function renderQuiz(qId, title, question, options, correctIdx, explainOk, explainErr, isPiaget = false) {
+                const saved = state.quizzes[qId];
+                const cls = isPiaget ? "callout callout-piaget" : "card";
+                const head = isPiaget
+                    ? `<div class="callout-head">⚡ Conflicto Cognitivo (Piaget) · ${esc(title)}</div>`
+                    : `<h3 style="margin-top:0;">${esc(title)}</h3>`;
+                const optsHtml = options.map((opt, idx) => {
+                    let extra = "";
+                    let dis = "";
+                    if (saved !== undefined) {
+                        if (idx === correctIdx) extra = "is-correct";
+                        else if (idx === saved && saved !== correctIdx) extra = "is-wrong";
+                        dis = "disabled";
+                    }
+                    return `<button type="button" class="quiz-opt ${extra}" data-quiz="${qId}" data-idx="${idx}" ${dis}>
+      <span class="num" style="font-weight:800;min-width:22px;">${String.fromCharCode(65 + idx)}.</span>
+      <span>${opt}</span>
+    </button>`;
+                }).join("");
+
+                let fb = "";
+                if (saved !== undefined) {
+                    const ok = saved === correctIdx;
+                    fb = `<div class="quiz-feedback ${ok ? "ok" : "err"}">
+      <strong>${ok ? "✓ Exacto — acomodación lograda:" : "↺ Revisa tu modelo mental:"}</strong> ${ok ? explainOk : explainErr}
+      ${!ok ? `<div style="margin-top:0.5rem;"><button type="button" class="btn btn-sm" data-quiz-reset="${qId}">Intentar de nuevo</button></div>` : ""}
+    </div>`;
+                }
+                return `<div class="${cls}" id="quiz-box-${qId}">${head}<p>${question}</p>${optsHtml}${fb}</div>`;
+            }
+
+            function renderCompleteAndFooter(mod) {
+                const isDone = state.completed.includes(mod.id);
+                const conf = state.confidence[mod.id] ?? 3;
+                const prev = mod.id > 0 ? MODULES[mod.id - 1] : null;
+                const next = mod.id < MODULES.length - 1 ? MODULES[mod.id + 1] : null;
+                return `
+    <div class="complete-panel">
+      <div style="flex:1;min-width:220px;">
+        <div style="font-size:0.82rem;font-weight:700;color:var(--ink);">Autoeficacia (Bandura): ¿Qué tan claro te quedó este módulo?</div>
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-top:0.4rem;">
+          <input type="range" min="1" max="5" step="1" value="${conf}" id="conf-slider" aria-label="Nivel de confianza del 1 al 5" />
+          <span class="num chip chip-primary" id="conf-readout">${conf} / 5</span>
+        </div>
+      </div>
+      <button type="button" id="toggle-complete" class="btn ${isDone ? "btn-ok" : "btn-primary"}">
+        ${isDone ? "✓ Módulo dominado" : "Marcar módulo completado"}
+      </button>
+    </div>
+    <div class="module-footer">
+      ${prev ? `<button type="button" class="btn" data-nav="${prev.id}">← ${prev.id}. ${esc(prev.short)}</button>` : `<span></span>`}
+      ${next ? `<button type="button" class="btn btn-primary" data-nav="${next.id}">Siguiente: ${next.id}. ${esc(next.short)} →</button>` : `<button type="button" class="btn btn-accent" data-nav="0">↺ Volver al inicio</button>`}
+    </div>
+  `;
+            }
+
+            /* ============================================================================
+               5. MODULES 0 – 3 (FOUNDATIONS & DOUBLE-ENTRY ENGINE)
+               ============================================================================ */
+            function viewModule0() {
+                const cycleSteps = [
+                    { n: "1", t: "Hecho económico", d: "Ocurre un evento real: venta, compra, pago de nómina, cobro de suscripción. Analogía: ocurre una acción del usuario." },
+                    { n: "2", t: "Documento soporte", d: "Factura, recibo, contrato o extracto. Analogía: payload JSON validado que respalda la transacción." },
+                    { n: "3", t: "Libro Diario", d: "Se registra el asiento con fecha, cuentas, Debe y Haber equilibrados. Analogía: Append-only Event Log." },
+                    { n: "4", t: "Libro Mayor", d: "Agrupa todos los movimientos por cuenta en Cuentas T. Analogía: Materialized View (GROUP BY account_id)." },
+                    { n: "5", t: "Bal. Comprobación", d: "Verifica que la suma de saldos deudores == acreedores. Analogía: Integration test / checksum." },
+                    { n: "6", t: "Ajustes (Devengo)", d: "Depreciaciones, ingresos diferidos consumidos e intereses devengados. Analogía: Cron jobs de fin de mes." },
+                    { n: "7", t: "Estados Financieros", d: "P&L, Balance General y Flujo de Efectivo para decidir. Analogía: Dashboards y snapshots ejecutivos." },
+                    { n: "8", t: "Cierre Contable", d: "Las cuentas de ingresos/gastos vuelven a 0 y transfieren su neto a Patrimonio. Analogía: Log compaction." }
+                ];
+
+                return `
+    ${renderModuleHeader(
+                    MODULES[0],
+                    "Mapa Mental: la contabilidad vista como arquitectura de sistemas",
+                    "Antes de aprender una sola regla de Debe o Haber, necesitas el mapa completo del sistema. Si entiendes Event Sourcing e invariantes ACID, ya tienes el 50% de la intuición.",
+                    ["Knowles · ¿Por qué importa?", "Ausubel · Organizador previo", "Dual Coding · SVG interactivo"],
+                    `<p>La contabilidad <strong>no es "matemática difícil" ni "hacer sumas en Excel"</strong>. Es un <strong>sistema de información determinista</strong>: recibe eventos económicos, valida un invariante matemático (<code>Debe === Haber</code>), los guarda en un registro inmutable y proyecta 3 reportes estándar para entender si el negocio gana dinero, qué posee y cuánta caja tiene.</p>`
+                )}
+
+    <div class="grid-3">
+      <div class="kpi"><div class="kpi-label">1. Para ti como Dev</div><div class="kpi-val" style="font-size:1rem;">APIs, ERP y Fintech</div><div class="kpi-sub">Facturación, suscripciones, wallets y reportes dejarán de ser cajas negras.</div></div>
+      <div class="kpi"><div class="kpi-label">2. Para cualquier negocio</div><div class="kpi-val" style="font-size:1rem;">Control y Supervivencia</div><div class="kpi-sub">Responde: ¿gano plata?, ¿qué me deben?, ¿puedo pagar la nómina?</div></div>
+      <div class="kpi"><div class="kpi-label">3. Tu Caso de Estudio</div><div class="kpi-val" style="font-size:1rem;">Nexo Café &amp; Cloud</div><div class="kpi-sub">Negocio híbrido (SaaS + inventario físico) que recorrerás de punta a punta.</div></div>
+    </div>
+
+    <h2>El Ciclo Contable completo (haz clic en cada etapa)</h2>
+    <p>Este flujo se repite en una cafetería de barrio, en una startup SaaS y en un banco global. Explora cada nodo para ver cómo se conecta con conceptos que ya conoces:</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 165" role="img" aria-label="Diagrama interactivo del ciclo contable en 8 etapas">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ink-muted)"/>
+          </marker>
+        </defs>
+        ${cycleSteps.map((s, i) => {
+                    const x = 14 + (i % 4) * 208;
+                    const y = i < 4 ? 14 : 92;
+                    const nextArrow = (i !== 3 && i !== 7)
+                        ? `<line x1="${x + 184}" y1="${y + 28}" x2="${x + 204}" y2="${y + 28}" stroke="var(--ink-muted)" stroke-width="2" marker-end="url(#arr)"/>`
+                        : "";
+                    return `
+            <g class="cycle-node" data-cycle="${i}" tabindex="0" role="button" aria-label="Etapa ${s.n}: ${s.t}">
+              <rect x="${x}" y="${y}" width="184" height="56" rx="9" fill="var(--surface-elevated)" stroke="${i === 0 ? "var(--primary)" : "var(--border-strong)"}" stroke-width="${i === 0 ? "2.4" : "1.5"}" />
+              <circle cx="${x + 24}" cy="${y + 28}" r="13" fill="var(--primary-soft)" />
+              <text x="${x + 24}" y="${y + 32}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)" font-family="ui-monospace, monospace">${s.n}</text>
+              <text x="${x + 46}" y="${y + 25}" font-size="12" font-weight="700" fill="var(--ink)">${s.t}</text>
+              <text x="${x + 46}" y="${y + 41}" font-size="12" fill="var(--ink-muted)">Click → detalle</text>
+            </g>${nextArrow}`;
+                }).join("")}
+        <path d="M 730 70 L 730 81 L 106 81 L 106 90" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+      </svg>
+      <div id="cycle-detail" class="card-subtle" style="margin:0.75rem 0 0;border-left:4px solid var(--primary);">
+        <strong>Etapa 1 · Hecho económico:</strong> ${cycleSteps[0].d}
+      </div>
+    </div>
+
+    <h2>Las 5 únicas familias de cuentas (tu Schema universal)</h2>
+    <p>Todo dato contable en el universo pertenece a una de estas 5 categorías. Memorizar su función te evita memorizar cientos de cuentas sueltas:</p>
+    <div class="grid-5">
+      ${Object.values(FAMILIES).map(f => `
+        <div class="card-subtle" style="margin:0;padding:0.85rem;border-top:3px solid var(--acc-${f.code.toLowerCase()});">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+            <span class="fam-badge fam-${f.code}">${f.code}</span>
+            <span class="num" style="font-size:0.7rem;color:var(--ink-muted);">Nat: ${f.normal === "D" ? "Debe" : "Haber"}</span>
+          </div>
+          <div style="font-weight:800;font-size:0.9rem;margin-bottom:0.25rem;">${f.name}</div>
+          <div style="font-size:0.77rem;color:var(--ink-secondary);line-height:1.4;">${f.desc}</div>
+        </div>
+      `).join("")}
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Traductor Rápido: Contabilidad ↔ Ingeniería de Software</h3>
+      <div class="table-wrap">
+        <table class="ledger">
+          <thead><tr><th>Concepto Contable</th><th>Equivalente en Dev / Backend</th><th>Propósito en el negocio</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Plan de Cuentas</strong></td><td><code>enum</code> / Schema jerárquico</td><td>Estandariza nombres (<code>1.1.01</code> Caja, <code>4.1.01</code> SaaS).</td></tr>
+            <tr><td><strong>Asiento Contable</strong></td><td>Event Log inmutable</td><td>Registra qué ocurrió y quién financió a quién.</td></tr>
+            <tr><td><strong>Libro Mayor</strong></td><td>Materialized View / <code>GROUP BY</code></td><td>Calcula el saldo actual de cada cuenta.</td></tr>
+            <tr><td><strong>Balance General</strong></td><td><code>state @ timestamp</code> (Snapshot)</td><td>Foto acumulada de lo que tienes y debes hoy.</td></tr>
+            <tr><td><strong>Estado de Resultados</strong></td><td>Query de rango (<code>t0..t1</code>)</td><td>Mide desempeño (ingresos vs gastos) en un mes o año.</td></tr>
+            <tr><td><strong>Devengo vs Caja</strong></td><td><code>order.created</code> vs <code>payout.settled</code></td><td>Separa cuándo ganaste el dinero de cuándo entró al banco.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-subtle">
+      <div style="font-size:0.8rem;font-weight:800;color:var(--accent-ink);text-transform:uppercase;letter-spacing:0.05em;">🏆 Tus insignias de progreso</div>
+      <div class="badges-grid">
+        ${MODULES.map(m => `<span class="badge-item ${state.completed.includes(m.id) ? "unlocked" : ""}">${state.completed.includes(m.id) ? "★ " : ""}${esc(m.badge)}</span>`).join("")}
+      </div>
+    </div>
+
+    ${renderCompleteAndFooter(MODULES[0])}
+  `;
+            }
+
+            function viewModule1() {
+                return `
+    ${renderModuleHeader(
+                    MODULES[1],
+                    "La Ecuación Patrimonial: el invariante sagrado",
+                    "Así como una base de datos ACID nunca viola sus constraints, la contabilidad entera descansa en una única identidad que jamás se rompe tras ninguna transacción.",
+                    ["Ausubel · Invariante ACID", "Piaget · Desequilibrio cognitivo", "Knowles · Acción práctica"],
+                    `<p>Piensa en <code>Activo = Pasivo + Patrimonio</code> como un <code>CHECK constraint</code> global de tu sistema. En el lado izquierdo están los <strong>recursos</strong> (<em>en qué se invirtió el valor</em>); en el lado derecho está el <strong>origen</strong> (<em>de dónde salió el dinero para adquirirlos: deuda ajena o capital propio</em>).</p>`
+                )}
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <h3 style="margin:0;">Simulador en vivo: ejecuta transacciones reales</h3>
+        <button type="button" class="btn btn-sm" id="eq-reset">↺ Reiniciar a $0</button>
+      </div>
+      <p style="font-size:0.88rem;margin-top:0.3rem;">Pulsa cada evento del negocio y observa cómo <strong>siempre</strong> se cumple el invariante <code>A === P + E</code>:</p>
+
+      <div id="eq-viz"></div>
+
+      <div class="btn-row" style="margin-top:1rem;">
+        <button type="button" class="btn btn-sm" data-eq="capital">+ Socio aporta $10,000</button>
+        <button type="button" class="btn btn-sm" data-eq="loan">+ Préstamo bancario $5,000</button>
+        <button type="button" class="btn btn-sm" data-eq="laptopCash">Compra laptop $2,000 (contado)</button>
+        <button type="button" class="btn btn-sm" data-eq="invCredit">Compra inventario $3,000 (a crédito)</button>
+        <button type="button" class="btn btn-sm" data-eq="payDebt">Paga $1,500 de deuda</button>
+        <button type="button" class="btn btn-sm" data-eq="saleCash">Vende servicio $2,500 (cobrado)</button>
+        <button type="button" class="btn btn-sm" data-eq="rent">Paga alquiler $800</button>
+      </div>
+      <div id="eq-log" style="margin-top:0.85rem;font-size:0.82rem;color:var(--ink-secondary);max-height:130px;overflow-y:auto;"></div>
+    </div>
+
+    ${renderQuiz(
+                    "m1_loan",
+                    "¿Si el banco te presta $5,000, eres más rico?",
+                    "Tu startup pide un préstamo bancario de $5,000 y el banco deposita el dinero en tu cuenta corriente. ¿Qué ocurre con tu <strong>Patrimonio neto (E)</strong>?",
+                    [
+                        "Aumenta en $5,000 porque ahora tengo más efectivo en el banco.",
+                        "No cambia ($0): sube el Activo (Efectivo +$5,000) y sube igual el Pasivo (Deuda +$5,000).",
+                        "Disminuye en $5,000 por los intereses futuros."
+                    ],
+                    1,
+                    "Efectivo es un recurso (+$5,000 en Activo), pero está financiado 100% por un tercero (+$5,000 en Pasivo). La riqueza neta de los dueños (Patrimonio = Activo − Pasivo) permanece idéntica.",
+                    "Cuidado: confundiste liquidez (caja) con riqueza neta (patrimonio). El préstamo te da $5,000 en caja, pero al mismo tiempo crea una obligación exacta de devolver $5,000. Prueba el botón «+ Préstamo bancario» arriba y observa E.",
+                    true
+                )}
+
+    <h2>La forma extendida (conectando las 5 familias)</h2>
+    <p>¿Y dónde entran los ${termBtn("Ingresos", "Ingreso")} (<code>I</code>) y ${termBtn("Gastos", "Costo / Gasto")} (<code>G</code>)? ¡Dentro del ${termBtn("Patrimonio", "Patrimonio")}! Cuando vendes algo ganas patrimonio; cuando gastas consumes patrimonio:</p>
+    <div class="card-subtle" style="text-align:center;font-family:var(--font-mono);font-size:1.05rem;font-weight:700;">
+      Activo = Pasivo + Patrimonio + (Ingresos − Gastos)
+    </div>
+    <p>Y si pasamos <code>Gastos</code> sumando al lado izquierdo (álgebra de colegio), nace la llave maestra de toda la contabilidad:</p>
+    <div class="card-subtle" style="text-align:center;font-family:var(--font-mono);font-size:1.1rem;font-weight:800;color:var(--primary);border-color:var(--primary);background:var(--primary-soft);">
+      Activo + Gasto = Pasivo + Patrimonio + Ingreso
+    </div>
+    <p style="font-size:0.88rem;"><strong>Guarda esa línea como un comentario sagrado en tu cerebro:</strong> el lado izquierdo crece por el <strong>Debe</strong> y el lado derecho crece por el <strong>Haber</strong>. Todo el Módulo 2 sale de esta sola línea.</p>
+
+    ${renderCompleteAndFooter(MODULES[1])}
+  `;
+            }
+
+            function viewModule2() {
+                return `
+    ${renderModuleHeader(
+                    MODULES[2],
+                    "Partida Doble, Debe y Haber: cero memorización ciega",
+                    "Destruyamos el mito #1 que ahuyenta a casi todos los principiantes: «Debe» no significa «deber dinero», y «Haber» no significa «tener dinero».",
+                    ["Ausubel · Estructura lógica", "Piaget · Paradoja bancaria", "Vygotsky · Mapa visual"],
+                    `<p>En contabilidad (del latín de Luca Pacioli, 1494), <strong>Debe (D)</strong> simplemente significa <strong>«columna izquierda»</strong> y <strong>Haber (H)</strong> significa <strong>«columna derecha»</strong>. Son etiquetas posicionales — como <code>left</code> y <code>right</code> en un nodo binario — cuyo efecto (+ o −) depende exclusivamente de la <em>naturaleza</em> de la cuenta.</p>`
+                )}
+
+    <h2>La Matriz Maestra (derivada de A + G = P + E + I)</h2>
+    <div class="table-wrap">
+      <table class="ledger">
+        <thead>
+          <tr><th>Familia</th><th>Lado de la ecuación</th><th>Naturaleza</th><th class="r">Debe (Izquierda)</th><th class="r">Haber (Derecha)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="fam-badge fam-A">A</span> <strong>Activo</strong></td><td>Izquierda</td><td>Deudora</td><td class="r" style="color:var(--ok);font-weight:700;">↑ Aumenta</td><td class="r" style="color:var(--err);font-weight:700;">↓ Disminuye</td></tr>
+          <tr><td><span class="fam-badge fam-G">G</span> <strong>Costo / Gasto</strong></td><td>Izquierda</td><td>Deudora</td><td class="r" style="color:var(--ok);font-weight:700;">↑ Aumenta</td><td class="r" style="color:var(--err);font-weight:700;">↓ Disminuye</td></tr>
+          <tr><td><span class="fam-badge fam-P">P</span> <strong>Pasivo</strong></td><td>Derecha</td><td>Acreedora</td><td class="r" style="color:var(--err);font-weight:700;">↓ Disminuye</td><td class="r" style="color:var(--ok);font-weight:700;">↑ Aumenta</td></tr>
+          <tr><td><span class="fam-badge fam-E">E</span> <strong>Patrimonio</strong></td><td>Derecha</td><td>Acreedora</td><td class="r" style="color:var(--err);font-weight:700;">↓ Disminuye</td><td class="r" style="color:var(--ok);font-weight:700;">↑ Aumenta</td></tr>
+          <tr><td><span class="fam-badge fam-I">I</span> <strong>Ingreso</strong></td><td>Derecha</td><td>Acreedora</td><td class="r" style="color:var(--err);font-weight:700;">↓ Disminuye</td><td class="r" style="color:var(--ok);font-weight:700;">↑ Aumenta</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Laboratorio de Cuenta T: prueba la naturaleza</h3>
+      <p style="font-size:0.86rem;">Elige cualquier familia de cuentas y registra montos en el Debe o en el Haber para ver en vivo cómo cambia su saldo:</p>
+      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;">
+        ${Object.values(FAMILIES).map(f => `<button type="button" class="btn btn-sm" data-tlab-fam="${f.code}">${f.name} (${f.code})</button>`).join("")}
+      </div>
+      <div id="tlab-display"></div>
+      <div class="btn-row" style="margin-top:0.75rem;">
+        <button type="button" class="btn btn-sm btn-primary" data-tlab-add="d">+ $500 al Debe (Izq.)</button>
+        <button type="button" class="btn btn-sm btn-accent" data-tlab-add="h">+ $500 al Haber (Der.)</button>
+        <button type="button" class="btn btn-sm" data-tlab-add="reset">↺ Limpiar</button>
+      </div>
+    </div>
+
+    ${renderQuiz(
+                    "m2_bank",
+                    "La gran paradoja del extracto bancario",
+                    "Cuando un cliente te transfiere $1,000, la app del banco te muestra un mensaje que dice: <em>«Abono / Crédito a su cuenta: +$1,000»</em>. Pero en TU contabilidad, registrarías ese efectivo en el <strong>Debe (Débito)</strong>. ¿Por qué parece estar al revés?",
+                    [
+                        "Porque los bancos usan un estándar antiguo distinto al NIIF.",
+                        "Porque el banco lleva la contabilidad DESDE SU PUNTO DE VISTA: el dinero que depositas es un Pasivo que el banco TE DEBE, y los pasivos aumentan por el Haber (Crédito).",
+                        "Es un error de terminología comercial sin lógica contable."
+                    ],
+                    1,
+                    "¡Acabas de desbloquear el momento «¡Ajá!» más famoso de la contabilidad! Para ti, tu dinero es un Activo (sube al Debe). Para el banco, tu saldo es una deuda con un cliente — un Pasivo (sube al Haber/Crédito). ¡Ambas contabilidades cuadran desde su respectivo espejo!",
+                    "Piénsalo como APIs y roles distintos: cuando tú le depositas $1,000 al banco, el banco ahora te debe esos $1,000. ¿Qué familia es «algo que debo a un tercero»? Pasivo — ¡y el Pasivo aumenta por el Haber (Crédito)!",
+                    true
+                )}
+
+    <h2>Inmutabilidad: prohibido hacer <code>UPDATE</code> o <code>DELETE</code></h2>
+    <p>Si cometiste un error en un ${termBtn("Asiento Contable", "Asiento Contable")} ya contabilizado, en contabilidad real (y en cualquier ledger fintech serio) <strong>jamás se edita ni se borra la fila</strong>. En su lugar se emite un ${termBtn("Contraasiento", "Contraasiento")} (<em>reversing entry</em>) que intercambia Debe y Haber, dejando el efecto neto en <code>$0.00</code> con pista de auditoría completa, y luego se registra el asiento correcto.</p>
+
+    <pre><code>// ❌ Antipatrón en un ledger (rompe auditoría)
+DELETE FROM journal_entries WHERE id = 'A05a';
+
+// ✅ Patrón contable real (inmutable / append-only)
+POST /journal-entries { reverses: 'A05a', desc: 'Reversión por error de monto', ... }
+POST /journal-entries { desc: 'Asiento corregido FV-001', ... }</code></pre>
+
+    ${renderCompleteAndFooter(MODULES[2])}
+  `;
+            }
+
+            function viewModule3() {
+                return `
+    ${renderModuleHeader(
+                    MODULES[3],
+                    "Del Hecho Económico al Libro Diario, Mayor y Balance",
+                    "Aquí ensamblamos el pipeline ETL completo: entra un documento real (factura), se transforma en un Asiento en el Libro Diario, se reduce al Libro Mayor y se valida con el Balance de Comprobación.",
+                    ["Bandura · Ejemplo modelado", "Vygotsky · Andamiaje 3 niveles", "Ausubel · Pipeline ETL"],
+                    `<p>El <strong>Libro Diario</strong> es tu lista cronológica de transacciones (<code>events[]</code>). El <strong>Libro Mayor</strong> es el resultado de hacer <code>GROUP BY account_code</code> sobre ese log. Y el <strong>Balance de Comprobación</strong> es el test unitario automático que asegura que <code>sum(Debe) === sum(Haber)</code>.</p>`
+                )}
+
+    <div class="callout callout-bandura">
+      <div class="callout-head">👁 Ejemplo Modelado (Bandura) · «Pensando en voz alta»</div>
+      <p style="margin-bottom:0.4rem;"><strong>Escenario:</strong> <em>Nexo Café &amp; Cloud</em> compra <strong>$1,000</strong> en equipos de cómputo al contado mediante transferencia bancaria (Factura FAC-099).</p>
+      <ol class="step-list">
+        <li><strong>Leo el hecho y documento:</strong> Tengo factura FAC-099. No es un gasto de un día; el equipo durará 3 años → es un recurso duradero.</li>
+        <li><strong>Identifico los 2 nodos afectados:</strong> Entra <code>1.2.01 Equipos de Cómputo</code> (Activo) y sale <code>1.1.01 Caja y Bancos</code> (Activo).</li>
+        <li><strong>Determino dirección (+ / −) y lado (D / H):</strong> Equipos <strong>↑</strong> (Activo sube al <strong>Debe</strong>: $1,000). Caja <strong>↓</strong> (Activo baja al <strong>Haber</strong>: $1,000).</li>
+        <li><strong>Valido el invariante:</strong> Total Debe (<code>$1,000</code>) === Total Haber (<code>$1,000</code>). ¡Listo para guardar!</li>
+      </ol>
+      <p style="font-size:0.84rem;margin:0;"><em>Nota clave:</em> Un asiento puede tener 2 líneas (<strong>asiento simple</strong>) o 3+ líneas (<strong>asiento compuesto</strong>, por ejemplo cuando incluye IVA o pago mixto efectivo + crédito). El invariante nunca cambia: <code>Σ Debe === Σ Haber</code>.</p>
+    </div>
+
+    <h2>Práctica con Andamiaje Graduado (ZDP de Vygotsky)</h2>
+    <p>Completa estos 3 retos reales de <em>Nexo Café &amp; Cloud</em>. Empiezas con pistas guiadas y progresas hasta hacerlo de forma autónoma. Cada asiento correcto alimenta automáticamente la vista previa del Mayor y Balance de Comprobación debajo:</p>
+
+    <div class="card" id="zdp-lab"></div>
+
+    ${renderCompleteAndFooter(MODULES[3])}
+  `;
+            }
+
+            /* ============================================================================
+               6. MODULES 4 – 9 (ACCRUAL, OPERATIONS, CLOSING, REPORTS, ADVANCED, SANDBOX)
+               ============================================================================ */
+            function viewModule4() {
+                return `
+    ${renderModuleHeader(
+                    MODULES[4],
+                    "Devengo vs Caja: por qué puedes ganar dinero y quebrar sin efectivo",
+                    "Esta es la diferencia más importante entre la contabilidad de un puesto informal y la contabilidad profesional de cualquier empresa o SaaS.",
+                    ["Ausubel · Event vs Webhook", "Piaget · Profit ≠ Cash", "Knowles · Caso SaaS real"],
+                    `<p>En <strong>Base de Caja (Cash basis)</strong> registras dinero solo cuando el webhook <code>payment.succeeded</code> liquida en el banco. En <strong>Base de ${termBtn("Devengo", "Devengo")} (Accrual basis)</strong> — el estándar mundial NIIF/GAAP — registras el ingreso cuando ocurre el evento real (<code>service.delivered</code>) y el gasto cuando se consume el recurso, <em>sin importar cuándo se pague</em>.</p>`
+                )}
+
+    <div class="grid-2">
+      <div class="card-subtle" style="margin:0;">
+        <div class="chip chip-accent" style="margin-bottom:0.4rem;">Cuentas Puente del Devengo</div>
+        <ul style="font-size:0.88rem;margin:0;">
+          <li><strong>Cuentas por Cobrar (<code>1.1.02</code> · Activo):</strong> Ya entregaste el servicio/producto, aún no te pagan.</li>
+          <li><strong>Cuentas por Pagar (<code>2.1.01</code> · Pasivo):</strong> Ya recibiste el servicio/inventario, aún no lo pagas.</li>
+          <li><strong>${termBtn("Ingresos Diferidos", "Ingresos Diferidos")} (<code>2.1.03</code> · Pasivo):</strong> Ya cobraste por adelantado (ej. plan anual SaaS), aún debes entregar el servicio.</li>
+          <li><strong>Gasto Prepagado (<code>1.1.05</code> · Activo):</strong> Ya pagaste el seguro/hosting anual, aún no lo consumes.</li>
+        </ul>
+      </div>
+      <div class="card-subtle" style="margin:0;">
+        <div class="chip chip-info" style="margin-bottom:0.4rem;">La Regla de Oro (Matching Principle)</div>
+        <p style="font-size:0.88rem;margin-bottom:0.5rem;">Los costos y gastos deben reconocerse en <strong>el mismo periodo</strong> que los ingresos que ayudaron a generar.</p>
+        <p style="font-size:0.84rem;margin:0;">Si vendes una suscripción anual de <strong>$1,200</strong> en enero, no ganaste $1,200 en enero y $0 en febrero… Ganaste <strong>$100 cada mes</strong> durante 12 meses, porque cada mes tienes costos de servidores y soporte para cumplirla.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Simulador Temporal: Contrato SaaS Anual de $1,200 cobrado en Mes 1</h3>
+      <p style="font-size:0.86rem;">Mueve el deslizador mes a mes y compara cómo miente la Base de Caja vs cómo refleja la realidad el Devengo:</p>
+      <div style="display:flex;align-items:center;gap:1rem;margin:0.75rem 0;">
+        <label for="accrual-month" style="font-weight:700;font-size:0.86rem;white-space:nowrap;">Mes actual:</label>
+        <input id="accrual-month" type="range" min="1" max="12" value="1" />
+        <span id="accrual-month-lbl" class="num chip chip-primary">Mes 1</span>
+      </div>
+      <div id="accrual-output"></div>
+    </div>
+
+    ${renderQuiz(
+                    "m4_profit",
+                    "Una startup «rentable» con $0 en el banco",
+                    "En marzo, tu empresa vende $50,000 en consultoría a crédito (pago a 60 días) y paga $20,000 de nómina en efectivo el día 30. Partiendo con $20,000 en caja, ¿cuál es el cierre de marzo?",
+                    [
+                        "Utilidad: $30,000 · Caja final: $50,000.",
+                        "Utilidad: $30,000 · Caja final: $0 (¡riesgo de iliquidez aunque haya utilidad!).",
+                        "Pérdida: −$20,000 · Caja final: $0."
+                    ],
+                    1,
+                    "Exacto: en P&L ganaste $50,000 − $20,000 = $30,000 (en Cuentas por Cobrar). Pero en caja solo salieron $20,000 de nómina y entró $0 aún. ¡Por eso se necesita el Estado de Flujo de Efectivo además del P&L!",
+                    "Recuerda separar el P&L (devengo) de la Cuenta Bancaria (caja). Los $50,000 están facturados y ganados, pero el cliente todavía no transfiere el dinero hasta dentro de 60 días.",
+                    true
+                )}
+
+    ${renderCompleteAndFooter(MODULES[4])}
+  `;
+            }
+
+            function viewModule5() {
+                return `
+    ${renderModuleHeader(
+                    MODULES[5],
+                    "Operaciones Reales: Compras, Inventario, Ventas, Nómina e IVA",
+                    "Todo negocio del mundo gira alrededor de 4 motores operativos diarios. Domina los asientos estándar de cada uno y entenderás cualquier ERP.",
+                    ["Knowles · Aplicable a todo negocio", "Ausubel · Queues FIFO", "Piaget · La trampa del IVA"],
+                    `<p>Las operaciones diarias son simplemente <strong>patrones repetibles</strong> (como <em>design patterns</em> en software): <code>Order-to-Pay</code> (compras e inventario), <code>Order-to-Cash</code> (ventas y costo de ventas), <code>Payroll</code> (nómina + retenciones) y <code>Tax Pass-Through</code> (el negocio como recaudador temporal del IVA).</p>`
+                )}
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn" role="tab" data-m5-tab="inv" aria-selected="true">1. Inventario &amp; FIFO</button>
+      <button type="button" class="tab-btn" role="tab" data-m5-tab="sales" aria-selected="false">2. Ventas &amp; COGS</button>
+      <button type="button" class="tab-btn" role="tab" data-m5-tab="payroll" aria-selected="false">3. Nómina</button>
+      <button type="button" class="tab-btn" role="tab" data-m5-tab="vat" aria-selected="false">4. Impuestos (IVA)</button>
+    </div>
+
+    <div id="m5-panel"></div>
+
+    ${renderQuiz(
+                    "m5_vat",
+                    "¿Cuánto ingreso ganaste realmente en una factura con IVA?",
+                    "Vendes un kit de hardware por <strong>$100 + 16% IVA = $116</strong> cobrados por transferencia. ¿Cuánto registras en la cuenta de <strong>Ingresos (<code>4.1.02</code>)</strong>?",
+                    [
+                        "$116.00 porque es el dinero total que entró a mi banco.",
+                        "$100.00 en Ingresos y $16.00 en Pasivo (IVA Débito Fiscal por pagar al Estado).",
+                        "$84.00 porque el IVA reduce mis ganancias."
+                    ],
+                    1,
+                    "¡Brillante! Ese $16 nunca fue tuyo: actuaste como un proxy/recaudador del Estado. Si lo contabilizaras como ingreso, inflarías artificialmente tus ventas y tus márgenes.",
+                    "El dinero que entra al banco ($116) mezcla tu venta real ($100) con un impuesto de terceros ($16). Debes separarlos: Activo Caja +$116 (D) = Ingreso $100 (H) + Pasivo IVA Débito $16 (H).",
+                    true
+                )}
+
+    ${renderCompleteAndFooter(MODULES[5])}
+  `;
+            }
+
+            function viewModule6() {
+                return `
+    ${renderModuleHeader(
+                    MODULES[6],
+                    "Ajustes de Fin de Periodo y Cierre Contable",
+                    "Antes de «compilar» los reportes del mes o del año, ejecutamos tareas programadas de precisión: depreciación, consumo de diferidos y compactación de cuentas temporales.",
+                    ["Ausubel · Cron Jobs & Compaction", "Bandura · Cálculo guiado", "Vygotsky · Antes vs Después"],
+                    `<p>Un mes contable se cierra como un <em>release</em>: primero corres los <strong>asientos de ajuste</strong> (cron jobs que actualizan lo que cambió solo por el paso del tiempo), luego emites los Estados Financieros y finalmente ejecutas el <strong>asiento de cierre</strong> (<code>flush</code>): las cuentas de Ingresos y Gastos vuelven a <code>$0</code> y su resultado neto pasa a <code>Utilidades Retenidas</code> en Patrimonio.</p>`
+                )}
+
+    <h2>Los 4 tipos de asientos de ajuste</h2>
+    <div class="grid-2">
+      <div class="card-subtle" style="margin:0;"><strong>1. ${termBtn("Depreciación", "Depreciación")} y Amortización</strong><br><span style="font-size:0.86rem;">Convierte poco a poco el costo de equipos o licencias capitalizadas en gasto mensual. Nota: se abona a una <em>contra-cuenta</em> (<code>1.2.02</code>) para no perder el precio original de compra.</span></div>
+      <div class="card-subtle" style="margin:0;"><strong>2. Consumo de Diferidos</strong><br><span style="font-size:0.86rem;">El SaaS cobrado por adelantado pasa de Pasivo (<code>2.1.03</code>) a Ingreso (<code>4.1.01</code>); el seguro prepagado pasa de Activo (<code>1.1.05</code>) a Gasto (<code>5.2.04</code>).</span></div>
+      <div class="card-subtle" style="margin:0;"><strong>3. Devengos no facturados</strong><br><span style="font-size:0.86rem;">Intereses acumulados del préstamo o días de nómina ya trabajados aunque se paguen el día 5 del siguiente mes.</span></div>
+      <div class="card-subtle" style="margin:0;"><strong>4. Provisiones / Incobrables</strong><br><span style="font-size:0.86rem;">Estimación prudente de qué porcentaje de tus Cuentas por Cobrar podría no pagarse jamás (evita sobrevalorar Activos).</span></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Calculadora Interactiva: Depreciación en Línea Recta</h3>
+      <p style="font-size:0.86rem;">Ajusta los parámetros de un activo fijo (ej. laptops, servidores o vehículo) y observa el asiento mensual automático y la tabla de valor en libros:</p>
+      <div class="grid-3" style="margin-top:0.6rem;">
+        <div class="field"><label for="dep-cost">Costo de compra ($)</label><input id="dep-cost" class="input input-num" type="number" min="100" step="100" value="3600" /></div>
+        <div class="field"><label for="dep-salv">Valor residual ($)</label><input id="dep-salv" class="input input-num" type="number" min="0" step="100" value="0" /></div>
+        <div class="field"><label for="dep-months">Vida útil (meses)</label><input id="dep-months" class="input input-num" type="number" min="1" max="240" step="1" value="36" /></div>
+      </div>
+      <div id="dep-result" style="margin-top:1rem;"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <h3 style="margin:0;">Demo interactiva: Asiento de Cierre («Log Compaction»)</h3>
+        <button type="button" class="btn btn-sm btn-primary" id="close-period-btn">Ejecutar Cierre del Mes</button>
+      </div>
+      <p style="font-size:0.86rem;margin-top:0.35rem;">Observa la diferencia fundamental entre <strong>cuentas temporales</strong> (Ingresos y Gastos: se reinician a <code>$0</code> cada periodo) y <strong>cuentas permanentes</strong> (Activo, Pasivo y Patrimonio: se arrastran para siempre):</p>
+      <div id="close-demo-box"></div>
+    </div>
+
+    ${renderQuiz(
+                    "m6_laptop",
+                    "¿Por qué una laptop de $3,600 no es un gasto de $3,600 en enero?",
+                    "Compras laptops nuevas por $3,600 en enero y te durarán 3 años (36 meses). ¿Por qué la contabilidad prohíbe llevar los $3,600 completos a Gasto en enero?",
+                    [
+                        "Porque violaría el Principio de Correspondencia (Matching): las laptops generan ingresos durante 36 meses, así que el gasto debe repartirse ($100/mes), no destruir enero.",
+                        "Porque las laptops nunca pierden valor.",
+                        "Solo por costumbre fiscal sin impacto en el P&L."
+                    ],
+                    0,
+                    "Exacto: en enero intercambias un Activo (Caja −$3,600) por otro Activo (Equipos +$3,600). Luego, cada mes consumes $100 de vida útil vía depreciación.",
+                    "Piensa en tu P&L de enero vs febrero: si cargaras $3,600 a enero, enero parecería desastroso y febrero parecería súper rentable aunque ambos meses usaron la misma laptop."
+                    , true)}
+
+    ${renderCompleteAndFooter(MODULES[6])}
+  `;
+            }
+
+            function viewModule7() {
+                const entries = getSandboxEntries();
+                const a = computeAccounting(entries);
+                const grossMargin = a.revenues ? ((a.grossProfit / a.revenues) * 100).toFixed(1) : "0.0";
+                const netMargin = a.revenues ? ((a.netIncome / a.revenues) * 100).toFixed(1) : "0.0";
+
+                // SVG Waterfall for P&L (handles both profit and loss cleanly without overlap)
+                const bars = [
+                    { lbl: "Ingresos", val: a.revenues, from: 0, to: a.revenues, col: "var(--acc-i)" },
+                    { lbl: "− COGS", val: -a.cogs, from: a.revenues, to: a.grossProfit, col: "var(--acc-g)" },
+                    { lbl: "Ut. Bruta", val: a.grossProfit, from: 0, to: a.grossProfit, col: "var(--primary)" },
+                    { lbl: "− OpEx", val: -a.opex, from: a.grossProfit, to: a.operatingIncome, col: "var(--acc-g)" },
+                    { lbl: "− Interés", val: -a.finExp, from: a.operatingIncome, to: a.netIncome, col: "var(--accent)" },
+                    { lbl: "Ut. Neta", val: a.netIncome, from: 0, to: a.netIncome, col: a.netIncome >= 0 ? "var(--ok)" : "var(--err)" }
+                ];
+                const maxPos = Math.max(...bars.map(b => Math.max(b.from, b.to)), 100000);
+                const maxNeg = Math.max(...bars.map(b => Math.max(0, -Math.min(b.from, b.to))), 0);
+                const span = Math.max(maxPos + maxNeg, 100000);
+                const plotTop = 28, plotH = 186;
+                const scale = plotH / span;
+                const baseY = plotTop + maxPos * scale;
+
+                const renderBars = bars.map((b, i) => {
+                    const x = 35 + i * 112;
+                    const topVal = Math.max(b.from, b.to);
+                    const botVal = Math.min(b.from, b.to);
+                    const yTop = baseY - topVal * scale;
+                    const h = Math.max(Math.abs(topVal - botVal) * scale, 4);
+                    const labelY = b.val >= 0 ? Math.max(16, yTop - 6) : Math.min(234, yTop + h + 15);
+                    return `
+      <rect x="${x}" y="${yTop}" width="68" height="${h}" rx="5" fill="${b.col}" opacity="0.92" />
+      <text x="${x + 34}" y="${labelY}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)" font-family="ui-monospace, monospace">${fmt(b.val).replace(".00", "")}</text>
+      <text x="${x + 34}" y="258" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink-secondary)">${b.lbl}</text>
+    `;
+                }).join("");
+
+                return `
+    ${renderModuleHeader(
+                    MODULES[7],
+                    "Los 3 Estados Financieros y cómo se conectan entre sí",
+                    "Estos 3 reportes están calculados EN VIVO desde el Ledger de Nexo Café & Cloud (y cambiarán en tiempo real si editas asientos en el Laboratorio del Módulo 9).",
+                    ["Dual Coding · Cascada SVG", "Ausubel · Flux vs Snapshot", "Knowles · Lectura ejecutiva"],
+                    `<p>Un solo reporte nunca cuenta toda la historia. Necesitas los 3 juntos: el <strong>Estado de Resultados</strong> responde <em>¿fui rentable este mes?</em> (flujo); el <strong>Balance General</strong> responde <em>¿qué tengo y qué debo hoy?</em> (snapshot); y el <strong>Flujo de Efectivo</strong> responde <em>¿por qué cambió mi cuenta bancaria?</em> (liquidez real).</p>`
+                )}
+
+    <div class="grid-3">
+      <div class="kpi"><div class="kpi-label">1. Utilidad Neta (P&amp;L)</div><div class="kpi-val" style="color:${a.netIncome >= 0 ? "var(--ok)" : "var(--err)"};">${fmt(a.netIncome)}</div><div class="kpi-sub">Margen bruto ${grossMargin}% · Neto ${netMargin}%</div></div>
+      <div class="kpi"><div class="kpi-label">2. Activos Totales (Balance)</div><div class="kpi-val">${fmt(a.totalAssets)}</div><div class="kpi-sub">Δ (A − P − E) = <span class="num">${fmt(a.invariantDiff)}</span></div></div>
+      <div class="kpi"><div class="kpi-label">3. Efectivo Final (Flujo)</div><div class="kpi-val" style="color:var(--primary);">${fmt(a.cashBal)}</div><div class="kpi-sub">Operación: ${fmt(a.cfOp)}</div></div>
+    </div>
+
+    <h2>Cascada del Estado de Resultados (P&amp;L en vivo)</h2>
+    <div class="diagram-box">
+      <svg viewBox="0 0 730 270" role="img" aria-label="Gráfico de cascada del Estado de Resultados">
+        <line x1="20" y1="${baseY}" x2="710" y2="${baseY}" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="4 3" />
+        ${renderBars}
+      </svg>
+      <p style="font-size:0.83rem;text-align:center;margin:0.4rem 0 0;color:var(--ink-muted);">
+        Observa la lección dorada de <em>Nexo Café &amp; Cloud</em> en el Mes 1: tuvo <strong>Utilidad Bruta positiva (${fmt(a.grossProfit)})</strong> pero <strong>Utilidad Neta negativa (${fmt(a.netIncome)})</strong> por nómina y cloud fijos — y aun así tiene <strong>${fmt(a.cashBal)} en caja</strong> gracias al aporte de socios, préstamo y SaaS cobrado por adelantado.
+      </p>
+    </div>
+
+    <h2>Cómo se conectan los 3 reportes (Arquitectura del Triángulo)</h2>
+    <div class="diagram-box">
+      <svg viewBox="0 0 760 155" role="img" aria-label="Diagrama de conexión entre los tres estados financieros">
+        <defs><marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/></marker></defs>
+        <rect x="20" y="34" width="205" height="84" rx="10" fill="var(--acc-i-bg)" stroke="var(--acc-i)" stroke-width="1.8"/>
+        <text x="122" y="60" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">Estado de Resultados</text>
+        <text x="122" y="80" text-anchor="middle" font-size="12" fill="var(--ink-secondary)">Rango t0 → t1 (P&amp;L)</text>
+        <text x="122" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="var(--acc-i)" font-family="ui-monospace, monospace">Utilidad Neta: ${fmt(a.netIncome)}</text>
+
+        <rect x="278" y="34" width="205" height="84" rx="10" fill="var(--acc-a-bg)" stroke="var(--acc-a)" stroke-width="1.8"/>
+        <text x="380" y="60" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">Balance General</text>
+        <text x="380" y="80" text-anchor="middle" font-size="12" fill="var(--ink-secondary)">Snapshot A = P + E</text>
+        <text x="380" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="var(--acc-a)" font-family="ui-monospace, monospace">Patrimonio: ${fmt(a.totalEquity)}</text>
+
+        <rect x="536" y="34" width="205" height="84" rx="10" fill="var(--acc-e-bg)" stroke="var(--acc-e)" stroke-width="1.8"/>
+        <text x="638" y="60" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">Flujo de Efectivo</text>
+        <text x="638" y="80" text-anchor="middle" font-size="12" fill="var(--ink-secondary)">Op + Inv + Fin</text>
+        <text x="638" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="var(--acc-e)" font-family="ui-monospace, monospace">Caja Final: ${fmt(a.cashBal)}</text>
+
+        <line x1="226" y1="76" x2="274" y2="76" stroke="var(--primary)" stroke-width="2.2" marker-end="url(#arr2)"/>
+        <text x="250" y="67" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">E</text>
+
+        <line x1="534" y1="76" x2="486" y2="76" stroke="var(--primary)" stroke-width="2.2" marker-end="url(#arr2)"/>
+        <text x="510" y="67" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">Caja</text>
+      </svg>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" style="margin:0;">
+        <h3 style="margin-top:0;">Balance General (Snapshot actual)</h3>
+        <div class="table-wrap"><table class="ledger" style="min-width:0;">
+          <tbody>
+            <tr><td><strong>Activo Corriente</strong> (efectivo, CxC, inv, IVA)</td><td class="r num">${fmt(a.assetsCurrent)}</td></tr>
+            <tr><td><strong>Activo No Corriente</strong> (equipos − dep. acum.)</td><td class="r num">${fmt(a.assetsNonCurrent)}</td></tr>
+            <tr class="total-row"><td>TOTAL ACTIVOS</td><td class="r num">${fmt(a.totalAssets)}</td></tr>
+            <tr><td><strong>Pasivo Corriente</strong> (≤ 12 meses)</td><td class="r num">${fmt(a.liabCurrent)}</td></tr>
+            <tr><td><strong>Pasivo No Corriente</strong> (préstamo LP)</td><td class="r num">${fmt(a.liabNonCurrent)}</td></tr>
+            <tr><td><strong>Patrimonio Total</strong> (capital + resultado)</td><td class="r num">${fmt(a.totalEquity)}</td></tr>
+            <tr class="total-row"><td>PASIVO + PATRIMONIO</td><td class="r num">${fmt(a.totalLiab + a.totalEquity)}</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="card" style="margin:0;">
+        <h3 style="margin-top:0;">Flujo de Efectivo (3 Actividades)</h3>
+        <div class="table-wrap"><table class="ledger" style="min-width:0;">
+          <tbody>
+            <tr><td><strong>Operación</strong> (cobros, SaaS, nómina, cloud)</td><td class="r num">${fmt(a.cfOp)}</td></tr>
+            <tr><td><strong>Inversión</strong> (compra de equipos/CapEx)</td><td class="r num">${fmt(a.cfInv)}</td></tr>
+            <tr><td><strong>Financiamiento</strong> (socios + préstamo)</td><td class="r num">${fmt(a.cfFin)}</td></tr>
+            <tr class="total-row"><td>VARIACIÓN NETA = CAJA FINAL</td><td class="r num">${fmt(a.cfTotal)}</td></tr>
+          </tbody>
+        </table></div>
+        <p style="font-size:0.81rem;margin-top:0.6rem;margin-bottom:0;"><strong>Tip experto:</strong> Si el Flujo Operativo es negativo de forma sostenida y solo sobrevives por Financiamiento, el negocio está quemando capital para operar.</p>
+      </div>
+    </div>
+
+    ${renderCompleteAndFooter(MODULES[7])}
+  `;
+            }
+
+            function viewModule8() {
+                const a = computeAccounting(getSandboxEntries());
+                return `
+    ${renderModuleHeader(
+                    MODULES[8],
+                    "Procesos Avanzados: Conciliación, Ratios, Auditoría y Ledger SQL",
+                    "El salto final: cómo auditar la realidad contra tu sistema, leer la salud financiera con ratios y diseñar un ledger de producción indestructible.",
+                    ["Knowles · Arquitectura real", "Vygotsky · Conciliación guiada", "Ausubel · SQL + ACID"],
+                    `<p>En producción, tu contabilidad convive con fuentes externas (bancos, Stripe, procesadores de pago). La <strong>${termBtn("Conciliación Bancaria", "Conciliación Bancaria")}</strong> es tu <code>git diff</code> financiero; los <strong>ratios</strong> son tus SLOs/SLIs del negocio; y el <strong>diseño inmutable en SQL</strong> asegura cero bugs de redondeo o fraude.</p>`
+                )}
+
+    <div class="card">
+      <h3 style="margin-top:0;">1. Práctica Interactiva: Conciliación Bancaria (haz <code>diff</code> y cuadra a $0.00)</h3>
+      <p style="font-size:0.86rem;">Al cierre de enero, tu <strong>Libro de Bancos</strong> marca <strong>$27,400.00</strong>, pero el <strong>Extracto del Banco</strong> marca <strong>$27,850.00</strong> (diferencia de <strong>+$450.00</strong>). Marca las partidas que explican la diferencia hasta lograr <code>Saldo Ajustado Libro === Saldo Ajustado Banco</code>:</p>
+      <div id="recon-box"></div>
+    </div>
+
+    <h2>2. Calculadora de Ratios Financieros (en vivo desde tu Ledger)</h2>
+    <p>Calculados dinámicamente a partir de <em>Nexo Café &amp; Cloud</em> (cambia datos en el Módulo 9 y verás cómo reaccionan):</p>
+    <div id="ratios-box"></div>
+
+    <h2>3. Bonus para Full Stack Devs: Diseño de un Ledger de Producción en SQL</h2>
+    <p>Si algún día construyes un módulo de facturación, billetera digital, marketplace o ERP, aplica estas <strong>6 reglas de oro</strong>:</p>
+    <div class="grid-2" style="margin-bottom:0.8rem;">
+      <div class="card-subtle" style="margin:0;font-size:0.86rem;">
+        <strong>1. Nunca uses <code>FLOAT</code> / <code>DOUBLE</code>:</strong> Usa <code>BIGINT</code> en centavos (o <code>NUMERIC(19,4)</code>) para evitar <code>0.1 + 0.2 !== 0.3</code>.<br>
+        <strong>2. Idempotencia estricta:</strong> Incluye <code>idempotency_key UNIQUE</code> para que un reintento de webhook no duplique dinero.<br>
+        <strong>3. Append-Only real:</strong> Revoca <code>UPDATE</code> y <code>DELETE</code> en <code>ledger_lines</code>. Correcciones solo vía contraasiento.
+      </div>
+      <div class="card-subtle" style="margin:0;font-size:0.86rem;">
+        <strong>4. Bloqueo de periodos:</strong> Campo <code>closed_at</code> en periodos contables impide registrar eventos en meses ya declarados.<br>
+        <strong>5. Multimoneda seria:</strong> Guarda monto en moneda origen, tasa histórica y monto en moneda funcional.<br>
+        <strong>6. Segregación (RBAC):</strong> Quien crea pagos no debe poder aprobarlos ni conciliarlos (control interno).
+      </div>
+    </div>
+
+    <pre><code>-- Esquema mínimo profesional de Partida Doble (PostgreSQL)
+CREATE TABLE accounts (
+  id         UUID PRIMARY KEY,
+  code       TEXT UNIQUE NOT NULL,           -- '1.1.01'
+  name       TEXT NOT NULL,
+  family     CHAR(1) NOT NULL CHECK (family IN ('A','P','E','I','G')),
+  normal_dir CHAR(1) NOT NULL CHECK (normal_dir IN ('D','H'))
+);
+
+CREATE TABLE journal_entries (
+  id              UUID PRIMARY KEY,
+  idempotency_key TEXT UNIQUE NOT NULL,
+  entry_date      DATE NOT NULL,
+  description     TEXT NOT NULL,
+  reverses_id     UUID REFERENCES journal_entries(id),
+  posted_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE ledger_lines (
+  id          UUID PRIMARY KEY,
+  entry_id    UUID NOT NULL REFERENCES journal_entries(id),
+  account_id  UUID NOT NULL REFERENCES accounts(id),
+  debit_cts   BIGINT NOT NULL DEFAULT 0 CHECK (debit_cts >= 0),
+  credit_cts  BIGINT NOT NULL DEFAULT 0 CHECK (credit_cts >= 0),
+  CHECK ((debit_cts > 0 AND credit_cts = 0) OR (credit_cts > 0 AND debit_cts = 0))
+);
+-- Invariante crítico (en trigger DEFERRABLE INITIALLY DEFERRED o capa de transacción):
+-- ASSERT SUM(debit_cts) = SUM(credit_cts) WHERE entry_id = NEW.entry_id;</code></pre>
+
+    ${renderCompleteAndFooter(MODULES[8])}
+  `;
+            }
+
+            function viewModule9() {
+                return `
+    ${renderModuleHeader(
+                    MODULES[9],
+                    "Laboratorio Contable Completo (Mini-ERP en Vivo)",
+                    "Experimenta sin miedo con un motor contable real de partida doble. Registra asientos, usa presets de negocio, revierte con contraasientos, observa cómo se proyectan los 3 reportes al instante y exporta el ledger en JSON o CSV.",
+                    ["Knowles · Aprender haciendo", "Bandura · Maestría activa", "Peak-End Rule · Cierre total"],
+                    `<p>Todo lo que aprendiste en los 9 módulos anteriores vive aquí dentro. Tus asientos se guardan automáticamente en <code>localStorage</code> y usan aritmética exacta en centavos (<code>integer</code>). ¡Intenta romper el invariante <code>Debe === Haber</code> — verás que el motor te protege!</p>`
+                )}
+
+    <div id="sandbox-root"></div>
+
+    ${renderCompleteAndFooter(MODULES[9])}
+  `;
+            }
+
+            /* ============================================================================
+               7. INTERACTIVE MODULE BINDERS
+               ============================================================================ */
+
+            /* --- M0: Cycle Diagram Click --- */
+            function bindModule0() {
+                const cycleSteps = [
+                    { n: "1", t: "Hecho económico", d: "Ocurre un evento real: venta, compra, pago de nómina, cobro de suscripción. Analogía: ocurre una acción del usuario." },
+                    { n: "2", t: "Documento soporte", d: "Factura, recibo, contrato o extracto. Analogía: payload JSON validado que respalda la transacción." },
+                    { n: "3", t: "Libro Diario", d: "Se registra el asiento con fecha, cuentas, Debe y Haber equilibrados. Analogía: Append-only Event Log." },
+                    { n: "4", t: "Libro Mayor", d: "Agrupa todos los movimientos por cuenta en Cuentas T. Analogía: Materialized View (GROUP BY account_id)." },
+                    { n: "5", t: "Bal. Comprobación", d: "Verifica que la suma de saldos deudores == acreedores. Analogía: Integration test / checksum." },
+                    { n: "6", t: "Ajustes (Devengo)", d: "Depreciaciones, ingresos diferidos consumidos e intereses devengados. Analogía: Cron jobs de fin de mes." },
+                    { n: "7", t: "Estados Financieros", d: "P&L, Balance General y Flujo de Efectivo para decidir. Analogía: Dashboards y snapshots ejecutivos." },
+                    { n: "8", t: "Cierre Contable", d: "Las cuentas de ingresos/gastos vuelven a 0 y transfieren su neto a Patrimonio. Analogía: Log compaction." }
+                ];
+                const nodes = document.querySelectorAll("[data-cycle]");
+                const detail = document.getElementById("cycle-detail");
+                nodes.forEach(node => {
+                    const activate = () => {
+                        const idx = Number(node.dataset.cycle);
+                        const s = cycleSteps[idx];
+                        nodes.forEach(n => {
+                            const r = n.querySelector("rect");
+                            r.setAttribute("stroke", "var(--border-strong)");
+                            r.setAttribute("stroke-width", "1.5");
+                        });
+                        const r = node.querySelector("rect");
+                        r.setAttribute("stroke", "var(--primary)");
+                        r.setAttribute("stroke-width", "2.6");
+                        detail.innerHTML = `<strong>Etapa ${s.n} · ${esc(s.t)}:</strong> ${esc(s.d)}`;
+                    };
+                    node.addEventListener("click", activate);
+                    node.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
+                });
+            }
+
+            /* --- M1: Accounting Equation Simulator --- */
+            let eqState = { cash: 0, inv: 0, eq: 0, debt: 0, cap: 0, res: 0, log: [] };
+            function renderEq() {
+                const A = eqState.cash + eqState.inv + eqState.eq;
+                const P = eqState.debt;
+                const E = eqState.cap + eqState.res;
+                const diff = A - (P + E);
+                const viz = document.getElementById("eq-viz");
+                const log = document.getElementById("eq-log");
+                if (!viz) return;
+                viz.innerHTML = `
+    <div class="eq-bar">
+      <div class="eq-box eq-a">
+        <div class="eq-title" style="color:var(--acc-a);">Activo (Recursos)</div>
+        <div class="eq-amt">${fmt(A)}</div>
+        <div class="eq-list">Caja ${fmt(eqState.cash)} · Inv ${fmt(eqState.inv)} · Equipos ${fmt(eqState.eq)}</div>
+      </div>
+      <div class="eq-op">=</div>
+      <div class="eq-box eq-p">
+        <div class="eq-title" style="color:var(--acc-p);">Pasivo (Deudas)</div>
+        <div class="eq-amt">${fmt(P)}</div>
+        <div class="eq-list">Proveedores / Banco: ${fmt(eqState.debt)}</div>
+      </div>
+      <div class="eq-op">+</div>
+      <div class="eq-box eq-e">
+        <div class="eq-title" style="color:var(--acc-e);">Patrimonio (Propio)</div>
+        <div class="eq-amt">${fmt(E)}</div>
+        <div class="eq-list">Capital ${fmt(eqState.cap)} · Resultado ${fmt(eqState.res)}</div>
+      </div>
+    </div>
+    <div class="invariant-pill ${diff === 0 ? "invariant-ok" : "invariant-err"}">
+      <span>assert(A === P + E) → ${diff === 0 ? "✓ INVARIANTE INTACTO" : "✕ ERROR"}</span>
+      <span>Δ = ${fmt(diff)}</span>
+    </div>
+  `;
+                log.innerHTML = eqState.log.length
+                    ? eqState.log.map(item => `<div>• ${esc(item)}</div>`).join("")
+                    : `<em>Pulsa cualquier botón arriba para ejecutar tu primera transacción.</em>`;
+            }
+            function bindModule1() {
+                renderEq();
+                const actions = {
+                    capital: () => { eqState.cash += 1000000; eqState.cap += 1000000; eqState.log.unshift("Socio aporta $10,000 → Caja +$10,000 | Capital +$10,000"); },
+                    loan: () => { eqState.cash += 500000; eqState.debt += 500000; eqState.log.unshift("Préstamo bancario $5,000 → Caja +$5,000 | Deuda +$5,000 (E no cambia)"); },
+                    laptopCash: () => {
+                        if (eqState.cash < 200000) return toast("Primero agrega efectivo (aporte o préstamo).");
+                        eqState.cash -= 200000; eqState.eq += 200000; eqState.log.unshift("Laptop al contado $2,000 → Caja −$2,000 | Equipos +$2,000 (reordenamiento de Activos)");
+                    },
+                    invCredit: () => { eqState.inv += 300000; eqState.debt += 300000; eqState.log.unshift("Inventario a crédito $3,000 → Inventario +$3,000 | Deuda +$3,000"); },
+                    payDebt: () => {
+                        if (eqState.cash < 150000 || eqState.debt < 150000) return toast("Necesitas al menos $1,500 en Caja y en Deuda.");
+                        eqState.cash -= 150000; eqState.debt -= 150000; eqState.log.unshift("Pago de deuda $1,500 → Caja −$1,500 | Deuda −$1,500");
+                    },
+                    saleCash: () => { eqState.cash += 250000; eqState.res += 250000; eqState.log.unshift("Venta de servicio $2,500 → Caja +$2,500 | Resultado/E +$2,500"); },
+                    rent: () => {
+                        if (eqState.cash < 80000) return toast("Necesitas al menos $800 en Caja.");
+                        eqState.cash -= 80000; eqState.res -= 80000; eqState.log.unshift("Pago alquiler $800 → Caja −$800 | Resultado/E −$800");
+                    }
+                };
+                document.querySelectorAll("[data-eq]").forEach(btn => {
+                    btn.addEventListener("click", () => { actions[btn.dataset.eq](); renderEq(); });
+                });
+                document.getElementById("eq-reset")?.addEventListener("click", () => {
+                    eqState = { cash: 0, inv: 0, eq: 0, debt: 0, cap: 0, res: 0, log: [] };
+                    renderEq();
+                });
+            }
+
+            /* --- M2: T-Account Interactive Lab --- */
+            let tlab = { fam: "A", d: [100000], h: [] };
+            function renderTlab() {
+                const f = FAMILIES[tlab.fam];
+                const sumD = tlab.d.reduce((a, b) => a + b, 0);
+                const sumH = tlab.h.reduce((a, b) => a + b, 0);
+                const bal = f.normal === "D" ? (sumD - sumH) : (sumH - sumD);
+                const box = document.getElementById("tlab-display");
+                if (!box) return;
+                document.querySelectorAll("[data-tlab-fam]").forEach(b => {
+                    b.classList.toggle("btn-primary", b.dataset.tlabFam === tlab.fam);
+                });
+                box.innerHTML = `
+    <div class="t-acc" style="max-width:440px;">
+      <div class="t-head">
+        <span><span class="fam-badge fam-${f.code}">${f.code}</span> ${f.name}</span>
+        <span style="font-size:0.74rem;color:var(--ink-muted);">Naturaleza: ${f.normal === "D" ? "Deudora (↑ Debe)" : "Acreedora (↑ Haber)"}</span>
+      </div>
+      <div class="t-cols">
+        <div class="t-col t-debe">
+          <div class="t-col-lbl">Debe ${f.normal === "D" ? "(+)" : "(−)"}</div>
+          ${tlab.d.length ? tlab.d.map(v => `<div>${fmt(v)}</div>`).join("") : `<div style="color:var(--ink-muted);">—</div>`}
+        </div>
+        <div class="t-col t-haber">
+          <div class="t-col-lbl">Haber ${f.normal === "H" ? "(+)" : "(−)"}</div>
+          ${tlab.h.length ? tlab.h.map(v => `<div>${fmt(v)}</div>`).join("") : `<div style="color:var(--ink-muted);">—</div>`}
+        </div>
+      </div>
+      <div class="t-foot">
+        <span class="num">D: ${fmt(sumD)} | H: ${fmt(sumH)}</span>
+        <span class="num" style="color:${bal >= 0 ? "var(--ok)" : "var(--err)"};">Saldo: ${fmt(bal)}</span>
+      </div>
+    </div>
+  `;
+            }
+            function bindModule2() {
+                renderTlab();
+                document.querySelectorAll("[data-tlab-fam]").forEach(b => {
+                    b.addEventListener("click", () => { tlab = { fam: b.dataset.tlabFam, d: [], h: [] }; renderTlab(); });
+                });
+                document.querySelectorAll("[data-tlab-add]").forEach(b => {
+                    b.addEventListener("click", () => {
+                        const k = b.dataset.tlabAdd;
+                        if (k === "d") tlab.d.push(50000);
+                        else if (k === "h") tlab.h.push(50000);
+                        else { tlab.d = []; tlab.h = []; }
+                        renderTlab();
+                    });
+                });
+            }
+
+            /* --- M3: Vygotsky 3-Level ZDP Builder --- */
+            const ZDP_TASKS = [
+                {
+                    lvl: "Nivel 1 · Guiado (Pistas completas)",
+                    prompt: "Recibes un aporte inicial de socios de <strong>$5,000</strong> depositado en el banco.",
+                    hint: "Usa <code>1.1.01 Caja y Bancos</code> (Activo ↑ → Debe $5,000) y <code>3.1.01 Capital Social</code> (Patrimonio ↑ → Haber $5,000).",
+                    expected: { d: { "1.1.01": 500000 }, h: { "3.1.01": 500000 } }
+                },
+                {
+                    lvl: "Nivel 2 · Apoyo parcial (Pistas bajo demanda)",
+                    prompt: "Pagas el servidor Cloud del mes por <strong>$400</strong> mediante transferencia bancaria.",
+                    hint: "Pista: Un servicio consumido este mes es un <strong>Gasto</strong> (<code>5.2.02</code>, sube al Debe) y sale efectivo de <strong>Caja y Bancos</strong> (<code>1.1.01</code>, baja al Haber).",
+                    expected: { d: { "5.2.02": 40000 }, h: { "1.1.01": 40000 } }
+                },
+                {
+                    lvl: "Nivel 3 · Autónomo (Asiento compuesto con IVA)",
+                    prompt: "Vendes kits de hardware a crédito por <strong>$1,000 + 16% IVA ($160) = $1,160</strong>.",
+                    hint: "Asiento de 3 líneas: Debe <code>1.1.02 Cuentas por Cobrar</code> $1,160 · Haber <code>4.1.02 Ingresos Productos</code> $1,000 · Haber <code>2.1.02 IVA Débito Fiscal</code> $160.",
+                    expected: { d: { "1.1.02": 116000 }, h: { "4.1.02": 100000, "2.1.02": 16000 } }
+                }
+            ];
+            let zdpState = { active: 0, posted: [] };
+            function renderZdp() {
+                const host = document.getElementById("zdp-lab");
+                if (!host) return;
+                const task = ZDP_TASKS[zdpState.active];
+                const isDone = zdpState.posted.some(p => p.idx === zdpState.active);
+                const accOpts = `<option value="">— Cuenta —</option>` + ACCOUNTS.map(a => `<option value="${a.code}">${a.code} · ${esc(a.name)} (${a.fam})</option>`).join("");
+                const calc = computeAccounting(zdpState.posted.map(p => p.entry));
+
+                host.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;">
+      ${ZDP_TASKS.map((t, i) => {
+                    const done = zdpState.posted.some(p => p.idx === i);
+                    return `<button type="button" class="btn btn-sm ${zdpState.active === i ? "btn-primary" : ""}" data-zdp-pick="${i}">${done ? "✓ " : ""}Reto ${i + 1}</button>`;
+                }).join("")}
+    </div>
+    <div class="callout callout-vygotsky" style="margin-top:0;">
+      <div class="callout-head">🪜 ${esc(task.lvl)}</div>
+      <p style="margin-bottom:0.45rem;">${task.prompt}</p>
+      ${zdpState.active === 0 ? `<p style="font-size:0.85rem;margin:0;"><strong>Guía visible:</strong> ${task.hint}</p>` :
+                        `<details class="fold" style="margin:0.4rem 0 0;"><summary>Ver pista progresiva (si la necesitas)</summary><div class="fold-body" style="font-size:0.86rem;">${task.hint}</div></details>`}
+    </div>
+
+    ${isDone ? `<div class="quiz-feedback ok">✓ <strong>Reto ${zdpState.active + 1} contabilizado y validado!</strong> Observa abajo cómo se proyectó al Mayor y al Balance de Comprobación.</div>` : `
+      <div id="zdp-lines" style="margin:0.8rem 0;">
+        ${[0, 1, 2].slice(0, zdpState.active === 2 ? 3 : 2).map(r => `
+          <div class="entry-line">
+            <select class="select" data-zdp-acc="${r}">${accOpts}</select>
+            <input class="input input-num" type="number" min="0" step="0.01" placeholder="Debe ($)" data-zdp-d="${r}" />
+            <input class="input input-num" type="number" min="0" step="0.01" placeholder="Haber ($)" data-zdp-h="${r}" />
+            <span class="num" style="font-size:0.74rem;color:var(--ink-muted);">L${r + 1}</span>
+          </div>
+        `).join("")}
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary btn-sm" id="zdp-check">Verificar y Contabilizar</button>
+        <span id="zdp-live-diff" class="num" style="font-size:0.82rem;color:var(--ink-muted);">Debe: $0.00 | Haber: $0.00</span>
+      </div>
+      <div id="zdp-err" style="margin-top:0.5rem;"></div>
+    `}
+
+    ${zdpState.posted.length ? `
+      <h4 style="margin:1.2rem 0 0.4rem;">Proyección en Vivo → Balance de Comprobación (${zdpState.posted.length}/3 retos)</h4>
+      <div class="table-wrap"><table class="ledger" style="min-width:0;">
+        <thead><tr><th>Cuenta</th><th class="r">Debe</th><th class="r">Haber</th></tr></thead>
+        <tbody>
+          ${calc.trial.map(r => `<tr><td><span class="fam-badge fam-${r.fam}">${r.fam}</span> ${r.code} ${esc(r.name)}</td><td class="r num">${r.balD ? fmt(r.balD) : "—"}</td><td class="r num">${r.balH ? fmt(r.balH) : "—"}</td></tr>`).join("")}
+          <tr class="total-row"><td>TOTALES (CHECK)</td><td class="r num">${fmt(calc.sumBalD)}</td><td class="r num">${fmt(calc.sumBalH)}</td></tr>
+        </tbody>
+      </table></div>
+    ` : ""}
+  `;
+
+                host.querySelectorAll("[data-zdp-pick]").forEach(b => b.addEventListener("click", () => { zdpState.active = Number(b.dataset.zdpPick); renderZdp(); }));
+                const updateTotals = () => {
+                    let sd = 0, sh = 0;
+                    host.querySelectorAll("[data-zdp-d]").forEach(el => sd += toCents(el.value));
+                    host.querySelectorAll("[data-zdp-h]").forEach(el => sh += toCents(el.value));
+                    const lbl = document.getElementById("zdp-live-diff");
+                    if (lbl) lbl.innerHTML = `Debe: ${fmt(sd)} | Haber: ${fmt(sh)} · <strong style="color:${sd === sh && sd > 0 ? "var(--ok)" : "var(--err)"};">Δ ${fmt(sd - sh)}</strong>`;
+                };
+                host.querySelectorAll("input").forEach(i => i.addEventListener("input", updateTotals));
+                document.getElementById("zdp-check")?.addEventListener("click", () => {
+                    const gotD = {}, gotH = {}, lines = [];
+                    let sd = 0, sh = 0;
+                    const rows = host.querySelectorAll("[data-zdp-acc]").length;
+                    for (let r = 0; r < rows; r++) {
+                        const acc = host.querySelector(`[data-zdp-acc="${r}"]`).value;
+                        const d = toCents(host.querySelector(`[data-zdp-d="${r}"]`).value);
+                        const h = toCents(host.querySelector(`[data-zdp-h="${r}"]`).value);
+                        if (!acc || (d === 0 && h === 0)) continue;
+                        if (d > 0) gotD[acc] = (gotD[acc] || 0) + d;
+                        if (h > 0) gotH[acc] = (gotH[acc] || 0) + h;
+                        sd += d; sh += h;
+                        lines.push({ acc, d, h });
+                    }
+                    const errBox = document.getElementById("zdp-err");
+                    if (sd === 0 || sd !== sh) {
+                        errBox.innerHTML = `<div class="quiz-feedback err">✕ El asiento no cuadra: Debe ${fmt(sd)} vs Haber ${fmt(sh)}. Todo asiento debe tener Δ = $0.00.</div>`;
+                        return;
+                    }
+                    const sameObj = (a, b) => {
+                        const ka = Object.keys(a).sort(), kb = Object.keys(b).sort();
+                        return ka.length === kb.length && ka.every((k, i) => k === kb[i] && a[k] === b[k]);
+                    };
+                    if (!sameObj(gotD, task.expected.d) || !sameObj(gotH, task.expected.h)) {
+                        errBox.innerHTML = `<div class="quiz-feedback err">✕ El asiento cuadra matemáticamente, pero las cuentas o lados no corresponden al hecho económico. Revisa la pista progresiva arriba.</div>`;
+                        return;
+                    }
+                    zdpState.posted.push({ idx: zdpState.active, entry: { id: `Z${zdpState.active + 1}`, date: "2026-01-10", desc: task.lvl, lines } });
+                    toast("✓ ¡Asiento perfecto! Proyectado al Balance de Comprobación.");
+                    if (zdpState.active < ZDP_TASKS.length - 1) zdpState.active++;
+                    renderZdp();
+                });
+            }
+            function bindModule3() { renderZdp(); }
+
+            /* --- M4: Accrual vs Cash Timeline Simulator --- */
+            function bindModule4() {
+                const slider = document.getElementById("accrual-month");
+                const lbl = document.getElementById("accrual-month-lbl");
+                const out = document.getElementById("accrual-output");
+                if (!slider) return;
+                const draw = () => {
+                    const m = Number(slider.value);
+                    lbl.textContent = `Mes ${m}`;
+                    const cashMonth = m === 1 ? 120000 : 0;
+                    const accrualMonth = 10000;
+                    const recognizedYtd = m * 10000;
+                    const deferredRem = 120000 - recognizedYtd;
+                    out.innerHTML = `
+      <div class="grid-2" style="margin-bottom:0.8rem;">
+        <div class="card-subtle" style="margin:0;border-left:4px solid var(--err);">
+          <div class="kpi-label">Base de Caja (distorsionada)</div>
+          <div class="kpi-val">${fmt(cashMonth)}</div>
+          <div class="kpi-sub">Ingreso reportado en el Mes ${m}. ${m === 1 ? "Parece un mes récord…" : "Parece que el negocio se murió ($0)."}</div>
+        </div>
+        <div class="card-subtle" style="margin:0;border-left:4px solid var(--ok);">
+          <div class="kpi-label">Base de Devengo (realidad SaaS)</div>
+          <div class="kpi-val">${fmt(accrualMonth)}</div>
+          <div class="kpi-sub">Ingreso devengado en Mes ${m}. Pasivo diferido restante: <strong class="num">${fmt(deferredRem)}</strong></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.4rem;font-size:0.8rem;color:var(--ink-secondary);margin-bottom:0.35rem;">
+        <span><strong style="color:var(--ok);">● Reconocido (Ingreso):</strong> <span class="num">${fmt(recognizedYtd)}</span></span>
+        <span><strong style="color:var(--acc-p);">● Diferido (Pasivo):</strong> <span class="num">${fmt(deferredRem)}</span></span>
+      </div>
+      <div class="swatch-bar" style="height:28px;">
+        <div style="width:${(recognizedYtd / 120000) * 100}%;background:var(--ok);color:#fff;">${recognizedYtd >= 24000 ? Math.round((recognizedYtd / 120000) * 100) + "%" : ""}</div>
+        <div style="width:${(deferredRem / 120000) * 100}%;background:var(--acc-p-bg);color:var(--acc-p);">${deferredRem >= 24000 ? Math.round((deferredRem / 120000) * 100) + "%" : ""}</div>
+      </div>
+    `;
+                };
+                slider.addEventListener("input", draw);
+                draw();
+            }
+
+            /* --- M5: Operations Tabs (Inventory FIFO vs Avg, Sales, Payroll, VAT) --- */
+            function renderM5Tab(tab) {
+                const panel = document.getElementById("m5-panel");
+                if (!panel) return;
+                document.querySelectorAll("[data-m5-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.m5Tab === tab)));
+
+                if (tab === "inv") {
+                    panel.innerHTML = `
+      <div class="card">
+        <h3 style="margin-top:0;">Simulador FIFO vs Promedio Ponderado</h3>
+        <p style="font-size:0.87rem;">Imagina que compras dos lotes del mismo producto a precios distintos (inflación o cambio de proveedor):<br>
+        • <strong>Lote 1:</strong> 10 unidades a <strong>$10</strong> ($100) · <strong>Lote 2:</strong> 10 unidades a <strong>$14</strong> ($140). Total disponible: 20 u. = <strong>$240</strong>.</p>
+        <div style="display:flex;align-items:center;gap:1rem;margin:0.8rem 0;">
+          <label for="fifo-qty" style="font-size:0.86rem;font-weight:700;white-space:nowrap;">Unidades vendidas:</label>
+          <input id="fifo-qty" type="range" min="1" max="20" value="12" />
+          <span id="fifo-qty-lbl" class="num chip chip-primary">12 u.</span>
+        </div>
+        <div id="fifo-out"></div>
+      </div>
+    `;
+                    const drawFifo = () => {
+                        const q = Number(document.getElementById("fifo-qty").value);
+                        document.getElementById("fifo-qty-lbl").textContent = `${q} u.`;
+                        const l1Used = Math.min(q, 10), l2Used = Math.max(0, q - 10);
+                        const fifoCogs = (l1Used * 1000) + (l2Used * 1400);
+                        const fifoEnd = 24000 - fifoCogs;
+                        const avgUnit = 1200; // $240 / 20
+                        const avgCogs = q * avgUnit;
+                        const avgEnd = 24000 - avgCogs;
+                        document.getElementById("fifo-out").innerHTML = `
+        <div class="grid-2">
+          <div class="card-subtle" style="margin:0;border-top:3px solid var(--primary);">
+            <strong>FIFO / PEPS (Queue: primero en entrar, primero en salir)</strong>
+            <div style="font-size:0.83rem;margin:0.35rem 0;">Salen: ${l1Used} u. × $10 + ${l2Used} u. × $14</div>
+            <div class="num" style="font-weight:800;font-size:1.1rem;">COGS: ${fmt(fifoCogs)}</div>
+            <div class="num" style="font-size:0.82rem;color:var(--ink-muted);">Inventario final: ${fmt(fifoEnd)}</div>
+          </div>
+          <div class="card-subtle" style="margin:0;border-top:3px solid var(--accent);">
+            <strong>Promedio Ponderado ($240 / 20 = $12.00 c/u)</strong>
+            <div style="font-size:0.83rem;margin:0.35rem 0;">Salen: ${q} u. × $12.00</div>
+            <div class="num" style="font-weight:800;font-size:1.1rem;">COGS: ${fmt(avgCogs)}</div>
+            <div class="num" style="font-size:0.82rem;color:var(--ink-muted);">Inventario final: ${fmt(avgEnd)}</div>
+          </div>
+        </div>
+        <p style="font-size:0.82rem;margin:0.65rem 0 0;color:var(--ink-muted);"><strong>Impacto real:</strong> Con inflación de costos, FIFO reporta un COGS menor → mayor utilidad contable → mayor impuesto. ¡El método elegido cambia los estados financieros!</p>
+      `;
+                    };
+                    document.getElementById("fifo-qty").addEventListener("input", drawFifo);
+                    drawFifo();
+                } else if (tab === "sales") {
+                    panel.innerHTML = `
+      <div class="card">
+        <h3 style="margin-top:0;">El Doble Asiento de toda venta física (Order-to-Cash)</h3>
+        <p style="font-size:0.88rem;">Cuando vendes un producto físico (a diferencia de software puro), en <strong>sistema de inventario perpetuo</strong> siempre se disparan <strong>2 asientos</strong>:</p>
+        <div class="grid-2">
+          <div class="card-subtle" style="margin:0;">
+            <strong>Asiento A — Reconocer la venta</strong><br>
+            <span class="num" style="font-size:0.84rem;">D 1.1.02 CxC ............ $3,480.00<br>H 4.1.02 Ingresos ....... $3,000.00<br>H 2.1.02 IVA Débito ..... $480.00</span>
+          </div>
+          <div class="card-subtle" style="margin:0;">
+            <strong>Asiento B — Dar de baja el inventario</strong><br>
+            <span class="num" style="font-size:0.84rem;">D 5.1.01 Costo Ventas ... $1,600.00<br>H 1.1.03 Inventario ..... $1,600.00</span>
+          </div>
+        </div>
+        <p style="font-size:0.85rem;margin-top:0.75rem;margin-bottom:0;">Resultado neto inmediato en el P&L: <code>$3,000 − $1,600 = $1,400</code> de <strong>Utilidad Bruta</strong>. Si se hace una devolución (Nota de Crédito), se revierte proporcionalmente ambos asientos.</p>
+      </div>
+    `;
+                } else if (tab === "payroll") {
+                    panel.innerHTML = `
+      <div class="card">
+        <h3 style="margin-top:0;">Anatomía de una Nómina (Payroll)</h3>
+        <p style="font-size:0.88rem;">El costo real para la empresa es el <strong>sueldo bruto</strong> (+ aportes patronales si aplica), NO solo lo que depositas en la cuenta del empleado. La diferencia retenida se convierte en un <strong>Pasivo</strong> hasta pagarlo al Estado / seguridad social.</p>
+        <div class="table-wrap"><table class="ledger" style="min-width:0;">
+          <thead><tr><th>Cuenta</th><th>Concepto</th><th class="r">Debe</th><th class="r">Haber</th></tr></thead>
+          <tbody>
+            <tr><td><span class="fam-badge fam-G">G</span> 5.2.01 Gasto Sueldos</td><td>Sueldo bruto devengado</td><td class="r num">$2,500.00</td><td class="r num">—</td></tr>
+            <tr><td><span class="fam-badge fam-A">A</span> 1.1.01 Caja y Bancos</td><td>Transferencia neta al equipo</td><td class="r num">—</td><td class="r num">$2,100.00</td></tr>
+            <tr><td><span class="fam-badge fam-P">P</span> 2.1.04 Retenciones x Pagar</td><td>Impuesto / seg. social retenido</td><td class="r num">—</td><td class="r num">$400.00</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    `;
+                } else {
+                    panel.innerHTML = `
+      <div class="card">
+        <h3 style="margin-top:0;">Netting mensual de IVA (Crédito vs Débito Fiscal)</h3>
+        <p style="font-size:0.86rem;">Juega con tus compras y ventas gravadas del mes (tasa 16%) para entender cuánto debes declarar o si queda saldo a favor:</p>
+        <div class="grid-2">
+          <div class="field"><label for="vat-buy">Compras gravadas sin IVA ($)</label><input id="vat-buy" class="input input-num" type="number" min="0" step="100" value="4000" /></div>
+          <div class="field"><label for="vat-sell">Ventas gravadas sin IVA ($)</label><input id="vat-sell" class="input input-num" type="number" min="0" step="100" value="6500" /></div>
+        </div>
+        <div id="vat-out" style="margin-top:0.85rem;"></div>
+      </div>
+    `;
+                    const drawVat = () => {
+                        const buy = toCents(document.getElementById("vat-buy").value);
+                        const sell = toCents(document.getElementById("vat-sell").value);
+                        const cred = Math.round(buy * 0.16);
+                        const deb = Math.round(sell * 0.16);
+                        const diff = deb - cred;
+                        document.getElementById("vat-out").innerHTML = `
+        <div class="grid-3">
+          <div class="kpi"><div class="kpi-label">IVA Crédito (Activo)</div><div class="kpi-val" style="color:var(--acc-a);">${fmt(cred)}</div></div>
+          <div class="kpi"><div class="kpi-label">IVA Débito (Pasivo)</div><div class="kpi-val" style="color:var(--acc-p);">${fmt(deb)}</div></div>
+          <div class="kpi"><div class="kpi-label">${diff >= 0 ? "A pagar al Estado" : "Saldo a favor"}</div><div class="kpi-val" style="color:${diff >= 0 ? "var(--err)" : "var(--ok)"};">${fmt(Math.abs(diff))}</div></div>
+        </div>
+      `;
+                    };
+                    document.getElementById("vat-buy").addEventListener("input", drawVat);
+                    document.getElementById("vat-sell").addEventListener("input", drawVat);
+                    drawVat();
+                }
+            }
+            function bindModule5() {
+                renderM5Tab("inv");
+                document.querySelectorAll("[data-m5-tab]").forEach(b => b.addEventListener("click", () => renderM5Tab(b.dataset.m5Tab)));
+            }
+
+            /* --- M6: Depreciation Calc & Period Close Animation --- */
+            let periodClosed = false;
+            function bindModule6() {
+                const cEl = document.getElementById("dep-cost");
+                const sEl = document.getElementById("dep-salv");
+                const mEl = document.getElementById("dep-months");
+                const out = document.getElementById("dep-result");
+                const drawDep = () => {
+                    const cost = Math.max(0, toCents(cEl.value));
+                    const salv = Math.min(cost, Math.max(0, toCents(sEl.value)));
+                    const months = Math.max(1, parseInt(mEl.value, 10) || 1);
+                    const monthly = Math.round((cost - salv) / months);
+                    const nbv12 = Math.max(salv, cost - monthly * Math.min(12, months));
+                    out.innerHTML = `
+      <div class="grid-3">
+        <div class="kpi"><div class="kpi-label">Base depreciable</div><div class="kpi-val">${fmt(cost - salv)}</div></div>
+        <div class="kpi"><div class="kpi-label">Gasto mensual</div><div class="kpi-val" style="color:var(--accent);">${fmt(monthly)}</div></div>
+        <div class="kpi"><div class="kpi-label">Valor en libros (mes 12)</div><div class="kpi-val">${fmt(nbv12)}</div></div>
+      </div>
+      <div class="card-subtle" style="font-size:0.84rem;margin:0.75rem 0 0;">
+        <strong>Asiento automático cada mes:</strong>
+        <span class="num">D 5.2.03 Gasto Depreciación ${fmt(monthly)} · H 1.2.02 Dep. Acumulada ${fmt(monthly)}</span>
+      </div>
+    `;
+                };
+                [cEl, sEl, mEl].forEach(el => el?.addEventListener("input", drawDep));
+                drawDep();
+
+                const drawClose = () => {
+                    const btn = document.getElementById("close-period-btn");
+                    const box = document.getElementById("close-demo-box");
+                    btn.textContent = periodClosed ? "↺ Ver antes del cierre" : "Ejecutar Cierre del Mes";
+                    box.innerHTML = `
+      <div class="table-wrap"><table class="ledger" style="min-width:0;">
+        <thead><tr><th>Cuenta</th><th>Tipo</th><th class="r">Saldo ${periodClosed ? "Post-Cierre" : "Pre-Cierre"}</th></tr></thead>
+        <tbody>
+          <tr><td><span class="fam-badge fam-A">A</span> 1.1.01 Caja y Bancos</td><td>Permanente</td><td class="r num">$27,400.00</td></tr>
+          <tr><td><span class="fam-badge fam-P">P</span> 2.2.01 Préstamo LP</td><td>Permanente</td><td class="r num">$10,000.00</td></tr>
+          <tr><td><span class="fam-badge fam-I">I</span> 4.1.x Ingresos Totales</td><td>Temporal</td><td class="r num" style="font-weight:700;color:${periodClosed ? "var(--primary)" : "var(--ink)"};">${periodClosed ? "$0.00 ✓" : "$3,200.00"}</td></tr>
+          <tr><td><span class="fam-badge fam-G">G</span> 5.x Costos y Gastos</td><td>Temporal</td><td class="r num" style="font-weight:700;color:${periodClosed ? "var(--primary)" : "var(--ink)"};">${periodClosed ? "$0.00 ✓" : "$5,500.00"}</td></tr>
+          <tr class="total-row"><td><span class="fam-badge fam-E">E</span> 3.2.01 Utilidades Retenidas</td><td>Permanente</td><td class="r num" style="color:${periodClosed ? "var(--err)" : "var(--ink)"};">${periodClosed ? "−$2,300.00 (absorbido)" : "$0.00"}</td></tr>
+        </tbody>
+      </table></div>
+      ${periodClosed ? `<p style="font-size:0.83rem;margin:0.4rem 0 0;color:var(--ok);"><strong>✓ Periodo cerrado:</strong> El nuevo mes arranca con contadores de Ingresos y Gastos en cero, mientras Activo, Pasivo y Patrimonio conservan su historia intacta.</p>` : ""}
+    `;
+                };
+                document.getElementById("close-period-btn")?.addEventListener("click", () => { periodClosed = !periodClosed; drawClose(); });
+                drawClose();
+            }
+
+            /* --- M8: Interactive Bank Reconciliation & Financial Ratios --- */
+            const RECON_ITEMS = [
+                { id: "r1", label: "Comisión mensual de mantenimiento cargada por el banco (no registrada en libros)", effectBook: -5000, effectBank: 0, note: "−$50.00 al Libro" },
+                { id: "r2", label: "Transferencia de cliente recibida el día 31 (en el extracto, aún no contabilizada)", effectBook: 60000, effectBank: 0, note: "+$600.00 al Libro" },
+                { id: "r3", label: "Cheque emitido a proveedor aún no cobrado en el banco (en tránsito)", effectBook: 0, effectBank: -10000, note: "−$100.00 al Banco" }
+            ];
+            function renderRecon() {
+                const box = document.getElementById("recon-box");
+                if (!box) return;
+                let book = 2740000, bank = 2785000;
+                for (const item of RECON_ITEMS) {
+                    if (state.reconChecked.includes(item.id)) {
+                        book += item.effectBook;
+                        bank += item.effectBank;
+                    }
+                }
+                const diff = bank - book;
+                box.innerHTML = `
+    ${RECON_ITEMS.map(it => {
+                    const checked = state.reconChecked.includes(it.id);
+                    return `<label class="recon-row ${checked ? "checked" : ""}">
+        <span style="display:flex;align-items:center;gap:0.65rem;font-size:0.86rem;">
+          <input type="checkbox" data-recon="${it.id}" ${checked ? "checked" : ""} />
+          <span>${esc(it.label)}</span>
+        </span>
+        <span class="chip ${checked ? "chip-ok" : ""}" style="flex-shrink:0;">${it.note}</span>
+      </label>`;
+                }).join("")}
+    <div class="grid-3" style="margin-top:0.8rem;">
+      <div class="kpi"><div class="kpi-label">Libro ajustado</div><div class="kpi-val">${fmt(book)}</div></div>
+      <div class="kpi"><div class="kpi-label">Banco ajustado</div><div class="kpi-val">${fmt(bank)}</div></div>
+      <div class="kpi" style="background:${diff === 0 ? "var(--ok-soft)" : "var(--err-soft)"};">
+        <div class="kpi-label">Diferencia (Diff)</div>
+        <div class="kpi-val" style="color:${diff === 0 ? "var(--ok)" : "var(--err)"};">${fmt(diff)}</div>
+      </div>
+    </div>
+    ${diff === 0 ? `<div class="quiz-feedback ok" style="margin-top:0.7rem;">✓ <strong>¡Conciliación perfecta ($27,950 === $27,950)!</strong> En la vida real ahora registrarías los 2 asientos de ajuste que afectan al Libro (comisión bancaria y cobro recibido).</div>` : ""}
+  `;
+                box.querySelectorAll("[data-recon]").forEach(inp => inp.addEventListener("change", () => {
+                    const id = inp.dataset.recon;
+                    if (inp.checked && !state.reconChecked.includes(id)) state.reconChecked.push(id);
+                    else if (!inp.checked) state.reconChecked = state.reconChecked.filter(x => x !== id);
+                    saveState();
+                    renderRecon();
+                }));
+            }
+            function bindModule8() {
+                renderRecon();
+                const rbox = document.getElementById("ratios-box");
+                if (!rbox) return;
+                const a = computeAccounting(getSandboxEntries());
+                const inv = a.byAcc["1.1.03"] ? (a.byAcc["1.1.03"].debits - a.byAcc["1.1.03"].credits) : 0;
+                const currRatio = a.liabCurrent > 0 ? a.assetsCurrent / a.liabCurrent : 9.9;
+                const quickRatio = a.liabCurrent > 0 ? (a.assetsCurrent - inv) / a.liabCurrent : 9.9;
+                const debtEquity = a.totalEquity > 0 ? a.totalLiab / a.totalEquity : 0;
+                const grossMargin = a.revenues > 0 ? (a.grossProfit / a.revenues) * 100 : 0;
+                const netMargin = a.revenues > 0 ? (a.netIncome / a.revenues) * 100 : 0;
+                const burn = a.netIncome < 0 ? Math.abs(a.netIncome) : 0;
+                const runway = burn > 0 ? (a.cashBal / burn) : Infinity;
+
+                const cards = [
+                    { name: "Liquidez Corriente", val: `${currRatio.toFixed(2)}x`, f: "AC / PC", pct: Math.min(100, currRatio * 35), col: currRatio >= 1.5 ? "var(--ok)" : currRatio >= 1 ? "var(--accent)" : "var(--err)", desc: currRatio >= 1.5 ? "Saludable (cubre deudas corto plazo)." : "Ajustado: vigilar caja." },
+                    { name: "Prueba Ácida", val: `${quickRatio.toFixed(2)}x`, f: "(AC − Inv) / PC", pct: Math.min(100, quickRatio * 35), col: quickRatio >= 1 ? "var(--ok)" : "var(--accent)", desc: "Liquidez inmediata sin vender inventario." },
+                    { name: "Margen Bruto", val: `${grossMargin.toFixed(1)}%`, f: "Ut. Bruta / Ventas", pct: Math.max(0, Math.min(100, grossMargin)), col: grossMargin >= 40 ? "var(--ok)" : "var(--accent)", desc: "Eficiencia directa del producto/servicio." },
+                    { name: "Margen Neto", val: `${netMargin.toFixed(1)}%`, f: "Ut. Neta / Ventas", pct: Math.max(0, Math.min(100, netMargin + 50)), col: netMargin >= 0 ? "var(--ok)" : "var(--err)", desc: netMargin >= 0 ? "Negocio rentable tras gastos." : "Fase de inversión o quema mensual." },
+                    { name: "Deuda / Patrimonio", val: `${debtEquity.toFixed(2)}x`, f: "Pasivo / Patrimonio", pct: Math.min(100, debtEquity * 45), col: debtEquity <= 1.2 ? "var(--ok)" : "var(--accent)", desc: "Apalancamiento externo vs capital propio." },
+                    { name: "Runway Estimado", val: Number.isFinite(runway) ? `${runway.toFixed(1)} meses` : "∞ (Rentable)", f: "Caja / Burn neto", pct: Number.isFinite(runway) ? Math.min(100, runway * 6) : 100, col: !Number.isFinite(runway) || runway >= 12 ? "var(--ok)" : runway >= 6 ? "var(--accent)" : "var(--err)", desc: "Meses de oxígeno al ritmo actual de pérdida." }
+                ];
+                rbox.innerHTML = `<div class="grid-3">${cards.map(c => `
+    <div class="ratio-card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.3rem;">
+        <strong style="font-size:0.86rem;">${c.name}</strong>
+        <code style="font-size:0.7rem;">${c.f}</code>
+      </div>
+      <div class="ratio-val" style="color:${c.col};margin-top:0.25rem;">${c.val}</div>
+      <div class="ratio-meter"><div style="width:${c.pct}%;background:${c.col};"></div></div>
+      <div style="font-size:0.76rem;color:var(--ink-muted);">${c.desc}</div>
+    </div>
+  `).join("")}</div>`;
+            }
+
+            /* --- M9: FULL INTERACTIVE MINI-ERP SANDBOX --- */
+            let sbTab = "diario";
+            const SB_PRESETS = [
+                { label: "+ Venta SaaS mensual ($1,500 contado)", desc: "Cobro de suscripciones SaaS mensuales", type: "operacion", lines: [{ acc: "1.1.01", d: 150000, h: 0 }, { acc: "4.1.01", d: 0, h: 150000 }] },
+                { label: "+ Cobro saldo cliente ($1,480)", desc: "Cobro total remanente factura FV-001", type: "operacion", lines: [{ acc: "1.1.01", d: 148000, h: 0 }, { acc: "1.1.02", d: 0, h: 148000 }] },
+                { label: "+ Pago a proveedor ($2,000)", desc: "Abono parcial a Cuentas por Pagar proveedores", type: "operacion", lines: [{ acc: "2.1.01", d: 200000, h: 0 }, { acc: "1.1.01", d: 0, h: 200000 }] },
+                { label: "+ Seguro anual prepagado ($1,200)", desc: "Póliza anual pagada por adelantado", type: "operacion", lines: [{ acc: "1.1.05", d: 120000, h: 0 }, { acc: "1.1.01", d: 0, h: 120000 }] }
+            ];
+
+            function renderSandbox() {
+                const root = document.getElementById("sandbox-root");
+                if (!root) return;
+                const entries = getSandboxEntries();
+                const a = computeAccounting(entries);
+                const balanced = a.invariantDiff === 0 && a.totalJournalD === a.totalJournalH;
+                const accOpts = `<option value="">— Seleccionar cuenta —</option>` + ACCOUNTS.map(x => `<option value="${x.code}">${x.code} · ${esc(x.name)} (${x.fam})</option>`).join("");
+
+                let tabContent = "";
+                if (sbTab === "diario") {
+                    tabContent = `
+      <div class="table-wrap"><table class="ledger">
+        <thead><tr><th>ID / Fecha</th><th>Descripción / Referencia</th><th>Cuentas</th><th class="r">Debe</th><th class="r">Haber</th><th>Acción</th></tr></thead>
+        <tbody>
+          ${entries.map(e => `
+            <tr class="${e.reversed ? "reversed" : ""}">
+              <td><span class="num" style="font-weight:700;">${esc(e.id)}</span><br><span style="font-size:0.72rem;color:var(--ink-muted);">${esc(e.date)}</span></td>
+              <td><strong>${esc(e.desc)}</strong><br><span class="chip" style="font-size:0.68rem;padding:0.1rem 0.4rem;">${esc(e.ref || e.type || "operacion")}</span></td>
+              <td>${e.lines.map(l => {
+                        const ac = ACC_MAP[l.acc];
+                        return `<div style="font-size:0.8rem;white-space:nowrap;"><span class="fam-badge fam-${ac?.fam || "A"}" style="font-size:0.66rem;">${ac?.fam || "?"}</span> ${l.acc} ${esc(ac?.name || "")}</div>`;
+                    }).join("")}</td>
+              <td class="r num">${e.lines.map(l => `<div>${l.d ? fmt(l.d) : "—"}</div>`).join("")}</td>
+              <td class="r num">${e.lines.map(l => `<div>${l.h ? fmt(l.h) : "—"}</div>`).join("")}</td>
+              <td>${(!e.reversed && !e.isReversal) ? `<button type="button" class="btn btn-sm btn-danger-ghost" data-sb-rev="${esc(e.id)}" title="Emitir contraasiento inmutable">Revertir</button>` : `<span style="font-size:0.72rem;color:var(--ink-muted);">${e.isReversal ? "Contraasiento" : "Revertido"}</span>`}</td>
+            </tr>
+          `).join("")}
+          <tr class="total-row"><td colspan="3">TOTAL LIBRO DIARIO</td><td class="r num">${fmt(a.totalJournalD)}</td><td class="r num">${fmt(a.totalJournalH)}</td><td></td></tr>
+        </tbody>
+      </table></div>
+    `;
+                } else if (sbTab === "mayor") {
+                    tabContent = `<div class="t-grid">${a.trial.map(r => `
+      <div class="t-acc">
+        <div class="t-head"><span><span class="fam-badge fam-${r.fam}">${r.fam}</span> ${r.code}</span><span style="font-size:0.74rem;text-align:right;">${esc(r.name)}</span></div>
+        <div class="t-cols">
+          <div class="t-col t-debe"><div class="t-col-lbl">Debe</div>${r.lines.filter(l => l.d > 0).map(l => `<div>${fmt(l.d)}</div>`).join("") || `<div style="color:var(--ink-muted);">—</div>`}</div>
+          <div class="t-col t-haber"><div class="t-col-lbl">Haber</div>${r.lines.filter(l => l.h > 0).map(l => `<div>${fmt(l.h)}</div>`).join("") || `<div style="color:var(--ink-muted);">—</div>`}</div>
+        </div>
+        <div class="t-foot"><span style="font-size:0.72rem;color:var(--ink-muted);">${r.normal === "D" ? "Deudora" : "Acreedora"}</span><span class="num">${fmt(r.naturalBal)}</span></div>
+      </div>
+    `).join("")}</div>`;
+                } else if (sbTab === "comprobacion") {
+                    tabContent = `
+      <div class="table-wrap"><table class="ledger">
+        <thead><tr><th>Código</th><th>Cuenta</th><th class="r">Suma Debe</th><th class="r">Suma Haber</th><th class="r">Saldo Deudor</th><th class="r">Saldo Acreedor</th></tr></thead>
+        <tbody>
+          ${a.trial.map(r => `
+            <tr>
+              <td class="num">${r.code}</td>
+              <td><span class="fam-badge fam-${r.fam}">${r.fam}</span> ${esc(r.name)}</td>
+              <td class="r num">${fmt(r.debits)}</td>
+              <td class="r num">${fmt(r.credits)}</td>
+              <td class="r num">${r.balD ? fmt(r.balD) : "—"}</td>
+              <td class="r num">${r.balH ? fmt(r.balH) : "—"}</td>
+            </tr>
+          `).join("")}
+          <tr class="total-row">
+            <td colspan="2">CHECK GLOBAL (Sumas &amp; Saldos)</td>
+            <td class="r num">${fmt(a.totalJournalD)}</td><td class="r num">${fmt(a.totalJournalH)}</td>
+            <td class="r num">${fmt(a.sumBalD)}</td><td class="r num">${fmt(a.sumBalH)}</td>
+          </tr>
+        </tbody>
+      </table></div>
+    `;
+                } else if (sbTab === "pnl") {
+                    tabContent = `
+      <div class="table-wrap"><table class="ledger" style="min-width:0;">
+        <thead><tr><th>Estado de Resultados (P&amp;L)</th><th class="r">Monto</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Ingresos Operativos Totales</strong> (SaaS + Productos)</td><td class="r num">${fmt(a.revenues)}</td></tr>
+          <tr><td>(−) Costo de Ventas (COGS)</td><td class="r num">${fmt(-a.cogs)}</td></tr>
+          <tr class="total-row"><td>= Utilidad Bruta</td><td class="r num">${fmt(a.grossProfit)}</td></tr>
+          <tr><td>(−) Gastos Operativos (Nómina, Cloud, Depreciación, Seguros)</td><td class="r num">${fmt(-a.opex)}</td></tr>
+          <tr><td>= Utilidad Operativa (EBIT)</td><td class="r num"><strong>${fmt(a.operatingIncome)}</strong></td></tr>
+          <tr><td>(−) Gastos Financieros / Intereses</td><td class="r num">${fmt(-a.finExp)}</td></tr>
+          <tr class="total-row"><td>= RESULTADO NETO DEL EJERCICIO</td><td class="r num" style="color:${a.netIncome >= 0 ? "var(--ok)" : "var(--err)"};">${fmt(a.netIncome)}</td></tr>
+        </tbody>
+      </table></div>
+    `;
+                } else if (sbTab === "balance") {
+                    tabContent = `
+      <div class="grid-2">
+        <div class="table-wrap"><table class="ledger" style="min-width:0;">
+          <thead><tr><th>ACTIVOS</th><th class="r">Saldo</th></tr></thead>
+          <tbody>
+            ${a.trial.filter(x => x.fam === "A").map(x => `<tr><td>${x.code} ${esc(x.name)}</td><td class="r num">${fmt(x.contra ? -x.naturalBal : x.naturalBal)}</td></tr>`).join("")}
+            <tr class="total-row"><td>TOTAL ACTIVOS</td><td class="r num">${fmt(a.totalAssets)}</td></tr>
+          </tbody>
+        </table></div>
+        <div class="table-wrap"><table class="ledger" style="min-width:0;">
+          <thead><tr><th>PASIVO + PATRIMONIO</th><th class="r">Saldo</th></tr></thead>
+          <tbody>
+            ${a.trial.filter(x => x.fam === "P" || x.fam === "E").map(x => `<tr><td>${x.code} ${esc(x.name)}</td><td class="r num">${fmt(x.naturalBal)}</td></tr>`).join("")}
+            <tr><td>Resultado del Ejercicio (desde P&amp;L)</td><td class="r num">${fmt(a.netIncome)}</td></tr>
+            <tr class="total-row"><td>TOTAL PASIVO + PATRIMONIO</td><td class="r num">${fmt(a.totalLiab + a.totalEquity)}</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    `;
+                } else {
+                    tabContent = `
+      <div class="table-wrap"><table class="ledger" style="min-width:0;">
+        <thead><tr><th>Estado de Flujo de Efectivo (Directo)</th><th class="r">Monto</th></tr></thead>
+        <tbody>
+          <tr><td>Actividades de <strong>Operación</strong></td><td class="r num">${fmt(a.cfOp)}</td></tr>
+          <tr><td>Actividades de <strong>Inversión</strong></td><td class="r num">${fmt(a.cfInv)}</td></tr>
+          <tr><td>Actividades de <strong>Financiamiento</strong></td><td class="r num">${fmt(a.cfFin)}</td></tr>
+          <tr class="total-row"><td>EFECTIVO FINAL (=== 1.1.01 Caja y Bancos)</td><td class="r num">${fmt(a.cashBal)}</td></tr>
+        </tbody>
+      </table></div>
+    `;
+                }
+
+                root.innerHTML = `
+    <div class="invariant-pill ${balanced ? "invariant-ok" : "invariant-err"}" style="margin-bottom:1rem;">
+      <span>${balanced ? "✓ INVARIANTE GLOBAL OK: A = P + E y Σ Debe = Σ Haber" : "✕ DESCUADRE DETECTADO"}</span>
+      <span>Activos: ${fmt(a.totalAssets)} · Δ = ${fmt(a.invariantDiff)} · Asientos: ${entries.length}</span>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.65rem;">
+        <h3 style="margin:0;">Registrar Nuevo Asiento Contable</h3>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" id="sb-exp-json">↓ JSON</button>
+          <button type="button" class="btn btn-sm" id="sb-exp-csv">↓ CSV</button>
+          <button type="button" class="btn btn-sm" id="sb-reset">↺ Reset Caso Base</button>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:0.85rem;">
+        <span style="font-size:0.76rem;font-weight:700;color:var(--ink-muted);">Presets rápidos:</span>
+        ${SB_PRESETS.map((p, i) => `<button type="button" class="btn btn-sm" data-sb-preset="${i}">${esc(p.label)}</button>`).join("")}
+      </div>
+
+      <div class="grid-3" style="margin-bottom:0.65rem;">
+        <div class="field"><label for="sb-date">Fecha</label><input id="sb-date" class="input" type="date" value="2026-02-01" /></div>
+        <div class="field"><label for="sb-desc">Descripción</label><input id="sb-desc" class="input" type="text" placeholder="Ej. Pago de marketing digital" /></div>
+        <div class="field"><label for="sb-type">Flujo de Efectivo</label>
+          <select id="sb-type" class="select">
+            <option value="operacion">Operación</option>
+            <option value="inversion">Inversión (CapEx)</option>
+            <option value="financiamiento">Financiamiento</option>
+          </select>
+        </div>
+      </div>
+      <div id="sb-lines">
+        ${[0, 1, 2].map(r => `
+          <div class="entry-line">
+            <select class="select" data-sb-acc="${r}">${accOpts}</select>
+            <input class="input input-num" type="number" min="0" step="0.01" placeholder="Debe ($)" data-sb-d="${r}" />
+            <input class="input input-num" type="number" min="0" step="0.01" placeholder="Haber ($)" data-sb-h="${r}" />
+            <span class="num" style="font-size:0.74rem;color:var(--ink-muted);">L${r + 1}</span>
+          </div>
+        `).join("")}
+      </div>
+      <div class="btn-row" style="margin-top:0.5rem;">
+        <button type="button" class="btn btn-primary btn-sm" id="sb-post">Contabilizar Asiento</button>
+        <span id="sb-diff" class="num" style="font-size:0.82rem;color:var(--ink-muted);">Debe: $0.00 | Haber: $0.00</span>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      ${[
+                        ["diario", "Libro Diario"], ["mayor", "Libro Mayor (Cuentas T)"],
+                        ["comprobacion", "Bal. Comprobación"], ["pnl", "Estado de Resultados"],
+                        ["balance", "Balance General"], ["flujo", "Flujo de Efectivo"]
+                    ].map(([k, lbl]) => `<button type="button" class="tab-btn" role="tab" data-sb-tab="${k}" aria-selected="${sbTab === k}">${lbl}</button>`).join("")}
+    </div>
+    <div class="card" style="margin-top:0;">${tabContent}</div>
+  `;
+
+                root.querySelectorAll("[data-sb-tab]").forEach(b => b.addEventListener("click", () => { sbTab = b.dataset.sbTab; renderSandbox(); }));
+                root.querySelectorAll("[data-sb-preset]").forEach(b => b.addEventListener("click", () => {
+                    const p = SB_PRESETS[Number(b.dataset.sbPreset)];
+                    const id = "U" + String(entries.length + 1).padStart(2, "0");
+                    entries.push({ id, date: "2026-02-01", desc: p.desc, ref: "PRESET", type: p.type, lines: structuredClone(p.lines) });
+                    saveState(); toast(`✓ ${id} registrado. Todos los reportes actualizados.`); renderSandbox();
+                }));
+                root.querySelectorAll("[data-sb-rev]").forEach(b => b.addEventListener("click", () => {
+                    const target = entries.find(e => e.id === b.dataset.sbRev);
+                    if (!target || target.reversed) return;
+                    target.reversed = true;
+                    const revId = "REV-" + target.id;
+                    entries.push({
+                        id: revId, date: new Date().toISOString().slice(0, 10),
+                        desc: `Contraasiento (anulación de ${target.id})`, ref: target.id,
+                        type: target.type, isReversal: true,
+                        lines: target.lines.map(l => ({ acc: l.acc, d: l.h, h: l.d }))
+                    });
+                    saveState(); toast(`↺ Contraasiento ${revId} emitido (auditoría intacta).`); renderSandbox();
+                }));
+
+                const updDiff = () => {
+                    let sd = 0, sh = 0;
+                    root.querySelectorAll("[data-sb-d]").forEach(el => sd += toCents(el.value));
+                    root.querySelectorAll("[data-sb-h]").forEach(el => sh += toCents(el.value));
+                    const lbl = document.getElementById("sb-diff");
+                    if (lbl) lbl.innerHTML = `Debe: ${fmt(sd)} | Haber: ${fmt(sh)} · <strong style="color:${sd === sh && sd > 0 ? "var(--ok)" : "var(--err)"};">Δ ${fmt(sd - sh)}</strong>`;
+                };
+                root.querySelectorAll("[data-sb-d], [data-sb-h]").forEach(i => i.addEventListener("input", updDiff));
+
+                document.getElementById("sb-post")?.addEventListener("click", () => {
+                    const desc = (document.getElementById("sb-desc").value || "").trim() || "Asiento manual de práctica";
+                    const date = document.getElementById("sb-date").value || "2026-02-01";
+                    const type = document.getElementById("sb-type").value;
+                    const lines = [];
+                    let sd = 0, sh = 0;
+                    for (let r = 0; r < 3; r++) {
+                        const acc = root.querySelector(`[data-sb-acc="${r}"]`).value;
+                        const d = toCents(root.querySelector(`[data-sb-d="${r}"]`).value);
+                        const h = toCents(root.querySelector(`[data-sb-h="${r}"]`).value);
+                        if (!acc || (d === 0 && h === 0)) continue;
+                        if (d > 0 && h > 0) return toast("Cada línea debe ir solo al Debe o solo al Haber.");
+                        lines.push({ acc, d, h }); sd += d; sh += h;
+                    }
+                    if (lines.length < 2) return toast("Un asiento necesita mínimo 2 líneas.");
+                    if (sd !== sh || sd === 0) return toast(`Invariante roto: Debe ${fmt(sd)} !== Haber ${fmt(sh)}.`);
+                    const id = "U" + String(entries.length + 1).padStart(2, "0");
+                    entries.push({ id, date, desc, ref: "MANUAL", type, lines });
+                    saveState(); toast(`✓ Asiento ${id} contabilizado.`); renderSandbox();
+                });
+
+                document.getElementById("sb-reset")?.addEventListener("click", () => {
+                    state.sandboxEntries = structuredClone(SEED_ENTRIES);
+                    saveState(); toast("↺ Ledger restaurado al caso base Nexo Café & Cloud."); renderSandbox();
+                });
+                document.getElementById("sb-exp-json")?.addEventListener("click", () => {
+                    downloadFile("nexo_ledger.json", JSON.stringify(entries, null, 2), "application/json");
+                });
+                document.getElementById("sb-exp-csv")?.addEventListener("click", () => {
+                    const rows = ["id,date,type,description,account,debit_usd,credit_usd"];
+                    for (const e of entries) {
+                        for (const l of e.lines) {
+                            rows.push([e.id, e.date, e.type || "operacion", `"${e.desc.replace(/"/g, '""')}"`, l.acc, (l.d / 100).toFixed(2), (l.h / 100).toFixed(2)].join(","));
+                        }
+                    }
+                    downloadFile("nexo_ledger.csv", rows.join("\n"), "text/csv");
+                });
+            }
+            function bindModule9() { renderSandbox(); }
+
+            function downloadFile(name, content, mime) {
+                const blob = new Blob([content], { type: mime });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url; a.download = name;
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 500);
+                toast(`↓ Descargado: ${name}`);
+            }
+
+            /* ============================================================================
+               8. GLOBAL ROUTER, DRAWERS, PEDAGOGY MODAL, THEME & INITIALIZATION
+               ============================================================================ */
+            const VIEWS = [viewModule0, viewModule1, viewModule2, viewModule3, viewModule4, viewModule5, viewModule6, viewModule7, viewModule8, viewModule9];
+            const BINDERS = [bindModule0, bindModule1, bindModule2, bindModule3, bindModule4, bindModule5, bindModule6, () => { }, bindModule8, bindModule9];
+
+            function renderSidebar() {
+                const nav = document.getElementById("sidebar-nav");
+                let lastPhase = "";
+                let html = "";
+                for (const m of MODULES) {
+                    if (m.phase !== lastPhase) {
+                        html += `<div class="nav-group-label">${esc(m.phase)}</div>`;
+                        lastPhase = m.phase;
+                    }
+                    const done = state.completed.includes(m.id);
+                    const active = state.currentModule === m.id;
+                    html += `<button type="button" class="nav-item ${done ? "done" : ""}" data-nav="${m.id}" ${active ? 'aria-current="page"' : ""}>
+      <span class="nav-num">${done ? "✓" : m.icon}</span>
+      <span class="nav-label">${esc(m.short)}</span>
+      <span class="nav-time">${esc(m.time)}</span>
+    </button>`;
+                }
+                nav.innerHTML = html;
+                nav.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => goTo(Number(b.dataset.nav))));
+
+                const pct = (state.completed.length / MODULES.length) * 100;
+                document.getElementById("progress-text").textContent = `${state.completed.length} / ${MODULES.length}`;
+                document.getElementById("progress-fill").style.width = `${pct}%`;
+                document.getElementById("progress-bar").setAttribute("aria-valuenow", String(state.completed.length));
+            }
+
+            function goTo(id) {
+                state.currentModule = Math.max(0, Math.min(MODULES.length - 1, id));
+                saveState();
+                renderSidebar();
+                const root = document.getElementById("module-root");
+                root.innerHTML = VIEWS[state.currentModule]();
+                BINDERS[state.currentModule]();
+                bindCommonModuleEvents();
+                closeMobileSidebar();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                hidePopover();
+            }
+
+            function bindCommonModuleEvents() {
+                document.querySelectorAll("[data-nav]").forEach(b => {
+                    if (!b.closest("#sidebar-nav")) b.addEventListener("click", () => goTo(Number(b.dataset.nav)));
+                });
+
+                // Quizzes
+                document.querySelectorAll("[data-quiz]").forEach(btn => btn.addEventListener("click", () => {
+                    const qId = btn.dataset.quiz;
+                    const idx = Number(btn.dataset.idx);
+                    state.quizzes[qId] = idx;
+                    saveState();
+                    const y = window.scrollY;
+                    goTo(state.currentModule);
+                    window.scrollTo(0, y);
+                }));
+                document.querySelectorAll("[data-quiz-reset]").forEach(btn => btn.addEventListener("click", () => {
+                    delete state.quizzes[btn.dataset.quizReset];
+                    saveState();
+                    const y = window.scrollY;
+                    goTo(state.currentModule);
+                    window.scrollTo(0, y);
+                }));
+
+                // Complete Toggle & Confidence
+                const compBtn = document.getElementById("toggle-complete");
+                compBtn?.addEventListener("click", () => {
+                    const id = state.currentModule;
+                    if (state.completed.includes(id)) {
+                        state.completed = state.completed.filter(x => x !== id);
+                        toast("Módulo desmarcado.");
+                    } else {
+                        state.completed.push(id);
+                        toast(`🏆 ¡Insignia desbloqueada: ${MODULES[id].badge}!`);
+                    }
+                    saveState(); renderSidebar();
+                    const isDone = state.completed.includes(id);
+                    compBtn.className = `btn ${isDone ? "btn-ok" : "btn-primary"}`;
+                    compBtn.textContent = isDone ? "✓ Módulo dominado" : "Marcar módulo completado";
+                });
+                const conf = document.getElementById("conf-slider");
+                conf?.addEventListener("input", () => {
+                    state.confidence[state.currentModule] = Number(conf.value);
+                    document.getElementById("conf-readout").textContent = `${conf.value} / 5`;
+                    saveState();
+                });
+
+                // Inline Glossary Term Tooltips
+                document.querySelectorAll(".term").forEach(btn => btn.addEventListener("click", e => {
+                    e.stopPropagation();
+                    showPopover(btn, btn.dataset.term);
+                }));
+            }
+
+            /* --- Inline Popover --- */
+            const pop = document.getElementById("term-popover");
+            function showPopover(anchor, key) {
+                const item = GLOSSARY.find(g => g.t.toLowerCase().includes(key.toLowerCase()));
+                if (!item) return;
+                pop.innerHTML = `<strong>${esc(item.t)}</strong><div style="margin-top:0.2rem;color:var(--ink-secondary);">${esc(item.d)}</div><div class="popover-dev">↔ Dev: ${esc(item.dev)}</div>`;
+                pop.classList.add("open");
+                const r = anchor.getBoundingClientRect();
+                const top = Math.min(window.innerHeight - pop.offsetHeight - 12, r.bottom + 8);
+                const left = Math.max(12, Math.min(window.innerWidth - 322, r.left));
+                pop.style.top = `${Math.max(12, top)}px`;
+                pop.style.left = `${left}px`;
+            }
+            function hidePopover() { pop.classList.remove("open"); }
+            document.addEventListener("click", e => { if (!pop.contains(e.target) && !e.target.classList.contains("term")) hidePopover(); });
+
+            /* --- Glossary Drawer --- */
+            function renderGlossary(q = "") {
+                const list = document.getElementById("glossary-list");
+                const norm = q.trim().toLowerCase();
+                const filtered = GLOSSARY.filter(g => !norm || g.t.toLowerCase().includes(norm) || g.dev.toLowerCase().includes(norm) || g.d.toLowerCase().includes(norm));
+                list.innerHTML = filtered.length
+                    ? filtered.map(g => `<div class="gloss-item"><div class="gloss-head"><span class="gloss-term">${esc(g.t)}</span><span class="gloss-dev">${esc(g.dev)}</span></div><p style="font-size:0.83rem;margin:0.25rem 0 0;">${esc(g.d)}</p></div>`).join("")
+                    : `<p style="color:var(--ink-muted);font-size:0.88rem;">Sin resultados para «${esc(q)}».</p>`;
+            }
+
+            /* --- Pedagogy & Color Harmony Modal --- */
+            function renderPedagogyModal() {
+                document.getElementById("pedagogy-body").innerHTML = `
+    <h4 style="margin-top:0;">Las 5 Teorías de Aprendizaje aplicadas en cada pantalla</h4>
+    <ul style="font-size:0.87rem;">
+      <li><strong>David Ausubel (Aprendizaje Significativo):</strong> Cada módulo abre con un <em>Organizador Previo</em> que ancla conceptos contables nuevos en lo que ya dominas (<code>ACID</code>, <code>Event Sourcing</code>, <code>GROUP BY</code>, <code>Cron Jobs</code>).</li>
+      <li><strong>Malcolm Knowles (Andragogía):</strong> Aprendizaje autodirigido (navegación libre o secuencial), propósito real desde el primer minuto (<em>¿para qué sirve en software y negocios?</em>) y caso práctico completo.</li>
+      <li><strong>Jean Piaget (Constructivismo Cognitivo):</strong> Retos de <em>conflicto cognitivo</em> (paradoja bancaria, préstamo vs riqueza, Profit ≠ Cash, IVA) diseñados para provocar desequilibrio y acomodación real del modelo mental.</li>
+      <li><strong>Lev Vygotsky (ZDP &amp; Andamiaje):</strong> Ejercicios en 3 niveles (guiado → pistas bajo demanda → autónomo), tooltips inline y glosario siempre disponible como referente experto.</li>
+      <li><strong>Albert Bandura (Aprendizaje Social &amp; Autoeficacia):</strong> Ejemplos modelados «pensando en voz alta», feedback explicativo no punitivo, escala de confianza por módulo e insignias de logro.</li>
+    </ul>
+    <h4>Psicología UX/UI &amp; Armonía del Color (Regla 60-30-10 · Split-Complementary)</h4>
+    <p style="font-size:0.85rem;">Superficie neutra cálida tipo papel (baja fatiga visual), tipografía <code>tabular-nums</code> para alinear centavos, <em>chunking</em> (Ley de Miller), divulgación progresiva y acentos accesibles AA+.</p>
+    <div class="swatch-bar">
+      <div style="width:60%;background:var(--bg);color:var(--ink);">60% Neutro</div>
+      <div style="width:30%;background:var(--surface);color:var(--ink);border-left:1px solid var(--border);border-right:1px solid var(--border);">30% Superficie</div>
+      <div style="width:10%;background:var(--primary);color:var(--primary-ink);">10%</div>
+    </div>
+    <div class="btn-row" style="margin-top:0.5rem;">
+      <span class="fam-badge fam-A">Activo · Teal</span>
+      <span class="fam-badge fam-P">Pasivo · Terracota</span>
+      <span class="fam-badge fam-E">Patrimonio · Verde salvia</span>
+      <span class="fam-badge fam-I">Ingreso · Azul pizarra</span>
+      <span class="fam-badge fam-G">Gasto · Óxido suave</span>
+    </div>
+  `;
+            }
+
+            /* --- Mobile Sidebar & Theme --- */
+            const sidebar = document.getElementById("sidebar");
+            const backdrop = document.getElementById("sidebar-backdrop");
+            const menuBtn = document.getElementById("menu-toggle");
+            function openMobileSidebar() { sidebar.classList.add("open"); backdrop.classList.add("open"); menuBtn.setAttribute("aria-expanded", "true"); }
+            function closeMobileSidebar() { sidebar.classList.remove("open"); backdrop.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }
+            menuBtn.addEventListener("click", () => sidebar.classList.contains("open") ? closeMobileSidebar() : openMobileSidebar());
+            backdrop.addEventListener("click", closeMobileSidebar);
+
+            function applyTheme(theme) {
+                state.theme = theme;
+                document.documentElement.setAttribute("data-theme", theme);
+                saveState();
+            }
+            function toggleTheme() { applyTheme(state.theme === "dark" ? "light" : "dark"); }
+            document.getElementById("theme-toggle").addEventListener("click", toggleTheme);
+            document.getElementById("theme-toggle-mob").addEventListener("click", toggleTheme);
+
+            /* --- Modals Wiring --- */
+            const gOv = document.getElementById("glossary-overlay");
+            const pOv = document.getElementById("pedagogy-overlay");
+            document.getElementById("open-glossary").addEventListener("click", () => { renderGlossary(); gOv.classList.add("open"); document.getElementById("glossary-search").focus(); });
+            document.getElementById("close-glossary").addEventListener("click", () => gOv.classList.remove("open"));
+            gOv.addEventListener("click", e => { if (e.target === gOv) gOv.classList.remove("open"); });
+            document.getElementById("glossary-search").addEventListener("input", e => renderGlossary(e.target.value));
+
+            document.getElementById("open-pedagogy").addEventListener("click", () => { renderPedagogyModal(); pOv.classList.add("open"); });
+            document.getElementById("close-pedagogy").addEventListener("click", () => pOv.classList.remove("open"));
+            pOv.addEventListener("click", e => { if (e.target === pOv) pOv.classList.remove("open"); });
+
+            document.addEventListener("keydown", e => {
+                if (e.key === "Escape") {
+                    gOv.classList.remove("open");
+                    pOv.classList.remove("open");
+                    closeMobileSidebar();
+                    hidePopover();
+                }
+            });
+
+            /* --- Boot --- */
+            applyTheme(state.theme || "light");
+            goTo(state.currentModule || 0);
+        })();
+    </script>
+</body>
+
+</html>
