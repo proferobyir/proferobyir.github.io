@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Química General e Inorgánica — Guía de Estudio Paso a Paso</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABLES DE DISEÑO Y ARMONÍA DEL COLOR (UX/UI Psicología del Aprendizaje)
+       ========================================================================== */
+    :root {
+      --bg-body: #F7F9FC;          /* Marfil/crema frío muy suave para evitar fatiga */
+      --bg-surface: #FFFFFF;       /* Superficies limpias de lectura */
+      --bg-sidebar: #F1F5F9;       /* Fondo sutil para jerarquía espacial */
+      --bg-subtle: #F8FAFC;
+      --text-main: #1E293B;        /* Carbón oscuro: alto contraste sin dureza del negro puro */
+      --text-muted: #475569;       /* Gris pizarra para subtítulos y metadatos */
+      --accent-primary: #1E40AF;   /* Azul profundo: enfoque, calma y rigor científico */
+      --accent-primary-light: #DBEAFE;
+      --accent-secondary: #0F766E; /* Verde esmeralda/salvia: ejemplos y progreso */
+      --accent-secondary-light: #CCFBF1;
+      --accent-amber: #B45309;     /* Ámbar suave: alertas técnicas y errores comunes */
+      --accent-amber-light: #FEF3C7;
+      --border-color: #E2E8F0;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sidebar-width: 310px;
+      --header-height: 64px;
+    }
+
+    /* Modo oscuro armónico de bajo deslumbramiento */
+    [data-theme="dark"] {
+      --bg-body: #0F172A;
+      --bg-surface: #1E293B;
+      --bg-sidebar: #162032;
+      --bg-subtle: #1A2538;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --accent-primary: #60A5FA;
+      --accent-primary-light: #1E3A5F;
+      --accent-secondary: #2DD4BF;
+      --accent-secondary-light: #134E4A;
+      --accent-amber: #FBBF24;
+      --accent-amber-light: #451A03;
+      --border-color: #334155;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ==========================================================================
+       2. RESET Y TIPOGRAFÍA BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.65;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+    }
+
+    /* ==========================================================================
+       3. LAYOUT PRINCIPAL (Header, Sidebar, Main Content)
+       ========================================================================== */
+    .top-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-height);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.25rem;
+      z-index: 1000;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.65rem;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--accent-primary);
+    }
+
+    .brand-badge {
+      background: var(--accent-primary-light);
+      color: var(--accent-primary);
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .progress-bar-track {
+      width: 110px;
+      height: 8px;
+      background: var(--border-color);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-secondary);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .btn-icon {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-icon:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    /* Sidebar fija en escritorio */
+    .sidebar {
+      position: fixed;
+      top: var(--header-height);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      z-index: 900;
+      transition: transform 0.3s ease;
+    }
+
+    .search-box {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-primary-light);
+    }
+
+    .nav-scroll {
+      overflow-y: auto;
+      padding: 0.75rem;
+      flex: 1;
+    }
+
+    .unit-group {
+      margin-bottom: 1.1rem;
+    }
+
+    .unit-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      padding: 0.4rem 0.6rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.65rem;
+      margin-bottom: 0.2rem;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-item:hover {
+      background: var(--border-color);
+    }
+
+    .nav-item.active {
+      background: var(--accent-primary-light);
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+
+    .nav-check {
+      font-size: 0.8rem;
+      color: var(--accent-secondary);
+      flex-shrink: 0;
+    }
+
+    /* Overlay móvil */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 850;
+    }
+
+    /* Contenedor de lectura principal (ancho cómodo para chunking cognitivo) */
+    .main-content {
+      margin-top: var(--header-height);
+      margin-left: var(--sidebar-width);
+      padding: 2rem 1.5rem 4rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .reading-container {
+      width: 100%;
+      max-width: 820px;
+    }
+
+    /* ==========================================================================
+       4. TARJETAS Y COMPONENTES EDUCATIVOS
+       ========================================================================== */
+    .chapter-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem;
+      box-shadow: var(--shadow-md);
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .chapter-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .unit-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-primary);
+      background: var(--accent-primary-light);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .chapter-title {
+      font-size: 1.85rem;
+      line-height: 1.25;
+      color: var(--text-main);
+      margin-bottom: 0.6rem;
+    }
+
+    .chapter-lead {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+    }
+
+    .section-block {
+      margin-bottom: 2rem;
+    }
+
+    .section-block h2 {
+      font-size: 1.28rem;
+      color: var(--accent-primary);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-block p {
+      margin-bottom: 0.85rem;
+    }
+
+    .section-block ul, .section-block ol {
+      margin: 0.6rem 0 1rem 1.4rem;
+    }
+
+    .section-block li {
+      margin-bottom: 0.45rem;
+    }
+
+    /* Caja de fórmula técnica */
+    .formula-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-primary);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1.15rem;
+      margin: 1rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      overflow-x: auto;
+    }
+
+    /* Caja de ejemplo resuelto (Verde esmeralda/salvia) */
+    .example-box {
+      background: var(--accent-secondary-light);
+      border: 1px solid rgba(15, 118, 110, 0.25);
+      border-left: 4px solid var(--accent-secondary);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin: 1.5rem 0;
+    }
+
+    .example-title {
+      font-weight: 700;
+      color: var(--accent-secondary);
+      margin-bottom: 0.6rem;
+      font-size: 0.98rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Bloques colapsables <details> */
+    details.collapsible {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      margin: 1.25rem 0;
+      overflow: hidden;
+      background: var(--bg-surface);
+    }
+
+    details.collapsible summary {
+      padding: 0.95rem 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.collapsible summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.collapsible summary::after {
+      content: "▾";
+      font-size: 1rem;
+      transition: transform 0.2s;
+    }
+
+    details.collapsible[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    details.alert-amber {
+      border-color: rgba(180, 83, 9, 0.3);
+    }
+
+    details.alert-amber summary {
+      background: var(--accent-amber-light);
+      color: var(--accent-amber);
+    }
+
+    details.quiz-box {
+      border-color: rgba(30, 64, 175, 0.25);
+    }
+
+    details.quiz-box summary {
+      background: var(--accent-primary-light);
+      color: var(--accent-primary);
+    }
+
+    .collapsible-body {
+      padding: 1.15rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* Autoevaluación interactiva */
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin: 0.85rem 0;
+    }
+
+    .quiz-btn {
+      text-align: left;
+      padding: 0.7rem 0.95rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-btn:hover {
+      border-color: var(--accent-primary);
+    }
+
+    .quiz-btn.correct {
+      background: var(--accent-secondary-light);
+      border-color: var(--accent-secondary);
+      color: var(--accent-secondary);
+      font-weight: 700;
+    }
+
+    .quiz-btn.wrong {
+      background: var(--accent-amber-light);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+    }
+
+    .quiz-feedback {
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.65rem 0.9rem;
+      border-radius: var(--radius-sm);
+      display: none;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    /* Tablas didácticas */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--border-color);
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: var(--accent-primary);
+    }
+
+    /* Pie de navegación del capítulo */
+    .chapter-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .btn-complete {
+      background: var(--bg-subtle);
+      border: 2px solid var(--accent-secondary);
+      color: var(--accent-secondary);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 1.25rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-complete.done {
+      background: var(--accent-secondary);
+      color: #FFFFFF;
+    }
+
+    .nav-arrows {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .btn-nav {
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 1.1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-nav:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ==========================================================================
+       5. RESPONSIVE (Móvil y Tablet)
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-overlay.show {
+        display: block;
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 1.25rem 0.9rem 3rem;
+      }
+
+      .chapter-card {
+        padding: 1.35rem;
+      }
+
+      .chapter-title {
+        font-size: 1.45rem;
+      }
+
+      .progress-bar-track {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra superior -->
+  <header class="top-header">
+    <div class="header-left">
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir índice">☰</button>
+      <div class="brand">
+        <span>Química Paso a Paso</span>
+        <span class="brand-badge">6 Unidades · 18 Capítulos</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="progress-pill">
+        <span id="progressText">0 / 18 completados</span>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+      </div>
+      <button class="btn-icon" id="themeToggle" aria-label="Cambiar tema">
+        <span id="themeIcon">🌙</span> <span id="themeLabel">Oscuro</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Overlay móvil -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Navegación lateral -->
+  <aside class="sidebar" id="sidebar">
+    <div class="search-box">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Buscar tema, fórmula o capítulo..."
+        aria-label="Buscar en el índice"
+      >
+    </div>
+    <nav class="nav-scroll" id="sidebarNav"></nav>
+  </aside>
+
+  <!-- Contenido principal -->
+  <main class="main-content">
+    <div class="reading-container" id="readingContainer"></div>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       BASE DE CONOCIMIENTO ESTRUCTURADA (6 UNIDADES Y 18 CAPÍTULOS EXACTOS)
+       ========================================================================== */
+    const CHAPTERS = [
+      {
+        id: "cap1",
+        unit: "UNIDAD I · Nomenclatura y Estequiometría",
+        title: "Capítulo I: Nomenclatura de compuestos inorgánicos",
+        lead: "Aprende a leer y nombrar cualquier compuesto inorgánico con precisión, dominando los tres sistemas oficiales y las familias binarias y ternarias.",
+        sections: [
+          {
+            heading: "1. Sistemas de Nomenclatura",
+            html: `
+              <p>Para evitar confusiones en todo el mundo, la química utiliza tres sistemas principales:</p>
+              <ul>
+                <li><strong>Tradicional (clásica):</strong> usa sufijos según la valencia del elemento central. Para 2 valencias: <em>-oso</em> (menor) e <em>-ico</em> (mayor). Para 4 valencias: <em>hipo-...-oso</em>, <em>-oso</em>, <em>-ico</em>, <em>per-...-ico</em>.</li>
+                <li><strong>Stock:</strong> nombra la función química y el elemento, indicando su estado de oxidación con <strong>números romanos entre paréntesis</strong> (solo si tiene más de una valencia). Ej.: <code>FeCl₃</code> → cloruro de hierro (III).</li>
+                <li><strong>Sistemática (IUPAC):</strong> usa prefijos griegos (<em>mono-, di-, tri-, tetra-, penta-, hexa-, hepta-</em>) que cuentan literalmente cuántos átomos de cada elemento hay en la fórmula. Ej.: <code>FeCl₃</code> → tricloruro de hierro.</li>
+              </ul>
+            `
+          },
+          {
+            heading: "2. Nomenclatura de compuestos binarios",
+            html: `
+              <p>Están formados por <strong>dos elementos</strong> distintos. Se aplica el <strong>método del aspa</strong> (intercambiar valencias como subíndices y simplificar si son divisibles).</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Tipo de compuesto</th><th>Composición</th><th>Ejemplo y nombre Stock</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><strong>Óxido básico</strong></td><td>Metal + O²⁻</td><td><code>Fe₂O₃</code> · Óxido de hierro (III)</td></tr>
+                    <tr><td><strong>Anhídrido (óxido ácido)</strong></td><td>No metal + O²⁻</td><td><code>SO₃</code> · Óxido de azufre (VI) / trióxido de azufre</td></tr>
+                    <tr><td><strong>Hidruro metálico</strong></td><td>Metal + H⁻</td><td><code>NaH</code> · Hidruro de sodio</td></tr>
+                    <tr><td><strong>Hidrácido</strong></td><td>H⁺ + No metal (en agua)</td><td><code>HCl(ac)</code> · Ácido clorhídrico</td></tr>
+                    <tr><td><strong>Sal binaria</strong></td><td>Metal + No metal</td><td><code>FeS</code> · Sulfuro de hierro (II)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            `
+          },
+          {
+            heading: "3. Nomenclatura de compuestos ternarios",
+            html: `
+              <p>Están formados por <strong>tres elementos</strong> distintos:</p>
+              <ul>
+                <li><strong>Hidróxidos (bases):</strong> Metal + grupo hidroxilo <code>(OH)⁻</code>. Ej.: <code>Ca(OH)₂</code> → hidróxido de calcio.</li>
+                <li><strong>Oxoácidos:</strong> Hidrógeno + No metal + Oxígeno (provienen de <code>Anhídrido + H₂O</code>). Ej.: <code>H₂SO₄</code> → ácido sulfúrico.</li>
+                <li><strong>Oxisales:</strong> resultan de sustituir el H⁺ de un oxoácido por un metal. La terminación cambia: <em>-oso → -ito</em> y <em>-ico → -ato</em>. Ej.: <code>Na₂SO₄</code> → sulfato de sodio.</li>
+              </ul>
+            `
+          }
+        ],
+        example: {
+          title: "Ejemplo resuelto: Cruce de Fe (III) y S²⁻",
+          steps: [
+            "Identifica las cargas: hierro trabaja con +3 (Fe³⁺) y el ion sulfuro con -2 (S²⁻).",
+            "Intercambia los valores absolutos como subíndices: Fe₂S₃.",
+            "Verifica si se puede simplificar: 2 y 3 son primos entre sí, queda Fe₂S₃.",
+            "Nombra en los tres sistemas: Stock = sulfuro de hierro (III); Sistemática = trisulfuro de dihierro; Tradicional = sulfuro férrico."
+          ]
+        },
+        alert: "No confundas la carga de un ion (ej. S²⁻ o S⁼) con la cantidad de átomos. En FeS, el azufre tiene carga -2 pero solo hay 1 átomo de azufre: se llama sulfuro de hierro (II), NO disulfuro de hierro (ese sería FeS₂).",
+        quiz: {
+          question: "¿Cuál es el nombre Stock correcto de Cu₂S?",
+          options: [
+            "Sulfuro de cobre (II)",
+            "Sulfuro de cobre (I)",
+            "Disulfuro de cobre"
+          ],
+          correct: 1,
+          explanation: "El ion sulfuro (S²⁻) tiene carga -2. Para neutralizarlo hay 2 átomos de cobre, por lo que cada Cu trabaja con valencia +1: sulfuro de cobre (I)."
+        }
+      },
+      {
+        id: "cap2",
+        unit: "UNIDAD I · Nomenclatura y Estequiometría",
+        title: "Capítulo II: Fórmulas de los compuestos químicos",
+        lead: "Una fórmula química es la cédula de identidad de una sustancia: aquí aprenderás a distinguir sus cuatro representaciones fundamentales.",
+        sections: [
+          {
+            heading: "1. El significado de una fórmula química",
+            html: `
+              <p>Una fórmula resume información <strong>cualitativa</strong> (qué elementos están presentes) y <strong>cuantitativa</strong> (en qué proporción de átomos o moles se combinan). Los subíndices pertenecen únicamente al elemento que les precede; los coeficientes delante de la fórmula multiplican a toda la molécula.</p>
+            `
+          },
+          {
+            heading: "2. Fórmulas empíricas y 3. Fórmulas moleculares",
+            html: `
+              <ul>
+                <li><strong>Fórmula empírica (mínima):</strong> muestra la proporción entera más sencilla entre átomos. Ej.: para la glucosa es <code>CH₂O</code>.</li>
+                <li><strong>Fórmula molecular:</strong> indica el número real de átomos en una molécula. Es un múltiplo entero <em>n</em> de la empírica.</li>
+              </ul>
+              <div class="formula-box">n = Masa molar real / Masa de la fórmula empírica &nbsp;→&nbsp; FM = (FE)ₙ</div>
+            `
+          },
+          {
+            heading: "4. Fórmulas estructurales y 5. Fórmulas electrónicas (Lewis)",
+            html: `
+              <ul>
+                <li><strong>Fórmula estructural:</strong> muestra cómo están unidos los átomos mediante líneas (enlaces simples, dobles o triples).</li>
+                <li><strong>Fórmula electrónica (Lewis):</strong> representa los <em>electrones de valencia</em> como puntos o cruces alrededor del símbolo químico para visualizar el cumplimiento de la <strong>regla del octeto</strong> (8 electrones en la capa externa, o 2 para el H).</li>
+              </ul>
+            `
+          }
+        ],
+        example: {
+          title: "Ejemplo resuelto: De composición centesimal a fórmula molecular",
+          steps: [
+            "Un compuesto tiene 40% C, 6,7% H y 53,3% O, con masa molar = 180 g/mol.",
+            "Asume 100 g de muestra y divide cada masa entre su masa atómica: C = 40/12 = 3,33 mol; H = 6,7/1 = 6,7 mol; O = 53,3/16 = 3,33 mol.",
+            "Divide todo entre el menor (3,33): C = 1, H = 2, O = 1 → Fórmula empírica: CH₂O (masa = 30 g/mol).",
+            "Calcula n = 180 / 30 = 6 → Fórmula molecular: C₆H₁₂O₆ (glucosa)."
+          ]
+        },
+        alert: "En compuestos iónicos (como NaCl) no existen moléculas individuales sino redes cristalinas; por eso sus fórmulas son siempre empíricas (unidades fórmula).",
+        quiz: {
+          question: "Si la fórmula empírica de un compuesto es CH y su masa molar es 78 g/mol, ¿cuál es su fórmula molecular? (C=12, H=1)",
+          options: ["C₂H₂", "C₄H₄", "C₆H₆"],
+          correct: 2,
+          explanation: "La masa de CH es 13 g/mol. Dividiendo 78 / 13 = 6. Multiplicando los subíndices por 6 se obtiene C₆H₆ (benceno)."
+        }
+      },
+      {
+        id: "cap3",
+        unit: "UNIDAD I · Nomenclatura y Estequiometría",
+        title: "Capítulo III: Estequiometría en las sustancias y en las reacciones químicas",
+        lead: "La estequiometría es la contabilidad exacta de la química: conecta el mundo invisible de los átomos con los gramos que puedes pesar en una balanza.",
+        sections: [
+          {
+            heading: "1. Relaciones estequiométricas: Mol y Número de Avogadro",
+            html: `
+              <p>Un <strong>mol</strong> es la cantidad de sustancia que contiene exactamente <code>6,022 × 10²³</code> partículas (Número de Avogadro, N<sub>A</sub>). La <strong>masa molar (M)</strong> es la masa en gramos de 1 mol de sustancia y coincide numéricamente con su masa atómica o molecular.</p>
+              <div class="formula-box">n (moles) = m (gramos) / M (g/mol)</div>
+            `
+          },
+          {
+            heading: "2. Cálculo de la composición centesimal",
+            html: `
+              <p>Indica el porcentaje en masa que aporta cada elemento a un compuesto puro:</p>
+              <div class="formula-box">% Elemento = (Masa total del elemento en 1 mol / Masa molar del compuesto) × 100</div>
+            `
+          },
+          {
+            heading: "3. Cálculo de masas reaccionantes y resultantes",
+            html: `
+              <p>Se basa en la <strong>Ley de conservación de la masa (Lavoisier)</strong>: en una ecuación balanceada, los coeficientes estequiométricos expresan la relación en <em>moles</em> entre reactivos y productos.</p>
+              <ol>
+                <li>Escribe y <strong>balancea</strong> la ecuación química.</li>
+                <li>Convierte el dato conocido (gramos) a moles.</li>
+                <li>Usa la razón molar de la ecuación para hallar los moles de la incógnita.</li>
+                <li>Convierte esos moles a gramos (si se pide masa).</li>
+              </ol>
+            `
+          },
+          {
+            heading: "4. Importancia en ciencia y tecnología",
+            html: `
+              <p>Permite optimizar reactivos en la industria farmacéutica, evitar desperdicios en plantas químicas, dosificar combustibles y calcular emisiones contaminantes.</p>
+            `
+          }
+        ],
+        example: {
+          title: "Ejemplo resuelto: Masa de agua formada a partir de 4 g de H₂",
+          steps: [
+            "Ecuación balanceada: 2 H₂ + O₂ → 2 H₂O.",
+            "Moles de H₂: n = 4 g / 2 g/mol = 2 mol de H₂.",
+            "Razón molar H₂ : H₂O es 2 : 2 (es decir, 1 : 1), así que se producen 2 mol de H₂O.",
+            "Masa de H₂O: 2 mol × 18 g/mol = 36 g de H₂O."
+          ]
+        },
+        alert: "Error clásico: intentar aplicar proporciones directamente con gramos usando los coeficientes. ¡Los coeficientes de una ecuación química siempre representan moles (o moléculas), nunca gramos!",
+        quiz: {
+          question: "¿Cuál es la composición centesimal del oxígeno en el agua (H₂O)? (H=1, O=16)",
+          options: ["11,1%", "50,0%", "88,9%"],
+          correct: 2,
+          explanation: "Masa molar H₂O = 18 g/mol. % O = (16 / 18) × 100 = 88,9%."
+        }
+      },
+      {
+        id: "cap4",
+        unit: "UNIDAD II · Soluciones",
+        title: "Capítulo IV: Soluciones",
+        lead: "Casi toda la química de la vida ocurre en fase líquida. Domina cómo se preparan, clasifican y miden las disoluciones.",
+        sections: [
+          {
+            heading: "1. Mezclas y soluciones · 2. Tipos de soluciones · 3. Solubilidad",
+            html: `
+              <p>Una <strong>solución</strong> es una mezcla homogénea de dos o más sustancias: el <strong>soluto</strong> (menor proporción, se disuelve) y el <strong>solvente</strong> (mayor proporción, disuelve). Según su estado pueden ser sólidas (aleaciones), líquidas o gaseosas (aire). La <strong>solubilidad</strong> es la máxima cantidad de soluto que se disuelve en una cantidad fija de solvente a una temperatura dada (insaturada, saturada o sobresaturada).</p>
+            `
+          },
+          {
+            heading: "4. La concentración de las soluciones",
+            html: `
+              <div class="formula-box">
+                % m/m = (g soluto / g solución) × 100<br>
+                % m/v = (g soluto / mL solución) × 100<br>
+                Molaridad (M) = moles de soluto / Litros de solución<br>
+                Molalidad (m) = moles de soluto / kg de solvente<br>
+                Normalidad (N) = equivalentes-g de soluto / Litros de solución
+              </div>
+            `
+          },
+          {
+            heading: "5. Valoración volumétrica · 6. Acidimetría y alcalimetría",
+            html: `
+              <p>La <strong>valoración (titulación)</strong> permite hallar la concentración desconocida de una solución añadiendo un volumen medido de otra de concentración conocida hasta el <em>punto de equivalencia</em> (detectado con un indicador). Si se valora una base con un ácido se llama <strong>acidimetría</strong>; si se valora un ácido con una base, <strong>alcalimetría</strong>.</p>
+              <div class="formula-box">C₁ · V₁ = C₂ · V₂ &nbsp;(para diluciones y titulaciones en Normalidad)</div>
+            `
+          }
+        ],
+        example: {
+          title: "Ejemplo resuelto: Calcular la Molaridad de 11,7 g de NaCl en 500 mL",
+          steps: [
+            "Masa molar de NaCl = 23 + 35,5 = 58,5 g/mol.",
+            "Moles de soluto: n = 11,7 / 58,5 = 0,2 mol.",
+            "Volumen en litros: 500 mL = 0,5 L.",
+            "Molaridad: M = 0,2 mol / 0,5 L = 0,4 M."
+          ]
+        },
+        alert: "No confundas Molaridad (M, por litro de SOLUCIÓN) con molalidad (m, por kilogramo de SOLVENTE). La molalidad no cambia con la temperatura.",
+        quiz: {
+          question: "¿Qué fórmula se usa para calcular la concentración de un ácido fuerte monoprótico en una titulación con NaOH?",
+          options: ["% m/m = (g/g)×100", "M₁·V₁ = M₂·V₂", "P·V = n·R·T"],
+          correct: 1,
+          explanation: "Para ácidos y bases monopróticos (relación 1:1), los moles igualan en el punto de equivalencia: M₁·V₁ = M₂·V₂."
+        }
+      },
+      {
+        id: "cap5",
+        unit: "UNIDAD II · Soluciones",
+        title: "Capítulo V: Propiedades coligativas de las soluciones",
+        lead: "Descubre por qué la sal derrite el hielo en las carreteras y cómo funciona la ósmosis en las células.",
+        sections: [
+          {
+            heading: "1. Fracción molar (X)",
+            html: `
+              <p>Expresa la proporción en moles de un componente respecto a los moles totales. La suma de las fracciones molares siempre es 1.</p>
+              <div class="formula-box">X₁ = n₁ / (n₁ + n₂) &nbsp;|&nbsp; X₁ + X₂ = 1</div>
+            `
+          },
+          {
+            heading: "2. Presión de vapor (Ley de Raoult)",
+            html: `
+              <p>Un soluto no volátil disminuye la presión de vapor del solvente porque sus partículas ocupan parte de la superficie líquida:</p>
+              <div class="formula-box">P = X_solvente · P°_solvente</div>
+            `
+          },
+          {
+            heading: "3. Punto de ebullición y congelación",
+            html: `
+              <p>Al añadir un soluto no volátil, el punto de ebullición <strong>aumenta</strong> (ascenso ebulloscópico) y el de congelación <strong>disminuye</strong> (descenso crioscópico).</p>
+              <div class="formula-box">ΔTₑ = Kₑ · m · i &nbsp;|&nbsp; ΔTf = Kf · m · i</div>
+              <p><em>(i = factor de van 't Hoff: número de partículas disociadas; para no electrolitos i = 1).</em></p>
+            `
+          },
+          {
+            heading: "4. Presión osmótica (π)",
+            html: `
+              <p>Es la presión necesaria para detener el flujo de solvente puro a través de una membrana semipermeable hacia la solución:</p>
+              <div class="formula-box">π = M · R · T · i &nbsp;(R = 0,082 L·atm / mol·K)</div>
+            `
+          }
+        ],
+        example: {
+          title: "Ejemplo resuelto: Descenso crioscópico de glucosa 2 m en agua",
+          steps: [
+            "Para el agua, Kf = 1,86 °C/m. La glucosa no se ioniza (i = 1).",
+            "ΔTf = 1,86 × 2 × 1 = 3,72 °C.",
+            "Nuevo punto de congelación: 0 °C - 3,72 °C = -3,72 °C."
+          ]
+        },
+        alert: "Las propiedades coligativas dependen del NÚMERO de partículas en solución, NO de su naturaleza química. 1 mol de NaCl produce casi el doble de efecto que 1 mol de azúcar porque se disocia en Na⁺ y Cl⁻.",
+        quiz: {
+          question: "¿Qué efecto produce añadir un soluto no volátil al agua?",
+          options: [
+            "Aumenta la presión de vapor y baja el punto de ebullición",
+            "Disminuye la presión de vapor y baja el punto de congelación",
+            "No altera el punto de congelación"
+          ],
+          correct: 1,
+          explanation: "Al reducir la presión de vapor del solvente, cuesta más hervirlo (sube Tₑ) y cuesta más ordenarlo en cristal sólido (baja Tf)."
+        }
+      },
+      {
+        id: "cap6",
+        unit: "UNIDAD III · Rapidez de reacción y equilibrio químico",
+        title: "Capítulo VI: Velocidad de reacción y factores que la afectan",
+        lead: "No basta saber si una reacción ocurre; en la vida real importa cuán rápido sucede.",
+        sections: [
+          {
+            heading: "1. Velocidad de reacción",
+            html: `
+              <p>Mide el cambio en la concentración de un reactivo o producto por unidad de tiempo:</p>
+              <div class="formula-box">v = -Δ[Reactivo]/Δt = +Δ[Producto]/Δt</div>
+            `
+          },
+          {
+            heading: "2. Teoría de colisiones y energía de activación",
+            html: `
+              <p>Para que dos moléculas reaccionen deben chocar con: (a) <strong>orientación adecuada</strong> y (b) energía suficiente para superar la barrera llamada <strong>Energía de Activación (Eₐ)</strong>.</p>
+            `
+          },
+          {
+            heading: "3. Factores que afectan la velocidad",
+            html: `
+              <ul>
+                <li><strong>Naturaleza de los reactivos:</strong> reacciones iónicas son casi instantáneas.</li>
+                <li><strong>Concentración:</strong> más partículas por volumen = más colisiones efectivas.</li>
+                <li><strong>Temperatura:</strong> aumenta la energía cinética promedio; regla práctica: cada +10 °C suele duplicar la rapidez.</li>
+                <li><strong>Superficie de contacto:</strong> un sólido pulverizado reacciona mucho más rápido que un bloque.</li>
+                <li><strong>Catalizadores:</strong> ofrecen una ruta alternativa con <strong>menor energía de activación</strong> sin consumirse.</li>
+              </ul>
+            `
+          }
+        ],
+        example: {
+          title: "Ejemplo conceptual: ¿Por qué refrigeramos los alimentos?",
+          steps: [
+            "La descomposición de los alimentos es un conjunto de reacciones químicas.",
+            "Al bajar la temperatura en la nevera disminuye la energía cinética de las moléculas.",
+            "Menos choques superan la Eₐ, frenando drásticamente la velocidad de deterioro."
+          ]
+        },
+        alert: "Un catalizador acelera la reacción reduciendo la Eₐ, pero NO altera la energía de los reactivos ni de los productos (no cambia el calor de reacción ΔH).",
+        quiz: {
+          question: "¿Cómo actúa un catalizador en una reacción química?",
+          options: [
+            "Aumenta la energía de los productos",
+            "Disminuye la energía de activación (Eₐ)",
+            "Se consume totalmente como un reactivo"
+          ],
+          correct: 1,
+          explanation: "El catalizador proporciona un mecanismo alternativo con menor barrera energética (Eₐ) y se recupera al final."
+        }
+      },
+      {
+        id: "cap7",
+        unit: "UNIDAD III · Rapidez de reacción y equilibrio químico",
+        title: "Capítulo VII: Equilibrio químico",
+        lead: "Muchas reacciones no se completan al 100%, sino que alcanzan un estado dinámico de balance perfecto.",
+        sections: [
+          {
+            heading: "1. Reacciones reversibles · 2. Equilibrio dinámico",
+            html: `
+              <p>Una reacción reversible ocurre en ambos sentidos (<code>⇄</code>). Se alcanza el <strong>equilibrio químico</strong> cuando la velocidad directa iguala a la velocidad inversa (<code>v_d = v_i</code>). Las concentraciones permanecen constantes, aunque las moléculas siguen reaccionando.</p>
+            `
+          },
+          {
+            heading: "3. Factores · 4. Catalizadores · 5. Principio de Le Chatelier",
+            html: `
+              <p><strong>Principio de Le Chatelier:</strong> si se perturba un sistema en equilibrio (cambio de concentración, presión o temperatura), el sistema se desplaza en el sentido que <em>contrarresta</em> dicha perturbación. Los <strong>catalizadores</strong> no desplazan el equilibrio; solo hacen que se alcance más rápido.</p>
+            `
+          },
+          {
+            heading: "6. Constante de equilibrio (Kc) · 7. Producto de solubilidad (Kps)",
+            html: `
+              <div class="formula-box">Para aA + bB ⇄ cC + dD: &nbsp; Kc = ([C]ᶜ · [D]ᵈ) / ([A]ᵃ · [B]ᵇ)</div>
+              <p>En sales poco solubles (ej. <code>AgCl(s) ⇄ Ag⁺(ac) + Cl⁻(ac)</code>), los sólidos puros no entran en la constante:</p>
+              <div class="formula-box">Kps = [Ag⁺] · [Cl⁻]</div>
+            `
+          }
+        ],
+        example: {
+          title: "Ejemplo resuelto: Desplazamiento en N₂ + 3 H₂ ⇄ 2 NH₃ + calor",
+          steps: [
+            "Si aumentamos la presión, el equilibrio se mueve hacia donde hay menos moles de gas (4 mol → 2 mol): hacia la derecha (más NH₃).",
+            "Si aumentamos la temperatura, al ser exotérmica, el equilibrio se desplaza hacia la izquierda (consume calor)."
+          ]
+        },
+        alert: "En la expresión de Kc y Kps NUNCA se incluyen sólidos puros (s) ni líquidos puros (l), porque su concentración efectiva es constante.",
+        quiz: {
+          question: "En el equilibrio químico, ¿qué ocurre con las velocidades directa e inversa?",
+          options: [
+            "Ambas se vuelven cero",
+            "Son iguales entre sí (v_d = v_i)",
+            "La directa siempre es mayor que la inversa"
+          ],
+          correct: 1,
+          explanation: "El equilibrio químico es dinámico: las reacciones no se detienen, simplemente ocurren a la misma rapidez en ambos sentidos."
+        }
+      },
+      {
+        id: "cap8",
+        unit: "UNIDAD III · Rapidez de reacción y equilibrio químico",
+        title: "Capítulo VIII: Ácidos y bases en solución acuosa: pH",
+        lead: "Aprende a cuantificar la acidez o alcalinidad de cualquier disolución mediante la escala logarítmica de pH.",
+        sections: [
+          {
+            heading: "1. Arrhenius y 2. Brønsted-Lowry",
+            html: `
+              <ul>
+                <li><strong>Arrhenius:</strong> ácido libera <code>H⁺</code> en agua; base libera <code>OH⁻</code>.</li>
+                <li><strong>Brønsted-Lowry:</strong> ácido <em>dona</em> protones (H⁺); base <em>acepta</em> protones (creando pares conjugados).</li>
+              </ul>
+            `
+          },
+          {
+            heading: "3. Kw · 4. pH · 5. pOH · 6. Indicadores",
+            html: `
+              <div class="formula-box">
+                Kw = [H⁺] · [OH⁻] = 1 × 10⁻¹⁴ (a 25 °C)<br>
+                pH = -log[H⁺] &nbsp;|&nbsp; pOH = -log[OH⁻] &nbsp;|&nbsp; pH + pOH = 14
+              </div>
+              <p>A 25 °C: <strong>pH &lt; 7</strong> ácido, <strong>pH = 7</strong> neutro, <strong>pH &gt; 7</strong> básico. Los <strong>indicadores</strong> (fenolftaleína, papel tornasol) cambian de color según el pH.</p>
+            `
+          },
+          {
+            heading: "7. Hidrólisis · 8. Efecto del ion común · 9. Soluciones reguladoras (buffer)",
+            html: `
+              <p>La <strong>hidrólisis</strong> explica por qué ciertas sales alteran el pH del agua. Las <strong>soluciones reguladoras o buffer</strong> (ej. ácido débil + su sal conjugada) resisten cambios bruscos de pH al añadir pequeñas cantidades de ácido o base fuerte, siendo vitales en la sangre humana (pH ≈ 7,4).</p>
+            `
+          }
+        ],
+        example: {
+          title: "Ejemplo resuelto: pH de una solución de HCl 0,001 M",
+          steps: [
+            "HCl es un ácido fuerte y se disocia al 100%, así que [H⁺] = 0,001 M = 1 × 10⁻³ M.",
+            "pH = -log(1 × 10⁻³) = 3.",
+            "pOH = 14 - 3 = 11."
+          ]
+        },
+        alert: "La escala de pH es logarítmica: una solución con pH 3 es 10 veces más ácida que una con pH 4, y 100 veces más ácida que una con pH 5.",
+        quiz: {
+          question: "Si una solución acuosa a 25 °C tiene [OH⁻] = 1 × 10⁻⁴ M, ¿cuál es su pH?",
+          options: ["4", "10", "14"],
+          correct: 1,
+          explanation: "Primero pOH = -log(10⁻⁴) = 4. Luego pH = 14 - pOH = 14 - 4 = 10 (básica)."
+        }
+      },
+      {
+        id: "cap9",
+        unit: "UNIDAD IV · Electroquímica",
+        title: "Capítulo IX: Conductividad eléctrica de las soluciones. Teoría de Arrhenius",
+        lead: "Por qué el agua con sal conduce la corriente eléctrica y el agua destilada con azúcar no.",
+        sections: [
+          {
+            heading: "1. Conductividad · 2. Migración de los iones · 3. Electrolitos vs. no-electrolitos",
+            html: `
+              <p>La electricidad en solución acuosa no la transportan electrones libres sino <strong>iones en movimiento</strong>: los cationes (+) migran al cátodo (-) y los aniones (-) migran al ánodo (+). Los <strong>electrolitos</strong> (ácidos, bases, sales) se disocian y conducen corriente; los <strong>no-electrolitos</strong> (azúcar, alcohol) no forman iones.</p>
+            `
+          },
+          {
+            heading: "4. Teoría de la ionización de Arrhenius · 5. Teoría moderna",
+            html: `
+              <p>Arrhenius propuso que al disolverse en agua los electrolitos se separan en iones con cargas opuestas. La <strong>teoría moderna</strong> precisa que los compuestos iónicos (como el NaCl) ya estaban formados por iones en el sólido y simplemente se <em>disocian</em> rodeándose de moléculas de agua (hidratación).</p>
+            `
+          }
+        ],
+        example: {
+          title: "Ejemplo: Disociación de NaCl y CaCl₂",
+          steps: [
+            "NaCl(s) → Na⁺(ac) + Cl⁻(ac) (2 moles de iones por mol de sal).",
+            "CaCl₂(s) → Ca²⁺(ac) + 2 Cl⁻(ac) (3 moles de iones, mayor conductividad a igual molaridad)."
+          ]
+        },
+        alert: "Un electrolito sólido seco (como la sal de mesa en el salero) NO conduce la electricidad porque sus iones están fijos en la red cristalina y no pueden migrar.",
+        quiz: {
+          question: "¿Cuál de estas sustancias disueltas en agua es un NO-electrolito?",
+          options: ["NaCl", "HCl", "Glucosa (C₆H₁₂O₆)"],
+          correct: 2,
+          explanation: "La glucosa es un compuesto covalente que se disuelve en moléculas neutras sin formar iones."
+        }
+      },
+      {
+        id: "cap10",
+        unit: "UNIDAD IV · Electroquímica",
+        title: "Capítulo X: Electrólisis",
+        lead: "Usar energía eléctrica para forzar reacciones químicas que no ocurrirían por sí solas.",
+        sections: [
+          {
+            heading: "1. Principios generales · 3. Reacciones anódicas · 4. Reacciones catódicas",
+            html: `
+              <p>En una celda electrolítica, una fuente externa de corriente directa fuerza una reacción no espontánea. Siempre ocurre:</p>
+              <ul>
+                <li><strong>Ánodo (polo + en electrólisis):</strong> <em>oxidación</em> (pérdida de electrones).</li>
+                <li><strong>Cátodo (polo - en electrólisis):</strong> <em>reducción</em> (ganancia de electrones).</li>
+              </ul>
+            `
+          },
+          {
+            heading: "2. Leyes de Faraday",
+            html: `
+              <p>La masa de sustancia depositada o liberada en un electrodo es directamente proporcional a la carga eléctrica (Q = I · t) que circula:</p>
+              <div class="formula-box">m = (Q · Eq) / F &nbsp; donde F = 96 500 C/mol e⁻</div>
+            `
+          },
+          {
+            heading: "5–9. Electrólisis industriales clave",
+            html: `
+              <ul>
+                <li><strong>NaCl fundido:</strong> produce Na metálico (cátodo) y Cl₂ gaseoso (ánodo).</li>
+                <li><strong>NaCl en solución (salmuera):</strong> produce H₂, Cl₂ y NaOH.</li>
+                <li><strong>HCl y H₂SO₄ acuosos:</strong> permiten obtener H₂ en el cátodo y Cl₂ u O₂ en el ánodo.</li>
+                <li><strong>Otros procesos:</strong> galvanoplastia (cromado, plateado) y obtención de aluminio.</li>
+              </ul>
+            `
+          }
+        ],
+        example: {
+          title: "Ejemplo resuelto: Masa de cobre depositada con 9650 C",
+          steps: [
+            "Reacción en el cátodo: Cu²⁺ + 2 e⁻ → Cu(s).",
+            "Masa equivalente de Cu = 63,5 / 2 = 31,75 g/eq.",
+            "m = (9650 C × 31,75 g/eq) / 96500 C/eq = 3,175 g de Cu."
+          ]
+        },
+        alert: "Regla mnemotécnica infalible: 'AnOx' (Ánodo = Oxidación) y 'RedCat' (Reducción = Cátodo). Esto se cumple SIEMPRE, tanto en electrólisis como en pilas.",
+        quiz: {
+          question: "¿Qué proceso ocurre siempre en el ánodo?",
+          options: ["Reducción", "Oxidación", "Precipitación neutra"],
+          correct: 1,
+          explanation: "En toda celda electroquímica (galvánica o electrolítica), la oxidación ocurre en el ánodo."
+        }
+      },
+      {
+        id: "cap11",
+        unit: "UNIDAD IV · Electroquímica",
+        title: "Capítulo XI: Potenciales electroquímicos",
+        lead: "De la química a la electricidad: cómo funcionan las pilas, baterías y el fenómeno de la corrosión.",
+        sections: [
+          {
+            heading: "1. Celdas galvánicas · 2. Fuerza electromotriz (fem)",
+            html: `
+              <p>Una <strong>pila o celda galvánica</strong> transforma una reacción redox <em>espontánea</em> en corriente eléctrica. La fuerza electromotriz estándar se calcula con los potenciales de reducción (E°):</p>
+              <div class="formula-box">E°_celda = E°_cátodo - E°_ánodo &nbsp;(espontánea si E°_celda &gt; 0)</div>
+            `
+          },
+          {
+            heading: "3. Ecuación de Nernst",
+            html: `
+              <p>Permite calcular el potencial de una celda cuando las concentraciones no son estándar (1 M):</p>
+              <div class="formula-box">E = E° - (0,0592 / n) · log Q &nbsp;(a 25 °C)</div>
+            `
+          },
+          {
+            heading: "4. Acumuladores y pilas · 5. Corrosión de metales",
+            html: `
+              <p>Las pilas secas son primarias (no recargables) y los acumuladores (ej. batería de plomo-ácido de autos, ion-litio) son secundarios (recargables). La <strong>corrosión</strong> es la oxidación electroquímica indeseada de un metal (como el hierro al formar herrumbre) y se previene con pintura, galvanizado o ánodos de sacrificio.</p>
+            `
+          }
+        ],
+        example: {
+          title: "Ejemplo resuelto: Pila Daniell (Zn / Cu)",
+          steps: [
+            "E°(Cu²⁺/Cu) = +0,34 V (se reduce en el cátodo).",
+            "E°(Zn²⁺/Zn) = -0,76 V (se oxida en el ánodo).",
+            "E°_celda = (+0,34) - (-0,76) = +1,10 V (reacción espontánea)."
+          ]
+        },
+        alert: "Al invertir una semirreacción para escribir la oxidación, no multipliques E° por los coeficientes estequiométricos: el potencial es una propiedad intensiva.",
+        quiz: {
+          question: "¿Qué condición indica que una celda galvánica es espontánea?",
+          options: ["E°_celda < 0", "E°_celda = 0", "E°_celda > 0"],
+          correct: 2,
+          explanation: "Un potencial de celda positivo (E°_celda > 0) indica que la reacción libera energía libre y produce corriente de forma espontánea."
+        }
+      },
+      {
+        id: "cap12",
+        unit: "UNIDAD IV · Electroquímica",
+        title: "Capítulo XII: Igualación de ecuaciones de oxidorreducción",
+        lead: "Aprende a balancear reacciones complejas donde se transfieren electrones mediante los métodos oficiales.",
+        sections: [
+          {
+            heading: "1. Números de oxidación · 2. Oxidación y reducción",
+            html: `
+              <ul>
+                <li><strong>Oxidación:</strong> pérdida de electrones (el número de oxidación <em>aumenta</em>). Quien se oxida es el <em>agente reductor</em>.</li>
+                <li><strong>Reducción:</strong> ganancia de electrones (el número de oxidación <em>disminuye</em>). Quien se reduce es el <em>agente oxidante</em>.</li>
+              </ul>
+            `
+          },
+          {
+            heading: "3. Métodos de igualación · 4. Oxidantes comunes",
+            html: `
+              <p><strong>Método del ion-electrón (en medio ácido o básico):</strong></p>
+              <ol>
+                <li>Divide la ecuación en dos semirreacciones (oxidación y reducción).</li>
+                <li>Balancea los átomos distintos de O y H.</li>
+                <li>Balancea O añadiendo <code>H₂O</code> y balancea H añadiendo <code>H⁺</code>.</li>
+                <li>Balancea la carga añadiendo electrones (<code>e⁻</code>).</li>
+                <li>Iguala los electrones ganados y perdidos, suma y simplifica.</li>
+              </ol>
+              <p>Oxidantes fuertes frecuentes: <code>KMnO₄</code> (permanganato), <code>K₂Cr₂O₇</code> (dicromato) y <code>HNO₃</code> (ácido nítrico).</p>
+            `
+          }
+        ],
+        example: {
+          title: "Ejemplo rápido: Identificar oxidación y reducción en Zn + Cu²⁺ → Zn²⁺ + Cu",
+          steps: [
+            "Zn pasa de 0 a +2 → pierde 2 e⁻ (se oxida, es el agente reductor).",
+            "Cu²⁺ pasa de +2 a 0 → gana 2 e⁻ (se reduce, es el agente oxidante)."
+          ]
+        },
+        alert: "Regla rápida: en un compuesto neutro la suma de todos los números de oxidación es 0. El O suele ser -2 (salvo en peróxidos -1) y el H es +1 (salvo en hidruros metálicos -1).",
+        quiz: {
+          question: "Si un elemento pasa de número de oxidación +6 a +3, ¿qué le ocurrió?",
+          options: ["Se oxidó (perdió 3 e⁻)", "Se redujo (ganó 3 e⁻)", "No hubo cambio redox"],
+          correct: 1,
+          explanation: "Al disminuir su número de oxidación de +6 a +3, ganó 3 electrones: se redujo."
+        }
+      },
+      {
+        id: "cap13",
+        unit: "UNIDAD V · Energía calórica: Cambios de fase. Reacción química",
+        title: "Capítulo XIII: Calor y cambios de fase",
+        lead: "Distingue con claridad entre calor y temperatura y calcula la energía necesaria para fundir o evaporar una sustancia.",
+        sections: [
+          {
+            heading: "1. Calor y temperatura",
+            html: `
+              <p>La <strong>temperatura</strong> mide la energía cinética promedio de las partículas (se mide en °C o K). El <strong>calor (Q)</strong> es energía térmica en tránsito entre cuerpos a distinta temperatura (en joules o calorías).</p>
+              <div class="formula-box">Calor sensible: Q = m · c · ΔT</div>
+            `
+          },
+          {
+            heading: "2. Calor de vaporización · 3. Calor de fusión · 4. Equilibrios de fase",
+            html: `
+              <p>Durante un cambio de fase (sólido ⇄ líquido ⇄ vapor) la temperatura permanece <strong>constante</strong> porque toda la energía se usa para vencer fuerzas intermoleculares (calor latente).</p>
+              <div class="formula-box">Calor latente: Q = m · L &nbsp;(agua: Lf = 80 cal/g, Lv = 540 cal/g)</div>
+            `
+          }
+        ],
+        example: {
+          title: "Ejemplo resuelto: Calor para fundir 50 g de hielo a 0 °C",
+          steps: [
+            "No hay cambio de temperatura, es un cambio de fase (fusión).",
+            "Q = m · Lf = 50 g × 80 cal/g = 4000 cal = 4 kcal."
+          ]
+        },
+        alert: "Mientras el agua hierve a 100 °C en una olla abierta, añadir más fuego NO sube su temperatura: solo hace que se evapore más rápido.",
+        quiz: {
+          question: "¿Cuánta energía se requiere para vaporizar 10 g de agua a 100 °C? (Lv = 540 cal/g)",
+          options: ["800 cal", "1000 cal", "5400 cal"],
+          correct: 2,
+          explanation: "Q = m · Lv = 10 g × 540 cal/g = 5400 cal."
+        }
+      },
+      {
+        id: "cap14",
+        unit: "UNIDAD V · Energía calórica: Cambios de fase. Reacción química",
+        title: "Capítulo XIV: Calor de reacción",
+        lead: "Explora la termodinámica química: por qué unas reacciones liberan calor, otras se enfrían solas y qué define la espontaneidad.",
+        sections: [
+          {
+            heading: "1. Calorimetría · 2. Exotérmicas y endotérmicas",
+            html: `
+              <ul>
+                <li><strong>Reacción exotérmica (ΔH &lt; 0):</strong> libera calor hacia el entorno (ej. combustión).</li>
+                <li><strong>Reacción endotérmica (ΔH &gt; 0):</strong> absorbe calor del entorno (ej. fotosíntesis).</li>
+              </ul>
+            `
+          },
+          {
+            heading: "3. Ley de Hess · 4. Entalpía (ΔH)",
+            html: `
+              <p>La <strong>Ley de Hess</strong> establece que el cambio de entalpía total de una reacción es independiente del camino o número de etapas seguidas: es la suma algebraica de las entalpías de las etapas intermedias.</p>
+            `
+          },
+          {
+            heading: "5. Entropía (ΔS) · 6. Energía libre de Gibbs (ΔG)",
+            html: `
+              <p>La <strong>entropía (S)</strong> mide el desorden molecular. La <strong>energía libre de Gibbs</strong> predice si una reacción es espontánea a presión y temperatura constantes:</p>
+              <div class="formula-box">ΔG = ΔH - T · ΔS &nbsp;→&nbsp; Espontánea si ΔG &lt; 0</div>
+            `
+          }
+        ],
+        example: {
+          title: "Ejemplo: Predicción de espontaneidad",
+          steps: [
+            "Si ΔH < 0 (exotérmica) y ΔS > 0 (aumenta el desorden), entonces ΔG es SIEMPRE negativo.",
+            "La reacción es espontánea a cualquier temperatura."
+          ]
+        },
+        alert: "En la ecuación ΔG = ΔH - T·ΔS, asegúrate de que ΔH y ΔS estén en las mismas unidades (ambos en kJ o ambos en J) y que la temperatura T esté en Kelvin (K).",
+        quiz: {
+          question: "¿Qué signo tiene ΔH en una reacción que libera calor (exotérmica)?",
+          options: ["Positivo (+)", "Negativo (-)", "Igual a cero (0)"],
+          correct: 1,
+          explanation: "El sistema pierde energía en forma de calor hacia el entorno, por lo tanto ΔH < 0."
+        }
+      },
+      {
+        id: "cap15",
+        unit: "UNIDAD VI · Átomos y moléculas. Tabla periódica",
+        title: "Capítulo XV: La estructura de la materia",
+        lead: "Un viaje desde los primeros tubos de descarga hasta el modelo mecánico-cuántico del átomo moderno.",
+        sections: [
+          {
+            heading: "1. Descargas en gases · 2. Radiactividad · 3. Partículas subatómicas",
+            html: `
+              <p>Los experimentos con rayos catódicos llevaron al descubrimiento del <strong>electrón</strong> (carga -, masa despreciable). El núcleo concentra casi toda la masa con <strong>protones</strong> (carga +) y <strong>neutrones</strong> (carga 0).</p>
+            `
+          },
+          {
+            heading: "4. Teoría atómica · 5. La corona del átomo",
+            html: `
+              <p>Evolución: Dalton (esfera indivisible) → Thomson (budín de pasas) → Rutherford (núcleo denso) → Bohr (órbitas cuantizadas) → Modelo cuántico (orbitales). En la <strong>corona</strong>, los electrones se ordenan en niveles (<em>n</em> = 1, 2, 3...) y subniveles (<em>s, p, d, f</em>) según el principio de Aufbau (regla de las diagonales).</p>
+              <div class="formula-box">Capacidad máxima por subnivel: s=2, p=6, d=10, f=14</div>
+            `
+          }
+        ],
+        example: {
+          title: "Ejemplo resuelto: Configuración electrónica del Oxígeno (Z = 8)",
+          steps: [
+            "Debemos ubicar 8 electrones en orden creciente de energía.",
+            "1s² 2s² 2p⁴ (2 + 2 + 4 = 8 electrones).",
+            "Electrones de valencia (último nivel n=2): 2 + 4 = 6."
+          ]
+        },
+        alert: "Un orbital no es una pista circular rígida como un planeta alrededor del Sol; es una región del espacio donde hay alta probabilidad de encontrar al electrón.",
+        quiz: {
+          question: "¿Cuántos electrones caben como máximo en el subnivel p?",
+          options: ["2", "6", "10"],
+          correct: 1,
+          explanation: "El subnivel p tiene 3 orbitales, y cada orbital aloja máximo 2 electrones: 3 × 2 = 6."
+        }
+      },
+      {
+        id: "cap16",
+        unit: "UNIDAD VI · Átomos y moléculas. Tabla periódica",
+        title: "Capítulo XVI: Clasificación periódica de los elementos",
+        lead: "La Tabla Periódica no es una lista para memorizar: es un mapa predictivo del comportamiento de la materia.",
+        sections: [
+          {
+            heading: "1. Primeros intentos · 2. Tabla periódica moderna",
+            html: `
+              <p>De las tríadas de Döbereiner y la tabla de Mendeléiev (por masa atómica) pasamos a la tabla moderna de Moseley ordenada por <strong>número atómico creciente (Z)</strong>. Tiene 7 <strong>períodos</strong> (filas = número de niveles) y 18 <strong>grupos</strong> (columnas = electrones de valencia similares).</p>
+            `
+          },
+          {
+            heading: "3–5. Configuración, ubicación y valencia",
+            html: `
+              <p>El último nivel ocupado indica el <strong>período</strong>. Los electrones del último nivel indican el grupo representativo (bloques s y p) y la valencia principal.</p>
+            `
+          },
+          {
+            heading: "6. Propiedades periódicas",
+            html: `
+              <ul>
+                <li><strong>Radio atómico:</strong> aumenta hacia abajo y hacia la izquierda.</li>
+                <li><strong>Energía de ionización y electronegatividad:</strong> aumentan hacia arriba y hacia la derecha (el Flúor es el elemento más electronegativo).</li>
+              </ul>
+            `
+          }
+        ],
+        example: {
+          title: "Ejemplo: Ubicar el Sodio (Z = 11)",
+          steps: [
+            "Configuración: 1s² 2s² 2p⁶ 3s¹.",
+            "Nivel más alto = 3 → Período 3.",
+            "Termina en s¹ → Grupo IA (1), metal alcalino, valencia +1."
+          ]
+        },
+        alert: "Los gases nobles (Grupo VIIIA / 18) son muy estables porque ya tienen su capa de valencia llena (octeto completo, excepto el Helio con 2 e⁻).",
+        quiz: {
+          question: "¿Cuál es el elemento más electronegativo de la tabla periódica?",
+          options: ["Sodio (Na)", "Oxígeno (O)", "Flúor (F)"],
+          correct: 2,
+          explanation: "El Flúor está en la parte superior derecha (sin contar gases nobles), con electronegatividad 4,0 en la escala de Pauling."
+        }
+      },
+      {
+        id: "cap17",
+        unit: "UNIDAD VI · Átomos y moléculas. Tabla periódica",
+        title: "Capítulo XVII: Enlaces químicos",
+        lead: "Por qué los átomos se unen formando cristales duros, líquidos vitales o gases invisibles.",
+        sections: [
+          {
+            heading: "1. Enlace iónico · 2. Covalente · 3. Polarizado · 9. Metálico",
+            html: `
+              <ul>
+                <li><strong>Iónico (ΔEN &gt; 1,7):</strong> transferencia de electrones (Metal + No metal). Ej.: NaCl.</li>
+                <li><strong>Covalente (ΔEN &lt; 1,7):</strong> compartición de electrones entre no metales (apolar si ΔEN ≈ 0, polar si hay diferencia).</li>
+                <li><strong>Metálico:</strong> cationes inmersos en un 'mar de electrones' deslocalizados (conductividad y maleabilidad).</li>
+              </ul>
+            `
+          },
+          {
+            heading: "4. Resonancia · 5. Paramagnetismo/diamagnetismo · 6–8. Sigma (σ), Pi (π) e hibridación",
+            html: `
+              <p>Un enlace sencillo es <strong>sigma (σ)</strong>; un enlace doble tiene 1 σ + 1 <strong>pi (π)</strong>; un triple tiene 1 σ + 2 π. La <strong>hibridación</strong> (sp³, sp², sp) explica la geometría de moléculas como el metano (CH₄, tetraédrica). La presencia de electrones desapareados genera <em>paramagnetismo</em>.</p>
+            `
+          },
+          {
+            heading: "10. Enlace de hidrógeno · 11. Fuerzas de Van der Waals · 12. Geometría molecular",
+            html: `
+              <p>Son fuerzas <em>intermoleculares</em>. El <strong>enlace de hidrógeno</strong> (H unido a F, O o N) explica por qué el agua es líquida a temperatura ambiente y por qué el hielo flota. La geometría se predice con la repulsión de pares electrónicos (lineal, angular, trigonal plana, tetraédrica).</p>
+            `
+          }
+        ],
+        example: {
+          title: "Ejemplo: Clasificar el enlace en H₂O y en MgO",
+          steps: [
+            "H₂O: entre dos no metales (O e H) con diferencia de electronegatividad apreciable → enlace covalente polar (y entre moléculas forma puentes de hidrógeno).",
+            "MgO: entre metal (Mg) y no metal (O) → enlace iónico."
+          ]
+        },
+        alert: "No confundas un enlace covalente (dentro de la molécula, muy fuerte) con un puente de hidrógeno o fuerza de Van der Waals (entre moléculas, mucho más débil).",
+        quiz: {
+          question: "¿Qué tipos de enlace forman un enlace doble (C=C)?",
+          options: ["Dos enlaces sigma", "Un enlace sigma (σ) y un enlace pi (π)", "Dos enlaces pi"],
+          correct: 1,
+          explanation: "Todo enlace múltiple tiene exactamente un enlace sigma (solapamiento frontal) y el resto son enlaces pi (solapamiento lateral)."
+        }
+      },
+      {
+        id: "cap18",
+        unit: "UNIDAD VI · Átomos y moléculas. Tabla periódica",
+        title: "Capítulo XVIII (XVII en el libro): Núcleo atómico",
+        lead: "En el corazón del átomo se esconde la energía más potente del universo: reacciones nucleares, isótopos y aplicaciones.",
+        sections: [
+          {
+            heading: "1. Estructura · 2. Número atómico (Z) · 3. Número másico (A) · 4. Isótopos · 5. Isobaros",
+            html: `
+              <div class="formula-box">A = Z + N &nbsp;(A: protones + neutrones; Z: protones)</div>
+              <ul>
+                <li><strong>Isótopos:</strong> mismo Z, distinto A (ej. ¹²C y ¹⁴C).</li>
+                <li><strong>Isobaros:</strong> mismo A, distinto Z (ej. ⁴⁰K y ⁴⁰Ca).</li>
+              </ul>
+            `
+          },
+          {
+            heading: "6. Radiactividad · 7. Transmutación · 8. Fisión · 9. Fusión · 10. Aplicaciones",
+            html: `
+              <ul>
+                <li><strong>Emisiones radiactivas:</strong> alfa (α, núcleos de ⁴He), beta (β⁻, electrones rápidos) y gamma (γ, radiación electromagnética).</li>
+                <li><strong>Fisión nuclear:</strong> división de un núcleo pesado (ej. ²³⁵U) liberando energía (centrales nucleares).</li>
+                <li><strong>Fusión nuclear:</strong> unión de núcleos ligeros (ej. hidrógeno → helio) como ocurre en el Sol y las estrellas.</li>
+                <li><strong>Aplicaciones:</strong> radioterapia médica, trazadores diagnósticos, datación con Carbono-14 y generación eléctrica.</li>
+              </ul>
+            `
+          }
+        ],
+        example: {
+          title: "Ejemplo resuelto: Protones, neutrones y electrones del ²³⁵₉₂U",
+          steps: [
+            "Z = 92 → tiene 92 protones (y 92 electrones si el átomo es neutro).",
+            "A = 235 → neutrones N = A - Z = 235 - 92 = 143 neutrones."
+          ]
+        },
+        alert: "En una reacción nuclear se conserva la suma de los números másicos (A) y la suma de los números atómicos (Z), pero un elemento SÍ puede transformarse en otro distinto (transmutación).",
+        quiz: {
+          question: "¿Qué son dos átomos con el mismo número de protones (Z) pero diferente número de neutrones (N)?",
+          options: ["Isobaros", "Isótopos", "Isómeros"],
+          correct: 1,
+          explanation: "Los isótopos pertenecen al mismo elemento químico (mismo Z) pero difieren en su masa (distinto N y A)."
+        }
+      }
+    ];
+
+    /* ==========================================================================
+       ESTADO Y PERSISTENCIA EN LOCALSTORAGE
+       ========================================================================== */
+    const STORAGE_KEY_DONE = "quimica_progreso_completados_v1";
+    const STORAGE_KEY_THEME = "quimica_tema_v1";
+
+    let completedIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_DONE) || "[]"));
+    let currentChapterId = CHAPTERS[0].id;
+
+    // Elementos del DOM
+    const sidebarNav = document.getElementById("sidebarNav");
+    const readingContainer = document.getElementById("readingContainer");
+    const searchInput = document.getElementById("searchInput");
+    const progressText = document.getElementById("progressText");
+    const progressBar = document.getElementById("progressBar");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    const menuToggle = document.getElementById("menuToggle");
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+
+    /* ==========================================================================
+       TEMA OSCURO / CLARO
+       ========================================================================== */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(STORAGE_KEY_THEME, theme);
+      if (theme === "dark") {
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "Claro";
+      } else {
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "Oscuro";
+      }
+    }
+
+    const savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || "light";
+    applyTheme(savedTheme);
+
+    themeToggle.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+
+    /* ==========================================================================
+       BARRA LATERAL Y BUSCADOR
+       ========================================================================== */
+    function renderSidebar(filterText = "") {
+      const q = filterText.trim().toLowerCase();
+      const grouped = {};
+
+      CHAPTERS.forEach(ch => {
+        const matches = !q ||
+          ch.title.toLowerCase().includes(q) ||
+          ch.unit.toLowerCase().includes(q) ||
+          ch.lead.toLowerCase().includes(q);
+        if (!matches) return;
+        if (!grouped[ch.unit]) grouped[ch.unit] = [];
+        grouped[ch.unit].push(ch);
+      });
+
+      sidebarNav.innerHTML = "";
+      const units = Object.keys(grouped);
+
+      if (units.length === 0) {
+        sidebarNav.innerHTML = `<p style="padding:1rem;font-size:0.88rem;color:var(--text-muted);">No se encontraron temas para "${filterText}".</p>`;
+        return;
+      }
+
+      units.forEach(unitName => {
+        const groupDiv = document.createElement("div");
+        groupDiv.className = "unit-group";
+
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "unit-title";
+        titleDiv.textContent = unitName;
+        groupDiv.appendChild(titleDiv);
+
+        grouped[unitName].forEach(ch => {
+          const btn = document.createElement("button");
+          btn.className = "nav-item" + (ch.id === currentChapterId ? " active" : "");
+          btn.innerHTML = `
+            <span>${ch.title.replace(/^Capítulo\s+/i, "Cap. ")}</span>
+            <span class="nav-check">${completedIds.has(ch.id) ? "✓" : ""}</span>
+          `;
+          btn.addEventListener("click", () => {
+            selectChapter(ch.id);
+            closeMobileMenu();
+          });
+          groupDiv.appendChild(btn);
+        });
+
+        sidebarNav.appendChild(groupDiv);
+      });
+    }
+
+    searchInput.addEventListener("input", (e) => renderSidebar(e.target.value));
+
+    /* ==========================================================================
+       PROGRESO GLOBAL
+       ========================================================================== */
+    function updateProgressUI() {
+      const done = completedIds.size;
+      const total = CHAPTERS.length;
+      const pct = Math.round((done / total) * 100);
+      progressText.textContent = `${done} / ${total} completados`;
+      progressBar.style.width = `${pct}%`;
+    }
+
+    /* ==========================================================================
+       RENDERIZADO DEL CAPÍTULO
+       ========================================================================== */
+    function selectChapter(id) {
+      currentChapterId = id;
+      const idx = CHAPTERS.findIndex(c => c.id === id);
+      const ch = CHAPTERS[idx];
+      const isDone = completedIds.has(ch.id);
+
+      const sectionsHTML = ch.sections.map(sec => `
+        <section class="section-block">
+          <h2>${sec.heading}</h2>
+          ${sec.html}
+        </section>
+      `).join("");
+
+      const exampleStepsHTML = ch.example.steps.map(step => `<li>${step}</li>`).join("");
+
+      const quizOptionsHTML = ch.quiz.options.map((opt, i) => `
+        <button class="quiz-btn" data-index="${i}">${opt}</button>
+      `).join("");
+
+      readingContainer.innerHTML = `
+        <article class="chapter-card">
+          <div class="chapter-meta">
+            <span class="unit-badge">${ch.unit}</span>
+            <span style="font-size:0.85rem;color:var(--text-muted);font-weight:600;">
+              Capítulo ${idx + 1} de ${CHAPTERS.length}
+            </span>
+          </div>
+
+          <h1 class="chapter-title">${ch.title}</h1>
+          <p class="chapter-lead">${ch.lead}</p>
+
+          ${sectionsHTML}
+
+          <div class="example-box">
+            <div class="example-title">★ ${ch.example.title}</div>
+            <ol style="margin-left:1.25rem;">${exampleStepsHTML}</ol>
+          </div>
+
+          <details class="collapsible alert-amber">
+            <summary>⚠️ Detalle técnico y errores comunes</summary>
+            <div class="collapsible-body">
+              <p>${ch.alert}</p>
+            </div>
+          </details>
+
+          <details class="collapsible quiz-box" open>
+            <summary>🧠 Autoevaluación rápida</summary>
+            <div class="collapsible-body">
+              <p><strong>${ch.quiz.question}</strong></p>
+              <div class="quiz-options" id="quizOptions">${quizOptionsHTML}</div>
+              <div class="quiz-feedback" id="quizFeedback"></div>
+            </div>
+          </details>
+
+          <div class="chapter-footer">
+            <button class="btn-complete ${isDone ? "done" : ""}" id="btnComplete">
+              ${isDone ? "✓ Capítulo completado" : "Marcar como completado"}
+            </button>
+            <div class="nav-arrows">
+              <button class="btn-nav" id="btnPrev" ${idx === 0 ? "disabled" : ""}>← Anterior</button>
+              <button class="btn-nav" id="btnNext" ${idx === CHAPTERS.length - 1 ? "disabled" : ""}>Siguiente →</button>
+            </div>
+          </div>
+        </article>
+      `;
+
+      // Interactividad de la autoevaluación
+      const quizBtns = readingContainer.querySelectorAll(".quiz-btn");
+      const quizFeedback = document.getElementById("quizFeedback");
+      quizBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const chosen = Number(btn.getAttribute("data-index"));
+          quizBtns.forEach(b => b.classList.remove("correct", "wrong"));
+          if (chosen === ch.quiz.correct) {
+            btn.classList.add("correct");
+            quizFeedback.style.background = "var(--accent-secondary-light)";
+            quizFeedback.style.color = "var(--accent-secondary)";
+            quizFeedback.textContent = "✓ ¡Correcto! " + ch.quiz.explanation;
+          } else {
+            btn.classList.add("wrong");
+            quizFeedback.style.background = "var(--accent-amber-light)";
+            quizFeedback.style.color = "var(--accent-amber)";
+            quizFeedback.textContent = "× Intenta de nuevo. Pista: " + ch.quiz.explanation;
+          }
+          quizFeedback.classList.add("show");
+        });
+      });
+
+      // Botón completar
+      document.getElementById("btnComplete").addEventListener("click", () => {
+        if (completedIds.has(ch.id)) {
+          completedIds.delete(ch.id);
+        } else {
+          completedIds.add(ch.id);
+        }
+        localStorage.setItem(STORAGE_KEY_DONE, JSON.stringify([...completedIds]));
+        updateProgressUI();
+        renderSidebar(searchInput.value);
+        selectChapter(ch.id);
+      });
+
+      // Navegación anterior/siguiente
+      document.getElementById("btnPrev").addEventListener("click", () => {
+        if (idx > 0) selectChapter(CHAPTERS[idx - 1].id);
+      });
+      document.getElementById("btnNext").addEventListener("click", () => {
+        if (idx < CHAPTERS.length - 1) selectChapter(CHAPTERS[idx + 1].id);
+      });
+
+      renderSidebar(searchInput.value);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ==========================================================================
+       MENÚ MÓVIL
+       ========================================================================== */
+    function closeMobileMenu() {
+      sidebar.classList.remove("open");
+      sidebarOverlay.classList.remove("show");
+    }
+
+    menuToggle.addEventListener("click", () => {
+      sidebar.classList.toggle("open");
+      sidebarOverlay.classList.toggle("show");
+    });
+    sidebarOverlay.addEventListener("click", closeMobileMenu);
+
+    // Inicialización
+    updateProgressUI();
+    selectChapter(CHAPTERS[0].id);
+  </script>
+</body>
+</html>
