@@ -216,6 +216,74 @@
       overflow-x: auto;
     }
 
+    /* Referencia a tabla periódica */
+    .pt-ref {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 6px;
+      padding: 0.02rem 0.42rem;
+      font: inherit;
+      font-size: 0.88em;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .pt-ref:hover { filter: brightness(1.12); }
+    .pt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.65rem;
+    }
+    .pt-card {
+      margin-top: 0.75rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+    }
+    .pt-tile {
+      width: 108px;
+      min-width: 108px;
+      border: 2px solid var(--primary);
+      border-radius: 10px;
+      background: var(--surface);
+      padding: 0.45rem;
+      text-align: center;
+    }
+    .pt-z { font-size: 0.72rem; color: var(--muted); text-align: left; font-weight: 700; }
+    .pt-sym { font-size: 1.7rem; font-weight: 800; color: var(--primary); line-height: 1.1; }
+    .pt-name { font-size: 0.76rem; color: var(--text); font-weight: 600; }
+    .pt-mass {
+      margin-top: 0.3rem;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--amber);
+      background: var(--amber-soft);
+      border-radius: 6px;
+      padding: 0.12rem 0.25rem;
+    }
+    .pt-meta { flex: 1; min-width: 210px; font-size: 0.9rem; }
+    .pt-pill {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 999px;
+      padding: 0.15rem 0.6rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
     .step-list { list-style: none; counter-reset: step; margin: 0.6rem 0; }
     .step-list li {
       counter-increment: step;
@@ -411,9 +479,15 @@
           <p>Como un átomo es diminuto, los químicos los agrupan en paquetes llamados <strong>mol</strong> (igual que una docena = 12 unidades, 1 mol = 6,022 × 10²³ piezas).</p>
 
           <div class="callout tip">
-            <strong>Acotación en caliente · Masa molar</strong>
-            Suma las masas de las piezas que forman la fórmula. En H₂O: 2 piezas de H (2 × 1) + 1 pieza de O (1 × 16) = <strong>18 g/mol</strong>.
+            <strong>Acotación en caliente · Masa molar (con referencia a la tabla periódica)</strong>
+            Suma las masas de las piezas que forman la fórmula. En H₂O: 2 piezas de
+            <button type="button" class="pt-ref" onclick="showElement('H', 'mod1PtCard')">H · 1 u → 1</button>
+            (2 × 1) + 1 pieza de
+            <button type="button" class="pt-ref" onclick="showElement('O', 'mod1PtCard')">O · 15,999 u → 16</button>
+            (1 × 16) = <strong>18 g/mol</strong>.
           </div>
+
+          <div id="mod1PtCard" class="pt-card" hidden></div>
 
           <div class="formula-box">
             Moles (n) = Masa en gramos (g) ÷ Masa molar (g/mol)<br>
@@ -477,6 +551,8 @@
           </div>
 
           <div class="formula-box" id="saltCalcBox"></div>
+          <div class="pt-chips" id="saltPtChips"></div>
+          <div id="mod2PtCard" class="pt-card" hidden></div>
 
           <div class="result-grid">
             <div class="result-tile"><div class="label">Fórmula</div><div class="val" id="saltFormula">MnS₂</div></div>
@@ -643,6 +719,17 @@
       "6. Ácidos, Bases y pH",
       "7. Redox y Núcleo"
     ];
+    const PERIODIC_TABLE = {
+      H:  { z: 1,  symbol: "H",  name: "Hidrógeno",  atomicMass: 1.008,  courseMass: 1 },
+      O:  { z: 8,  symbol: "O",  name: "Oxígeno",    atomicMass: 15.999, courseMass: 16 },
+      Fe: { z: 26, symbol: "Fe", name: "Hierro",     atomicMass: 55.845, courseMass: 56 },
+      Mn: { z: 25, symbol: "Mn", name: "Manganeso",  atomicMass: 54.938, courseMass: 55 },
+      Cu: { z: 29, symbol: "Cu", name: "Cobre",      atomicMass: 63.546, courseMass: 64 },
+      S:  { z: 16, symbol: "S",  name: "Azufre",     atomicMass: 32.06,  courseMass: 32 },
+      Cl: { z: 17, symbol: "Cl", name: "Cloro",      atomicMass: 35.45,  courseMass: 35.5 },
+      Br: { z: 35, symbol: "Br", name: "Bromo",      atomicMass: 79.904, courseMass: 80 },
+      I:  { z: 53, symbol: "I",  name: "Yodo",       atomicMass: 126.90, courseMass: 127 }
+    };
     const METALS = {
       Fe: { name: "hierro", vals: [2, 3], trad: { 2: "ferroso", 3: "férrico" } },
       Mn: { name: "manganeso", vals: [2, 3, 4, 6], trad: {} },
@@ -668,6 +755,29 @@
     ];
     let doneState = JSON.parse(localStorage.getItem("qm9_prog_done") || "[]");
     const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+    const fmtEs = (n) => String(n).replace(".", ",");
+
+    function showElement(symbol, targetId) {
+      const el = PERIODIC_TABLE[symbol];
+      const box = document.getElementById(targetId);
+      if (!el || !box) return;
+      const diff = el.courseMass - el.atomicMass;
+      const sign = diff >= 0 ? "+" : "";
+      box.hidden = false;
+      box.innerHTML = `
+        <div class="pt-tile" aria-label="Casilla de ${el.name}">
+          <div class="pt-z">Z = ${el.z}</div>
+          <div class="pt-sym">${el.symbol}</div>
+          <div class="pt-name">${el.name}</div>
+          <div class="pt-mass">↑ ${fmtEs(el.atomicMass)} u</div>
+        </div>
+        <div class="pt-meta">
+          <span class="pt-pill">Tabla: ${fmtEs(el.atomicMass)} u → Curso: ${fmtEs(el.courseMass)} g/mol</span>
+          <p><strong>De dónde sale el valor:</strong> la flecha marca la masa atómica promedio de la casilla de ${el.name} (ajuste didáctico: ${sign}${fmtEs(diff.toFixed(3))} g/mol).</p>
+          <p style="color:var(--muted);font-size:0.84rem;margin-top:0.2rem;">En estequiometría escolar se redondea para agilizar el cálculo; en laboratorio se conserva el decimal.</p>
+        </div>
+      `;
+    }
 
     function renderNav(activeIdx = 0) {
       document.getElementById("navList").innerHTML = MODULES.map((t, i) => `
@@ -727,6 +837,14 @@
         `Ganchos: ${mSym}<sup>${v}+</sup> y ${aSym}<sup>${a.charge}−</sup> → Cruce: ${rawFormula}` +
         (g > 1 ? ` → Simplificado (÷${g}): <strong>${formula}</strong>` : "") +
         `<br>Balance: (${mSub}×+${v}) + (${aSub}×−${a.charge}) = 0 ✓`;
+
+      const mPt = PERIODIC_TABLE[mSym], aPt = PERIODIC_TABLE[aSym];
+      const molarMass = mSub * mPt.courseMass + aSub * aPt.courseMass;
+      document.getElementById("saltPtChips").innerHTML = `
+        <button type="button" class="pt-ref" onclick="showElement('${mSym}', 'mod2PtCard')">${mSym}: ${fmtEs(mPt.atomicMass)} u → ${fmtEs(mPt.courseMass)}</button>
+        <button type="button" class="pt-ref" onclick="showElement('${aSym}', 'mod2PtCard')">${aSym}: ${fmtEs(aPt.atomicMass)} u → ${fmtEs(aPt.courseMass)}</button>
+        <span style="font-size:0.84rem;color:var(--muted);align-self:center;">M(curso) ≈ <strong>${fmtEs(molarMass)} g/mol</strong></span>
+      `;
     }
     function updateMolCalc() {
       const n = parseFloat(document.getElementById("molesIn").value) || 0;
