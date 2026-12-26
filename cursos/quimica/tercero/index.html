@@ -80,7 +80,7 @@
       color: var(--primary);
       border: 1px solid rgba(56, 189, 248, 0.35);
     }
-    .header-actions { display: flex; align-items: center; gap: 0.6rem; }
+    .header-actions { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
     .progress-pill {
       font-size: 0.82rem;
       font-weight: 700;
@@ -102,6 +102,15 @@
       transition: 0.2s;
     }
     button.btn-icon:hover { border-color: var(--primary); color: var(--primary); }
+    button.btn-pt-sticky {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+    }
+    button.btn-pt-sticky:hover {
+      background: var(--primary);
+      color: #082f49;
+    }
 
     .layout {
       max-width: 1120px;
@@ -284,6 +293,80 @@
       margin-bottom: 0.35rem;
     }
 
+    /* Modal Tabla Periódica */
+    .pt-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.9rem;
+    }
+    .pt-modal-backdrop[hidden] { display: none; }
+    .pt-modal {
+      width: min(1080px, 100%);
+      max-height: 92vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .pt-modal-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .pt-modal-head h2 {
+      font-size: 1.05rem;
+      color: var(--primary);
+      font-weight: 800;
+    }
+    .pt-modal-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .pt-modal-body {
+      padding: 0.9rem 1rem 1.1rem;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .pt-stage {
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #050a14;
+      padding: 0.6rem;
+      max-height: 58vh;
+    }
+    .pt-stage img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      transition: width 0.2s ease;
+    }
+    .pt-stage img.zoom-150 { width: 150%; max-width: none; }
+    .pt-stage img.zoom-200 { width: 200%; max-width: none; }
+    .pt-modal-note {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
     .step-list { list-style: none; counter-reset: step; margin: 0.6rem 0; }
     .step-list li {
       counter-increment: step;
@@ -420,8 +503,11 @@
         <span class="badge">9.º Grado · Ruta Progresiva IUPAC</span>
       </div>
       <div class="header-actions">
+        <button type="button" class="btn-icon btn-pt-sticky" onclick="openPeriodicModal()" aria-haspopup="dialog" aria-controls="ptModalBackdrop">
+          🧪 Tabla periódica
+        </button>
         <span class="progress-pill" id="progressPill">0 / 7</span>
-        <button class="btn-icon" id="themeBtn" onclick="toggleTheme()">☀️ Claro</button>
+        <button type="button" class="btn-icon" id="themeBtn" onclick="toggleTheme()">☀️ Claro</button>
       </div>
     </div>
   </header>
@@ -709,6 +795,46 @@
     </main>
   </div>
 
+  <!-- MODAL TABLA PERIÓDICA -->
+  <div id="ptModalBackdrop" class="pt-modal-backdrop" hidden onclick="handleModalBackdropClick(event)">
+    <div class="pt-modal" role="dialog" aria-modal="true" aria-labelledby="ptModalTitle">
+      <div class="pt-modal-head">
+        <h2 id="ptModalTitle">Tabla Periódica de Referencia</h2>
+        <div class="pt-modal-controls">
+          <button type="button" class="btn-icon" onclick="setPtZoom('fit')">Ajustar</button>
+          <button type="button" class="btn-icon" onclick="setPtZoom('150')">150%</button>
+          <button type="button" class="btn-icon" onclick="setPtZoom('200')">200%</button>
+          <button type="button" class="btn-icon" onclick="closePeriodicModal()" aria-label="Cerrar tabla periódica">✕ Cerrar</button>
+        </div>
+      </div>
+      <div class="pt-modal-body">
+        <div class="pt-stage">
+          <img
+            id="ptModalImg"
+            src="./pictures/Periodic_table_large-es-updated-2018.svg.png"
+            alt="Tabla periódica de los elementos en español con masa atómica y número atómico"
+            loading="lazy"
+          />
+        </div>
+        <div class="pt-chips" aria-label="Consulta rápida de masas">
+          <button type="button" class="pt-ref" onclick="showElement('H', 'ptModalCard')">H</button>
+          <button type="button" class="pt-ref" onclick="showElement('O', 'ptModalCard')">O</button>
+          <button type="button" class="pt-ref" onclick="showElement('Fe', 'ptModalCard')">Fe</button>
+          <button type="button" class="pt-ref" onclick="showElement('Mn', 'ptModalCard')">Mn</button>
+          <button type="button" class="pt-ref" onclick="showElement('Cu', 'ptModalCard')">Cu</button>
+          <button type="button" class="pt-ref" onclick="showElement('S', 'ptModalCard')">S</button>
+          <button type="button" class="pt-ref" onclick="showElement('Cl', 'ptModalCard')">Cl</button>
+          <button type="button" class="pt-ref" onclick="showElement('Br', 'ptModalCard')">Br</button>
+          <button type="button" class="pt-ref" onclick="showElement('I', 'ptModalCard')">I</button>
+        </div>
+        <div id="ptModalCard" class="pt-card" hidden></div>
+        <p class="pt-modal-note">
+          Origen: <code>./pictures/Periodic_table_large-es-updated-2018.svg.png</code>. Usa <code>Esc</code> o haz clic fuera para cerrar.
+        </p>
+      </div>
+    </div>
+  </div>
+
   <script>
     const MODULES = [
       "1. Átomos vs. Valencia",
@@ -756,6 +882,32 @@
     let doneState = JSON.parse(localStorage.getItem("qm9_prog_done") || "[]");
     const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
     const fmtEs = (n) => String(n).replace(".", ",");
+
+    function openPeriodicModal(symbol) {
+      const backdrop = document.getElementById("ptModalBackdrop");
+      backdrop.hidden = false;
+      document.body.style.overflow = "hidden";
+      if (symbol) showElement(symbol, "ptModalCard");
+    }
+    function closePeriodicModal() {
+      const backdrop = document.getElementById("ptModalBackdrop");
+      backdrop.hidden = true;
+      document.body.style.overflow = "";
+    }
+    function handleModalBackdropClick(event) {
+      if (event.target === event.currentTarget) closePeriodicModal();
+    }
+    function setPtZoom(mode) {
+      const img = document.getElementById("ptModalImg");
+      img.classList.remove("zoom-150", "zoom-200");
+      if (mode === "150") img.classList.add("zoom-150");
+      if (mode === "200") img.classList.add("zoom-200");
+    }
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !document.getElementById("ptModalBackdrop").hidden) {
+        closePeriodicModal();
+      }
+    });
 
     function showElement(symbol, targetId) {
       const el = PERIODIC_TABLE[symbol];
