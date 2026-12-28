@@ -1,0 +1,3456 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tutorial interactivo paso a paso de Microsoft Excel 2016 desde cero hasta macros VBA y automatización externa con VBScript. 100% offline, responsive y sin dependencias externas.">
+  <title>Guía completa de Excel 2016 — De lo básico a Macros VBA y VBScript</title>
+  <style>
+    :root {
+      --bg: #f4f6f4;
+      --surface: #ffffff;
+      --surface-alt: #eef2ef;
+      --surface-hover: #e6ece8;
+      --text: #18231e;
+      --text-muted: #4c5d55;
+      --text-subtle: #687870;
+      --border: #d5ddd8;
+      --border-strong: #b8c5bd;
+      --accent: #186a3b;
+      --accent-hover: #12522d;
+      --accent-soft: #e6f2ea;
+      --accent-text: #114b29;
+      --warn-bg: #fdf6e7;
+      --warn-border: #e5c67e;
+      --warn-text: #6e4f09;
+      --info-bg: #edf4fa;
+      --info-border: #b6d1e8;
+      --info-text: #1b4b72;
+      --danger-bg: #fceeee;
+      --danger-border: #e5b7b7;
+      --danger-text: #7c2323;
+      --ok-bg: #e8f5ee;
+      --ok-border: #9fd0b4;
+      --ok-text: #13532f;
+      --code-bg: #151e1a;
+      --code-bar: #1d2924;
+      --code-text: #e6eee9;
+      --code-comment: #7fa08e;
+      --code-kw: #7cc4fa;
+      --code-str: #a7e3a5;
+      --code-num: #f7c57c;
+      --code-fn: #d8b4fe;
+      --shadow-sm: 0 1px 2px rgba(24, 35, 30, 0.05);
+      --shadow-md: 0 6px 20px rgba(24, 35, 30, 0.08);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --sidebar-w: 300px;
+      --header-h: 58px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #101614;
+      --surface: #17201c;
+      --surface-alt: #1f2b26;
+      --surface-hover: #26352f;
+      --text: #e5ede8;
+      --text-muted: #a6b7ae;
+      --text-subtle: #82968c;
+      --border: #2b3a33;
+      --border-strong: #3e5249;
+      --accent: #38a169;
+      --accent-hover: #48bb78;
+      --accent-soft: #173325;
+      --accent-text: #9ae6b4;
+      --warn-bg: #2c2414;
+      --warn-border: #6b531b;
+      --warn-text: #f3d286;
+      --info-bg: #142433;
+      --info-border: #2c5273;
+      --info-text: #9fd0f7;
+      --danger-bg: #2f1919;
+      --danger-border: #6e3131;
+      --danger-text: #f5a6a6;
+      --ok-bg: #142b1f;
+      --ok-border: #2a6344;
+      --ok-text: #96e0b5;
+      --code-bg: #0c1210;
+      --code-bar: #131b18;
+      --code-text: #e6eee9;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+      color: var(--accent-text);
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 0.8em;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-bottom-width: 2px;
+      padding: 0.1em 0.42em;
+      border-radius: 4px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* Layout shell */
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+      overflow: hidden;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 1rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 0.95rem;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-subtle);
+    }
+
+    .sidebar-progress {
+      padding: 0.85rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      flex-shrink: 0;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .progress-row strong {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .sidebar-controls {
+      padding: 0.75rem 1rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 0.6rem;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 0.65rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-subtle);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.48rem 0.7rem 0.48rem 2.1rem;
+      font-size: 0.84rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      transition: border-color 0.15s ease;
+    }
+
+    .search-box input::placeholder { color: var(--text-subtle); }
+    .search-box input:hover { border-color: var(--border-strong); }
+
+    .level-filters {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 0.28rem 0.58rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .module-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.55rem 0.65rem 1rem;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      text-align: left;
+      padding: 0.58rem 0.65rem;
+      margin-bottom: 0.2rem;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-item:hover { background: var(--surface-alt); }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .nav-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav-item.active .nav-num {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .nav-item.done .nav-num {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .nav-meta { min-width: 0; flex: 1; }
+
+    .nav-title {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      line-height: 1.28;
+      color: var(--text);
+    }
+
+    .nav-sub {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-subtle);
+      margin-top: 0.12rem;
+    }
+
+    .sidebar-footer {
+      padding: 0.7rem 0.9rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer button {
+      flex: 1;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.45rem 0.5rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .sidebar-footer button:hover { background: var(--surface-hover); }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 35;
+    }
+
+    /* Main area */
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      height: var(--header-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0 1.4rem;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .breadcrumb {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breadcrumb strong { color: var(--text); font-weight: 600; }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.46rem 0.85rem;
+      font-size: 0.83rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-done {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .btn-icon {
+      padding: 0.45rem;
+      width: 34px;
+      height: 34px;
+    }
+
+    /* Lesson content */
+    .content-wrap {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1.9rem 1.6rem 3.5rem;
+      flex: 1;
+    }
+
+    .lesson-header {
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .lesson-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+
+    .badge-basico {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .badge-intermedio {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info-text);
+    }
+
+    .badge-avanzado {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .lesson-header h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.55rem, 3vw, 2.05rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .lesson-lead {
+      margin: 0;
+      font-size: 1.02rem;
+      color: var(--text-muted);
+      max-width: 68ch;
+    }
+
+    .lesson-body h2 {
+      margin: 2rem 0 0.7rem;
+      font-size: 1.26rem;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .lesson-body h3 {
+      margin: 1.4rem 0 0.5rem;
+      font-size: 1.02rem;
+      color: var(--text);
+    }
+
+    .lesson-body p {
+      margin: 0 0 0.9rem;
+      color: var(--text);
+    }
+
+    .lesson-body ul, .lesson-body ol {
+      margin: 0 0 1rem;
+      padding-left: 1.35rem;
+    }
+
+    .lesson-body li {
+      margin-bottom: 0.42rem;
+    }
+
+    /* Callouts */
+    .callout {
+      display: flex;
+      gap: 0.75rem;
+      padding: 0.95rem 1.05rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      margin: 1.25rem 0;
+      font-size: 0.93rem;
+    }
+
+    .callout-icon {
+      font-size: 1.05rem;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+
+    .callout strong.ct {
+      display: block;
+      margin-bottom: 0.15rem;
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .callout-tip {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .callout-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .callout-info {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info-text);
+    }
+
+    .callout-body code {
+      background: rgba(255, 255, 255, 0.55);
+      border-color: rgba(0, 0, 0, 0.12);
+      color: inherit;
+    }
+
+    [data-theme="dark"] .callout-body code {
+      background: rgba(0, 0, 0, 0.28);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Step cards */
+    .steps {
+      list-style: none;
+      padding: 0 !important;
+      margin: 1rem 0 1.4rem;
+      counter-reset: step;
+    }
+
+    .steps li {
+      position: relative;
+      padding: 0.8rem 1rem 0.8rem 3.15rem;
+      margin-bottom: 0.55rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .steps li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 0.9rem;
+      top: 0.82rem;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--ok-border);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 1rem 0 1.35rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.89rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* Code blocks */
+    .code-card {
+      margin: 1.15rem 0 1.4rem;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid #26342e;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.48rem 0.85rem;
+      background: var(--code-bar);
+      border-bottom: 1px solid #293832;
+      font-size: 0.76rem;
+      color: #a9bdb2;
+      font-family: var(--font-mono);
+    }
+
+    .copy-btn {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.24rem 0.6rem;
+      border-radius: 5px;
+      border: 1px solid #3c5248;
+      background: #24332d;
+      color: #e6eee9;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .copy-btn:hover { background: #31463d; }
+
+    .code-card pre {
+      margin: 0;
+      padding: 0.95rem 1.05rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      line-height: 1.55;
+      color: var(--code-text);
+      tab-size: 4;
+    }
+
+    .tok-com { color: var(--code-comment); font-style: italic; }
+    .tok-kw  { color: var(--code-kw); font-weight: 600; }
+    .tok-str { color: var(--code-str); }
+    .tok-num { color: var(--code-num); }
+    .tok-fn  { color: var(--code-fn); }
+
+    /* Interactive lab panels */
+    .lab-panel {
+      margin: 1.35rem 0;
+      padding: 1.15rem;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lab-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .lab-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .lab-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    /* Interactive Excel UI mockup (Module 1) */
+    .excel-mock {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      font-size: 0.78rem;
+      background: var(--surface);
+    }
+
+    .xl-zone {
+      cursor: pointer;
+      transition: outline 0.12s ease, background 0.12s ease;
+    }
+
+    .xl-zone:hover, .xl-zone.active-zone {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .xl-titlebar {
+      background: #186a3b;
+      color: #fff;
+      padding: 0.42rem 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+    }
+
+    .xl-ribbon {
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      padding: 0.45rem 0.75rem;
+    }
+
+    .xl-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      font-size: 0.74rem;
+      margin-bottom: 0.4rem;
+      color: var(--text-muted);
+    }
+
+    .xl-tabs span.cur {
+      color: var(--accent-text);
+      font-weight: 700;
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .xl-groups {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.7rem;
+      color: var(--text-subtle);
+    }
+
+    .xl-group {
+      padding: 0.28rem 0.55rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+
+    .xl-formulabar {
+      display: grid;
+      grid-template-columns: 74px 32px 1fr;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+
+    .xl-formulabar > div {
+      padding: 0.34rem 0.55rem;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .xl-formulabar > div:last-child { border-right: none; }
+
+    .xl-grid-mock {
+      display: grid;
+      grid-template-columns: 34px repeat(4, minmax(60px, 1fr));
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .xl-grid-mock > div {
+      padding: 0.32rem 0.45rem;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .xl-grid-mock .hdr {
+      background: var(--surface-alt);
+      text-align: center;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .xl-grid-mock .sel {
+      background: var(--accent-soft);
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      font-weight: 700;
+    }
+
+    .xl-sheetbar {
+      background: var(--surface-alt);
+      padding: 0.35rem 0.65rem;
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      font-size: 0.74rem;
+    }
+
+    .xl-sheet-tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom: 2px solid var(--accent);
+      padding: 0.14rem 0.55rem;
+      border-radius: 3px;
+      font-weight: 600;
+      color: var(--accent-text);
+    }
+
+    .xl-explain {
+      margin-top: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    /* Format demo (Module 2) */
+    .fmt-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: flex-end;
+      margin-bottom: 0.85rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      min-width: 150px;
+      flex: 1;
+    }
+
+    .field label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .field input, .field select {
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .fmt-output {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .fmt-box {
+      padding: 0.65rem 0.8rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .fmt-box span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-subtle);
+      margin-bottom: 0.15rem;
+    }
+
+    .fmt-box strong {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    /* Live Mini-Spreadsheet Simulator (Module 3) */
+    .sim-fbar {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .sim-addr {
+      min-width: 56px;
+      padding: 0.42rem 0.55rem;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.84rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .sim-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.42rem 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .sim-grid-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .sim-table {
+      width: 100%;
+      min-width: 520px;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    .sim-table th {
+      background: var(--surface-alt);
+      text-align: center;
+      padding: 0.36rem;
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .sim-table td {
+      padding: 0;
+      border: 1px solid var(--border);
+      min-width: 96px;
+    }
+
+    .sim-cell {
+      width: 100%;
+      padding: 0.42rem 0.55rem;
+      cursor: pointer;
+      min-height: 31px;
+      color: var(--text);
+    }
+
+    .sim-cell.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .sim-cell.selected {
+      background: var(--accent-soft);
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      font-weight: 700;
+    }
+    .sim-cell.err { color: var(--danger-text); background: var(--danger-bg); }
+
+    .sim-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.7rem;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .preset-btn {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 0.26rem 0.55rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      color: var(--accent-text);
+    }
+
+    .preset-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+    /* Reference visualizer (Module 3) */
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+    }
+
+    .ref-cell {
+      padding: 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+    }
+
+    .ref-cell small {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      color: var(--text-subtle);
+      margin-bottom: 0.15rem;
+    }
+
+    .ref-cell.origin {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Comparison cards */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin: 1rem 0 1.25rem;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .info-card h4 {
+      margin: 0 0 0.45rem;
+      font-size: 0.96rem;
+      color: var(--accent-text);
+    }
+
+    .info-card p { font-size: 0.89rem; margin-bottom: 0.5rem; }
+    .info-card ul { font-size: 0.87rem; margin: 0; padding-left: 1.15rem; }
+
+    /* Quiz */
+    .quiz-card {
+      margin-top: 2rem;
+      padding: 1.15rem 1.2rem;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quiz-card h3 {
+      margin: 0 0 0.3rem;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .quiz-q {
+      margin: 0 0 0.85rem;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 0.48rem;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      padding: 0.62rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      font-size: 0.89rem;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .quiz-opt.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+      font-weight: 600;
+    }
+
+    .quiz-opt.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .quiz-feedback {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      display: none;
+    }
+
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+    .quiz-feedback.bad { background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); }
+
+    /* Bottom nav */
+    .lesson-footer-nav {
+      margin-top: 2.2rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* Empty search state */
+    .empty-msg {
+      padding: 1rem;
+      font-size: 0.82rem;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+
+    /* Modal for Cheatsheet */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 60;
+      padding: 1rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 780px;
+      max-height: 86vh;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-head h2 { margin: 0; font-size: 1.12rem; }
+
+    .modal-body {
+      padding: 1rem 1.25rem 1.4rem;
+      overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.2rem;
+      right: 1.2rem;
+      background: var(--text);
+      color: var(--surface);
+      padding: 0.55rem 0.95rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Highlighted match row in VLOOKUP demo */
+    .vl-hit td {
+      background: var(--accent-soft);
+      font-weight: 700;
+      color: var(--accent-text);
+    }
+
+    /* Responsive */
+    @media (max-width: 920px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: min(86vw, 310px);
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+        box-shadow: var(--shadow-md);
+      }
+
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .menu-toggle { display: inline-flex; }
+      .topbar { padding: 0 0.95rem; }
+      .content-wrap { padding: 1.35rem 1rem 3rem; }
+    }
+
+    @media (max-width: 640px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .ref-grid { grid-template-columns: 1fr 1fr; }
+      .btn-hide-sm { display: none; }
+      .lesson-footer-nav .btn { flex: 1; }
+      .xl-formulabar { grid-template-columns: 56px 26px 1fr; }
+    }
+
+    @media print {
+      .sidebar, .topbar, .lesson-footer-nav, .quiz-card, .copy-btn { display: none !important; }
+      .app-shell { display: block; }
+      .content-wrap { max-width: 100%; padding: 0; }
+      .code-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Temario del curso">
+      <div class="sidebar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M9 3v18M3 9h18M3 15h18M15 9v12"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>Excel 2016 Paso a Paso</strong>
+          <span>Básico · Fórmulas · VBA y VBScript</span>
+        </div>
+      </div>
+
+      <div class="sidebar-progress">
+        <div class="progress-row">
+          <span>Progreso del curso</span>
+          <strong id="progressLabel">0 / 10 (0%)</strong>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarWrap">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-controls">
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input type="search" id="searchInput" placeholder="Buscar tema, función o código..." aria-label="Buscar en el tutorial">
+        </div>
+        <div class="level-filters" role="group" aria-label="Filtrar por nivel">
+          <button type="button" class="filter-btn active" data-filter="todos">Todos</button>
+          <button type="button" class="filter-btn" data-filter="basico">Básico</button>
+          <button type="button" class="filter-btn" data-filter="intermedio">Intermedio</button>
+          <button type="button" class="filter-btn" data-filter="avanzado">Macros</button>
+        </div>
+      </div>
+
+      <nav class="module-nav" id="moduleNav" aria-label="Módulos"></nav>
+
+      <div class="sidebar-footer">
+        <button type="button" id="openCheatBtn">Atajos y guía rápida</button>
+        <button type="button" id="resetProgressBtn" title="Reiniciar progreso guardado">Reiniciar</button>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main column -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir temario" aria-expanded="false" aria-controls="sidebar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18M3 12h18M3 18h18"/>
+            </svg>
+          </button>
+          <div class="breadcrumb" id="breadcrumb">Excel 2016 / <strong>Módulo 1</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn" id="toggleDoneBtn">
+            <span id="toggleDoneText">Marcar completado</span>
+          </button>
+          <button type="button" class="btn btn-icon" id="themeToggle" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema claro u oscuro">
+            <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-wrap" id="contentWrap" tabindex="-1">
+        <article id="lessonArticle"></article>
+        <nav class="lesson-footer-nav" aria-label="Navegación entre módulos">
+          <button type="button" class="btn" id="prevBtn">← Anterior</button>
+          <span style="font-size:0.8rem;color:var(--text-subtle);" class="btn-hide-sm">Usa ← y → para navegar</span>
+          <button type="button" class="btn btn-primary" id="nextBtn">Completar y continuar →</button>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <!-- Cheatsheet Modal -->
+  <div class="modal-overlay" id="cheatModal" role="dialog" aria-modal="true" aria-labelledby="cheatTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="cheatTitle">Hoja de referencia rápida — Excel 2016</h2>
+        <button type="button" class="btn btn-icon" id="closeCheatBtn" aria-label="Cerrar ventana">✕</button>
+      </div>
+      <div class="modal-body">
+        <h3>Atajos de teclado esenciales (Excel 2016 en español)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Atajo</th><th>Acción</th></tr></thead>
+            <tbody>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>G</kbd> (o <kbd>Ctrl</kbd> + <kbd>S</kbd>)</td><td>Guardar libro (en es-ES suele ser Ctrl+G; en teclado inglés Ctrl+S)</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Ctrl</kbd> + <kbd>Y</kbd></td><td>Deshacer / Rehacer</td></tr>
+              <tr><td><kbd>F2</kbd></td><td>Editar la celda activa directamente</td></tr>
+              <tr><td><kbd>F4</kbd></td><td>Alternar referencias relativas y absolutas (<code>A1</code> → <code>$A$1</code> → <code>A$1</code> → <code>$A1</code>)</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>Flechas</kbd></td><td>Saltar al final del bloque de datos continuo</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Flechas</kbd></td><td>Seleccionar todo el bloque de datos continuo</td></tr>
+              <tr><td><kbd>Alt</kbd> + <kbd>=</kbd></td><td>Insertar Autosuma automáticamente</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd></td><td>Activar o desactivar filtros</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>Q</kbd> / <kbd>Ctrl</kbd> + <kbd>T</kbd></td><td>Convertir rango en Tabla oficial de Excel</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd></td><td>Relleno rápido (Flash Fill)</td></tr>
+              <tr><td><kbd>Alt</kbd> + <kbd>F8</kbd></td><td>Abrir cuadro de macros disponibles</td></tr>
+              <tr><td><kbd>Alt</kbd> + <kbd>F11</kbd></td><td>Abrir el Editor de Visual Basic (VBE)</td></tr>
+              <tr><td><kbd>F5</kbd> / <kbd>F8</kbd> (en VBE)</td><td>Ejecutar macro / Depurar paso a paso línea por línea</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Equivalencia rápida Español ↔ VBA (Inglés)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>En celda (Excel es-ES)</th><th>En VBA (<code>WorksheetFunction</code>)</th></tr></thead>
+            <tbody>
+              <tr><td><code>=SUMA(A1:A10)</code></td><td><code>Application.WorksheetFunction.Sum(Range("A1:A10"))</code></td></tr>
+              <tr><td><code>=PROMEDIO(A1:A10)</code></td><td><code>Application.WorksheetFunction.Average(Range("A1:A10"))</code></td></tr>
+              <tr><td><code>=CONTAR.SI(A:A;"OK")</code></td><td><code>Application.WorksheetFunction.CountIf(Columns("A"), "OK")</code></td></tr>
+              <tr><td><code>=SUMAR.SI(A:A;"Norte";B:B)</code></td><td><code>Application.WorksheetFunction.SumIf(Columns("A"), "Norte", Columns("B"))</code></td></tr>
+              <tr><td><code>=BUSCARV(E2;A:C;3;FALSO)</code></td><td><code>Application.WorksheetFunction.VLookup(Range("E2"), Columns("A:C"), 3, False)</code></td></tr>
+              <tr><td><code>=SI.ERROR(A1/B1;0)</code></td><td><code>Application.WorksheetFunction.IfError(..., 0)</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin:0;">Nota: en las celdas, el separador de argumentos depende de tu configuración regional de Windows (<code>;</code> en España y mayoría de Latinoamérica, o <code>,</code> en México/EE. UU.). En VBA y VBScript el separador siempre es la coma <code>,</code> y el decimal es el punto <code>.</code></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         Resaltador de sintaxis simple para VBA / VBScript / Fórmulas (sin deps)
+         ===================================================================== */
+      function escHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function highlightCode(raw, lang) {
+        if (lang === 'vbs' || lang === 'vba') {
+          const keywords = new Set([
+            'Option', 'Explicit', 'Sub', 'End', 'Function', 'Dim', 'As', 'Set',
+            'If', 'Then', 'ElseIf', 'Else', 'Select', 'Case', 'For', 'To', 'Step',
+            'Next', 'Each', 'In', 'Do', 'While', 'Loop', 'Until', 'Exit', 'With',
+            'On', 'Error', 'GoTo', 'Resume', 'Call', 'ByVal', 'ByRef', 'Private',
+            'Public', 'Const', 'True', 'False', 'Nothing', 'Empty', 'Null', 'And',
+            'Or', 'Not', 'Mod', 'New', 'Long', 'Double', 'Integer', 'String',
+            'Boolean', 'Variant', 'Date', 'Object', 'Worksheet', 'Workbook', 'Range'
+          ]);
+          const builtins = new Set([
+            'MsgBox', 'InputBox', 'CreateObject', 'WScript', 'Echo', 'Quit',
+            'CStr', 'CLng', 'CDbl', 'CDate', 'Trim', 'UCase', 'LCase', 'Len',
+            'Left', 'Right', 'Mid', 'InStr', 'Replace', 'RGB', 'Now', 'Date',
+            'Application', 'Workbooks', 'Worksheets', 'Sheets', 'Cells', 'Rows',
+            'Columns', 'ActiveSheet', 'ActiveWorkbook', 'ThisWorkbook', 'Err'
+          ]);
+
+          return raw.split('\n').map(function (line) {
+            let out = '';
+            let i = 0;
+            while (i < line.length) {
+              const ch = line[i];
+              // Comentario con apóstrofo
+              if (ch === "'") {
+                out += '<span class="tok-com">' + escHtml(line.slice(i)) + '</span>';
+                break;
+              }
+              // Cadena entre comillas
+              if (ch === '"') {
+                let j = i + 1;
+                while (j < line.length) {
+                  if (line[j] === '"' && line[j + 1] === '"') { j += 2; continue; }
+                  if (line[j] === '"') { j++; break; }
+                  j++;
+                }
+                out += '<span class="tok-str">' + escHtml(line.slice(i, j)) + '</span>';
+                i = j;
+                continue;
+              }
+              // Números
+              if (/[0-9]/.test(ch) && (i === 0 || !/[A-Za-z0-9_]/.test(line[i - 1]))) {
+                let j = i;
+                while (j < line.length && /[0-9.]/.test(line[j])) j++;
+                out += '<span class="tok-num">' + escHtml(line.slice(i, j)) + '</span>';
+                i = j;
+                continue;
+              }
+              // Identificadores / palabras clave
+              if (/[A-Za-z_]/.test(ch)) {
+                let j = i;
+                while (j < line.length && /[A-Za-z0-9_]/.test(line[j])) j++;
+                const word = line.slice(i, j);
+                if (keywords.has(word)) {
+                  out += '<span class="tok-kw">' + escHtml(word) + '</span>';
+                } else if (builtins.has(word)) {
+                  out += '<span class="tok-fn">' + escHtml(word) + '</span>';
+                } else {
+                  out += escHtml(word);
+                }
+                i = j;
+                continue;
+              }
+              out += escHtml(ch);
+              i++;
+            }
+            return out;
+          }).join('\n');
+        }
+        return escHtml(raw);
+      }
+
+      let codeBlockCounter = 0;
+      const codeStore = {};
+
+      function codeBlock(title, code, lang) {
+        const id = 'cb_' + (++codeBlockCounter);
+        codeStore[id] = code;
+        return (
+          '<div class="code-card">' +
+            '<div class="code-bar">' +
+              '<span>' + escHtml(title) + '</span>' +
+              '<button type="button" class="copy-btn" data-copy-id="' + id + '">Copiar código</button>' +
+            '</div>' +
+            '<pre><code>' + highlightCode(code, lang || 'text') + '</code></pre>' +
+          '</div>'
+        );
+      }
+
+      /* =====================================================================
+         Contenido de los 10 módulos del tutorial Excel 2016
+         ===================================================================== */
+      const MODULES = [
+        {
+          id: 1,
+          level: 'basico',
+          levelLabel: 'Básico',
+          duration: '10 min',
+          shortTitle: 'Interfaz y primeros pasos',
+          title: 'Conoce la interfaz de Excel 2016 y crea tu primer libro',
+          lead: 'Antes de escribir una sola fórmula, domina el vocabulario de Excel: libro, hoja, fila, columna, celda y cinta de opciones.',
+          searchTags: 'interfaz cinta ribbon barra formulas cuadro nombres celdas filas columnas rangos libro xlsx atajos',
+          render: function () {
+            return `
+              <h2>Anatomía de la ventana de Excel 2016</h2>
+              <p>Haz clic en cada zona del siguiente diagrama para ver qué función cumple dentro de Excel 2016.</p>
+
+              <div class="lab-panel">
+                <div class="lab-head">
+                  <div class="lab-title">Mapa interactivo de Excel 2016</div>
+                  <span class="lab-tag">Interactivo</span>
+                </div>
+                <div class="excel-mock" id="xlMock">
+                  <div class="xl-titlebar xl-zone active-zone" data-zone="titulo">
+                    <span>Libro1.xlsx — Excel 2016</span>
+                    <span>_  □  ×</span>
+                  </div>
+                  <div class="xl-ribbon xl-zone" data-zone="cinta">
+                    <div class="xl-tabs">
+                      <span>Archivo</span><span class="cur">Inicio</span><span>Insertar</span><span>Diseño de página</span><span>Fórmulas</span><span>Datos</span><span>Revisar</span><span>Vista</span><span>Programador</span>
+                    </div>
+                    <div class="xl-groups">
+                      <span class="xl-group">Portapapeles</span>
+                      <span class="xl-group">Fuente</span>
+                      <span class="xl-group">Alineación</span>
+                      <span class="xl-group">Número</span>
+                      <span class="xl-group">Estilos</span>
+                      <span class="xl-group">Celdas</span>
+                    </div>
+                  </div>
+                  <div class="xl-formulabar">
+                    <div class="xl-zone" data-zone="cuadro"><strong>B2</strong></div>
+                    <div style="text-align:center;color:var(--text-subtle);">fx</div>
+                    <div class="xl-zone" data-zone="barra">=A2*1,16</div>
+                  </div>
+                  <div class="xl-grid-mock xl-zone" data-zone="cuadricula">
+                    <div class="hdr"></div><div class="hdr">A</div><div class="hdr">B</div><div class="hdr">C</div><div class="hdr">D</div>
+                    <div class="hdr">1</div><div>Subtotal</div><div>Total</div><div>Cliente</div><div>Estado</div>
+                    <div class="hdr">2</div><div>100,00</div><div class="sel">116,00</div><div>Andes</div><div>Pagado</div>
+                    <div class="hdr">3</div><div>250,00</div><div>290,00</div><div>Norte</div><div>Pendiente</div>
+                  </div>
+                  <div class="xl-sheetbar xl-zone" data-zone="hojas">
+                    <span class="xl-sheet-tab">Ventas</span>
+                    <span>Resumen</span>
+                    <span style="font-weight:700;">＋</span>
+                  </div>
+                </div>
+                <div class="xl-explain" id="xlExplain">
+                  <strong>Barra de título:</strong> muestra el nombre del archivo actual (por ejemplo <code>Libro1.xlsx</code>) y contiene la barra de acceso rápido (Guardar, Deshacer, Rehacer) y el cuadro <em>"¿Qué desea hacer?"</em> incorporado en Excel 2016.
+                </div>
+              </div>
+
+              <h2>Conceptos fundamentales</h2>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Concepto</th><th>Descripción</th><th>Ejemplo en Excel 2016</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Libro</strong></td><td>Es el archivo completo de Excel guardado en disco.</td><td><code>Ventas_2016.xlsx</code> (sin macros) o <code>.xlsm</code> (con macros)</td></tr>
+                    <tr><td><strong>Hoja</strong></td><td>Cada pestaña individual dentro de un libro.</td><td><code>Enero</code>, <code>Febrero</code>, <code>Resumen</code></td></tr>
+                    <tr><td><strong>Columna</strong></td><td>Sección vertical identificada por letras. Hay 16.384 (<code>A</code> hasta <code>XFD</code>).</td><td>Columna <code>B</code></td></tr>
+                    <tr><td><strong>Fila</strong></td><td>Sección horizontal identificada por números. Hay 1.048.576 filas.</td><td>Fila <code>5</code></td></tr>
+                    <tr><td><strong>Celda</strong></td><td>Intersección única entre una columna y una fila.</td><td><code>B5</code></td></tr>
+                    <tr><td><strong>Rango</strong></td><td>Conjunto rectangular de celdas contiguas separadas por dos puntos (<code>:</code>).</td><td><code>A1:C10</code> (30 celdas)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h2>Práctica guiada: tu primer libro</h2>
+              <ol class="steps">
+                <li>Abre Excel 2016 y elige <strong>Libro en blanco</strong>.</li>
+                <li>Haz clic en la celda <code>A1</code> y escribe <code>Producto</code>; pulsa <kbd>Tab</kbd> para pasar a <code>B1</code> y escribe <code>Precio</code>.</li>
+                <li>Pulsa <kbd>Enter</kbd> para bajar a la fila 2 y añade 3 productos con sus precios numéricos (sin escribir el símbolo de moneda a mano).</li>
+                <li>Renombra la hoja haciendo doble clic en la pestaña <strong>Hoja1</strong> y escribiendo <code>Catalogo</code>.</li>
+                <li>Guarda el archivo con <kbd>Ctrl</kbd> + <kbd>G</kbd> (o <em>Archivo → Guardar como</em>) con formato <strong>Libro de Excel (*.xlsx)</strong>.</li>
+              </ol>
+
+              <div class="callout callout-info">
+                <span class="callout-icon" aria-hidden="true">ℹ</span>
+                <div class="callout-body">
+                  <strong class="ct">Novedad de Excel 2016: "¿Qué desea hacer?"</strong>
+                  En la parte superior de la cinta hay un cuadro con una bombilla llamado <em>Tell Me / ¿Qué desea hacer?</em>. Si olvidas dónde está un comando (por ejemplo "quitar duplicados" o "inmovilizar paneles"), escríbelo ahí y ejecútalo directamente.
+                </div>
+              </div>
+            `;
+          },
+          quiz: {
+            question: '¿Cuántas celdas contiene exactamente el rango B2:D5?',
+            options: ['8 celdas', '9 celdas', '12 celdas', '15 celdas'],
+            answer: 2,
+            explain: 'Columnas B, C y D (3 columnas) × filas 2, 3, 4 y 5 (4 filas) = 12 celdas.'
+          }
+        },
+        {
+          id: 2,
+          level: 'basico',
+          levelLabel: 'Básico',
+          duration: '12 min',
+          shortTitle: 'Datos, formato y relleno rápido',
+          title: 'Ingreso de datos, formatos de número y Relleno rápido',
+          lead: 'Diferencia correctamente el dato real (el número) de su apariencia visual (el formato) para evitar errores de cálculo.',
+          searchTags: 'formato numero moneda contabilidad porcentaje fecha alineacion bordes combinar centrar autofill relleno rapido flash fill',
+          render: function () {
+            return `
+              <h2>Regla de oro: valor vs. formato</h2>
+              <p>En Excel 2016, una celda guarda un <strong>valor interno</strong> y una <strong>máscara de presentación</strong>. Si escribes <code>$1500</code> a mano con punto/coma incorrecta o texto extra (como <code>1500 USD</code>), Excel lo trata como texto y <strong>no lo sumará</strong>. Escribe siempre solo el número (<code>1500</code>) y aplica formato desde <em>Inicio → Número</em>.</p>
+
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Tipo de dato</th><th>Alineación automática</th><th>Ejemplo correcto</th><th>Error común</th></tr></thead>
+                  <tbody>
+                    <tr><td>Texto</td><td>Izquierda</td><td><code>Laptop Pro</code></td><td>Números guardados con apóstrofo <code>'125</code></td></tr>
+                    <tr><td>Número</td><td>Derecha</td><td><code>1250,5</code> o <code>1250.5</code></td><td>Escribir <code>1250 bs</code> o <code>1250 €</code> como texto</td></tr>
+                    <tr><td>Fecha</td><td>Derecha</td><td><code>27/12/2016</code></td><td>Escribir <code>27 de dic</code> sin año válido</td></tr>
+                    <tr><td>Porcentaje</td><td>Derecha</td><td><code>16%</code> (valor interno <code>0.16</code>)</td><td>Escribir <code>16</code> y luego aplicar formato <code>%</code> (dará 1600%)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="lab-panel">
+                <div class="lab-head">
+                  <div class="lab-title">Vista previa de formatos numéricos</div>
+                  <span class="lab-tag">Interactivo</span>
+                </div>
+                <div class="fmt-controls">
+                  <div class="field">
+                    <label for="fmtVal">Escribe un valor numérico (ej. 1450.75 o 0.16)</label>
+                    <input type="number" id="fmtVal" step="any" value="1450.75">
+                  </div>
+                  <div class="field" style="max-width:160px;">
+                    <label for="fmtDec">Decimales</label>
+                    <select id="fmtDec">
+                      <option value="0">0 decimales</option>
+                      <option value="1">1 decimal</option>
+                      <option value="2" selected>2 decimales</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="fmt-output" id="fmtOutput"></div>
+              </div>
+
+              <h2>Controlador de relleno y Relleno rápido (Flash Fill)</h2>
+              <p>Al seleccionar una celda verás un pequeño cuadrado verde en la esquina inferior derecha llamado <strong>Controlador de relleno</strong>:</p>
+              <ul>
+                <li><strong>Arrastrar un número solo</strong> lo copia; arrastrar <code>1</code> y <code>2</code> seleccionados genera la serie <code>3, 4, 5…</code></li>
+                <li><strong>Arrastrar fechas o días</strong> (<code>Lunes</code>, <code>Enero</code>, <code>01/01/2016</code>) genera la secuencia automáticamente.</li>
+                <li><strong>Doble clic en el controlador</strong> rellena hacia abajo hasta el final de la columna vecina.</li>
+                <li><strong>Relleno rápido (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>):</strong> Excel detecta el patrón de un ejemplo de texto y separa o combina datos sin fórmulas.</li>
+              </ul>
+
+              <ol class="steps">
+                <li>Si en <code>A2:A4</code> tienes <code>Ana Pérez</code>, <code>Luis Mora</code> y <code>Eva Díaz</code>, escribe en <code>B2</code> solo <code>Ana</code>.</li>
+                <li>Selecciona <code>B3</code> y pulsa <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> (o <em>Datos → Relleno rápido</em>).</li>
+                <li>Excel completará <code>Luis</code> y <code>Eva</code> instantáneamente reconociendo el patrón.</li>
+              </ol>
+
+              <div class="callout callout-warn">
+                <span class="callout-icon" aria-hidden="true">⚠</span>
+                <div class="callout-body">
+                  <strong class="ct">Evita abusar de "Combinar y centrar"</strong>
+                  Combinar celdas en tablas de datos rompe filtros, ordenamientos y macros. Si solo quieres centrar un título visualmente sobre varias columnas, usa <em>Formato de celdas → Alineación → Horizontal → Centrar en la selección</em>.
+                </div>
+              </div>
+            `;
+          },
+          quiz: {
+            question: 'Si escribes el número 15 en una celda y luego haces clic en el botón de formato Porcentaje (%), ¿qué mostrará Excel?',
+            options: ['15%', '0,15%', '1500%', 'Un error #¡VALOR!'],
+            answer: 2,
+            explain: 'Porque Excel interpreta el 1 como 100%. Para mostrar 15% debes escribir 0,15 (o 0.15) antes de aplicar el formato %, o escribir directamente "15%".'
+          }
+        },
+        {
+          id: 3,
+          level: 'basico',
+          levelLabel: 'Básico',
+          duration: '18 min',
+          shortTitle: 'Fórmulas y referencias ($)',
+          title: 'Fórmulas, operadores y referencias relativas vs. absolutas',
+          lead: 'Aprende cómo Excel calcula expresiones, la prioridad matemática y cómo fijar celdas con el signo $ para arrastrar fórmulas sin errores.',
+          searchTags: 'formulas operadores pemdas suma resta multiplicacion division referencias relativas absolutas mixtas f4 simulador',
+          render: function () {
+            return `
+              <h2>Regla fundamental de toda fórmula</h2>
+              <p>Toda fórmula comienza con el signo igual <code>=</code>. Excel primero evalúa los paréntesis, luego potencias (<code>^</code>), después multiplicación/división (<code>*</code>, <code>/</code>) y al final suma/resta (<code>+</code>, <code>-</code>). Por ejemplo, <code>=2+3*4</code> da <code>14</code>, mientras que <code>=(2+3)*4</code> da <code>20</code>.</p>
+
+              <div class="lab-panel">
+                <div class="lab-head">
+                  <div class="lab-title">Mini-hoja de cálculo interactiva</div>
+                  <span class="lab-tag">Pruébalo en vivo</span>
+                </div>
+                <p style="font-size:0.84rem;color:var(--text-muted);margin:0 0 0.65rem;">Haz clic en cualquier celda, edita su valor o escribe una fórmula en la barra superior (acepta <code>,</code> o <code>;</code> y funciones como <code>SUMA</code>, <code>PROMEDIO</code>, <code>MAX</code>, <code>MIN</code>, <code>CONTAR</code>, <code>SI</code>). Pulsa <kbd>Enter</kbd> para calcular.</p>
+                <div class="sim-fbar">
+                  <div class="sim-addr" id="simAddr">D2</div>
+                  <span style="font-family:var(--font-mono);color:var(--text-subtle);font-weight:700;">fx</span>
+                  <input type="text" class="sim-input" id="simFormulaInput" aria-label="Barra de fórmulas">
+                  <button type="button" class="btn btn-primary" id="simApplyBtn">Aplicar</button>
+                  <button type="button" class="btn" id="simResetBtn">Restablecer</button>
+                </div>
+                <div class="sim-grid-wrap">
+                  <table class="sim-table" id="simTable"></table>
+                </div>
+                <div class="sim-presets">
+                  <span>Probar en la celda seleccionada:</span>
+                  <button type="button" class="preset-btn" data-preset="=B2*C2">=B2*C2</button>
+                  <button type="button" class="preset-btn" data-preset="=SUMA(D2:D5)">=SUMA(D2:D5)</button>
+                  <button type="button" class="preset-btn" data-preset="=PROMEDIO(D2:D5)">=PROMEDIO(D2:D5)</button>
+                  <button type="button" class="preset-btn" data-preset='=SI(D2>=500;"Alto";"Normal")'>=SI(D2&gt;=500;"Alto";"Normal")</button>
+                </div>
+              </div>
+
+              <h2>Referencias relativas, absolutas y mixtas (<kbd>F4</kbd>)</h2>
+              <p>Cuando copias una fórmula hacia abajo o hacia la derecha, Excel desplaza las referencias a menos que las fijes con <code>$</code>:</p>
+
+              <div class="lab-panel">
+                <div class="lab-head">
+                  <div class="lab-title">Visualizador de referencias al copiar una fórmula</div>
+                  <span class="lab-tag">Interactivo</span>
+                </div>
+                <div class="fmt-controls" style="margin-bottom:0.4rem;">
+                  <div class="field" style="max-width:260px;">
+                    <label for="refMode">Tipo de referencia en la celda origen (A1):</label>
+                    <select id="refMode">
+                      <option value="rel">Relativa: =B1*D1</option>
+                      <option value="abs">Absoluta: =B1*$D$1 (ideal para IVA/tasa)</option>
+                      <option value="mixC">Mixta columna fija: =$B1*D1</option>
+                      <option value="mixR">Mixta fila fija: =B$1*$D1</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="ref-grid" id="refGrid"></div>
+                <p id="refNote" style="font-size:0.84rem;color:var(--text-muted);margin:0.65rem 0 0;"></p>
+              </div>
+
+              <div class="callout callout-tip">
+                <span class="callout-icon" aria-hidden="true">✓</span>
+                <div class="callout-body">
+                  <strong class="ct">Truco rápido con la tecla F4</strong>
+                  Mientras editas una fórmula y el cursor está sobre <code>D1</code>, pulsa <kbd>F4</kbd> repetidamente para ciclar entre <code>D1</code> → <code>$D$1</code> → <code>D$1</code> → <code>$D1</code> sin escribir el símbolo <code>$</code> a mano.
+                </div>
+              </div>
+            `;
+          },
+          quiz: {
+            question: 'En D1 tienes la tasa de impuesto (16%). Quieres calcular el impuesto en C2 con =B2*D1 y arrastrar hacia C3:C10. ¿Cómo debes escribir la fórmula en C2?',
+            options: ['=B2*D1', '=$B$2*D1', '=B2*$D$1', '=$B2*$D1'],
+            answer: 2,
+            explain: 'B2 debe cambiar a B3, B4… al bajar (relativa), pero D1 debe permanecer fija en todas las filas ($D$1, absoluta).'
+          }
+        },
+        {
+          id: 4,
+          level: 'basico',
+          levelLabel: 'Básico',
+          duration: '15 min',
+          shortTitle: 'Funciones esenciales y lógicas',
+          title: 'Funciones estadísticas, lógicas y condicionales',
+          lead: 'Automatiza conteos, sumas con criterios y decisiones automáticas combinando SI, Y, O, SI.ERROR, CONTAR.SI y SUMAR.SI.CONJUNTO.',
+          searchTags: 'suma promedio max min contar contara si y o si.error contar.si sumar.si promedio.si sumar.si.conjunto errores',
+          render: function () {
+            return `
+              <h2>Grupo 1: Estadísticas básicas</h2>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Función</th><th>Qué hace</th><th>Ejemplo</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>SUMA</code></td><td>Suma todos los números de un rango.</td><td><code>=SUMA(B2:B20)</code></td></tr>
+                    <tr><td><code>PROMEDIO</code></td><td>Calcula la media aritmética (ignora celdas vacías y texto).</td><td><code>=PROMEDIO(B2:B20)</code></td></tr>
+                    <tr><td><code>MAX</code> / <code>MIN</code></td><td>Devuelve el valor más alto / más bajo.</td><td><code>=MAX(C2:C50)</code></td></tr>
+                    <tr><td><code>CONTAR</code></td><td>Cuenta solo celdas con <strong>números</strong>.</td><td><code>=CONTAR(B2:B20)</code></td></tr>
+                    <tr><td><code>CONTARA</code></td><td>Cuenta todas las celdas <strong>no vacías</strong> (texto o números).</td><td><code>=CONTARA(A2:A20)</code></td></tr>
+                    <tr><td><code>CONTAR.BLANCO</code></td><td>Cuenta celdas vacías dentro del rango.</td><td><code>=CONTAR.BLANCO(D2:D20)</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h2>Grupo 2: Funciones lógicas y control de errores</h2>
+              <p>La función <code>SI</code> evalúa una condición lógica y devuelve un resultado si es verdadera y otro si es falsa:</p>
+              ${codeBlock('Sintaxis de SI, Y, O y SI.ERROR',
+`'= Evaluar una condición simple
+=SI(B2>=10; "Aprobado"; "Reprobado")
+
+'= Varias condiciones obligatorias con Y()
+=SI(Y(B2>=10; C2>=80%); "Promueve"; "Revisar")
+
+'= Al menos una condición cumplida con O()
+=SI(O(D2="VIP"; E2>1000); "Descuento"; "Sin descuento")
+
+'= Evitar errores visibles (#¡DIV/0!, #N/A)
+=SI.ERROR(A2/B2; 0)`, 'vba')}
+
+              <h2>Grupo 3: Contar y sumar con criterios</h2>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Función</th><th>Ejemplo práctico</th><th>Nota</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>CONTAR.SI</code></td><td><code>=CONTAR.SI(C2:C100; "Pagado")</code></td><td>Un solo criterio.</td></tr>
+                    <tr><td><code>SUMAR.SI</code></td><td><code>=SUMAR.SI(A2:A100; "Norte"; D2:D100)</code></td><td>Suma <code>D</code> donde <code>A</code> sea <code>Norte</code>.</td></tr>
+                    <tr><td><code>PROMEDIO.SI</code></td><td><code>=PROMEDIO.SI(B2:B100; "&gt;500")</code></td><td>Los operadores <code>&gt; &lt; &lt;&gt;</code> van entre comillas.</td></tr>
+                    <tr><td><code>SUMAR.SI.CONJUNTO</code></td><td><code>=SUMAR.SI.CONJUNTO(D:D; A:A; "Norte"; C:C; "Pagado")</code></td><td>Múltiples criterios. ¡Aquí el <strong>rango de suma va primero</strong>!</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h2>Los 6 errores más frecuentes de Excel y cómo leerlos</h2>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Error</th><th>Causa probable</th><th>Solución</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>#¡DIV/0!</code></td><td>División entre cero o celda vacía.</td><td>Verifica el divisor o envuelve con <code>=SI.ERROR(A2/B2; 0)</code>.</td></tr>
+                    <tr><td><code>#¿NOMBRE?</code></td><td>Función mal escrita o texto sin comillas.</td><td>Revisa ortografía (ej. <code>=SUMA</code> y no <code>=SUM</code> en Excel es-ES).</td></tr>
+                    <tr><td><code>#¡VALOR!</code></td><td>Operación matemática con texto.</td><td>Comprueba si hay espacios o letras en celdas numéricas.</td></tr>
+                    <tr><td><code>#¡REF!</code></td><td>Se eliminó una fila/columna referenciada.</td><td>Deshaz (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) o corrige la referencia rota.</td></tr>
+                    <tr><td><code>#N/A</code></td><td>Valor no encontrado en una búsqueda.</td><td>Normal en <code>BUSCARV</code>; revisa espacios o usa <code>SI.ERROR</code>.</td></tr>
+                    <tr><td><code>######</code></td><td>La columna es demasiado estrecha para el número.</td><td>Doble clic en el borde derecho del encabezado de columna.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            `;
+          },
+          quiz: {
+            question: '¿Qué diferencia principal existe entre SUMAR.SI y SUMAR.SI.CONJUNTO en Excel 2016?',
+            options: [
+              'SUMAR.SI.CONJUNTO solo funciona con fechas.',
+              'En SUMAR.SI.CONJUNTO el rango a sumar va como primer argumento y permite múltiples criterios.',
+              'SUMAR.SI no acepta texto como criterio.',
+              'No hay ninguna diferencia.'
+            ],
+            answer: 1,
+            explain: 'En SUMAR.SI(rango_criterio; criterio; [rango_suma]) el rango de suma es el tercero; en SUMAR.SI.CONJUNTO(rango_suma; rango_crit1; crit1; ...) es siempre el primero.'
+          }
+        },
+        {
+          id: 5,
+          level: 'intermedio',
+          levelLabel: 'Intermedio',
+          duration: '18 min',
+          shortTitle: 'Texto, fechas y BUSCARV',
+          title: 'Funciones de texto, fechas y búsqueda (BUSCARV e ÍNDICE+COINCIDIR)',
+          lead: 'Limpia bases de datos reales y cruza información entre tablas de forma confiable sin copiar y pegar manualmente.',
+          searchTags: 'buscarv vlookup indice coincidir index match texto izquierda derecha extrae espacios nompropio concatenar fechas hoy sifecha',
+          render: function () {
+            return `
+              <h2>Limpieza y manipulación de texto</h2>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Función</th><th>Uso</th><th>Ejemplo → Resultado</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>&amp;</code> / <code>CONCATENAR</code></td><td>Unir textos.</td><td><code>=A2 &amp; " " &amp; B2</code> → <code>Ana Ruiz</code></td></tr>
+                    <tr><td><code>ESPACIOS</code></td><td>Elimina espacios dobles o al inicio/final.</td><td><code>=ESPACIOS("  Hola   mundo ")</code> → <code>Hola mundo</code></td></tr>
+                    <tr><td><code>IZQUIERDA</code> / <code>DERECHA</code></td><td>Extrae caracteres desde el inicio o final.</td><td><code>=IZQUIERDA("VEN-402"; 3)</code> → <code>VEN</code></td></tr>
+                    <tr><td><code>EXTRAE</code></td><td>Extrae texto desde una posición intermedia.</td><td><code>=EXTRAE("VEN-402"; 5; 3)</code> → <code>402</code></td></tr>
+                    <tr><td><code>LARGO</code></td><td>Cuenta caracteres totales.</td><td><code>=LARGO("Excel")</code> → <code>5</code></td></tr>
+                    <tr><td><code>NOMPROPIO</code> / <code>MAYUSC</code></td><td>Estandariza mayúsculas y minúsculas.</td><td><code>=NOMPROPIO("juan pérez")</code> → <code>Juan Pérez</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h2>Fechas útiles en Excel 2016</h2>
+              <p>Excel almacena las fechas como números enteros (<code>1</code> = 01/01/1900). Por eso puedes restar dos fechas para saber los días transcurridos:</p>
+              <ul>
+                <li><code>=HOY()</code> devuelve la fecha actual dinámica; <code>=AHORA()</code> incluye también la hora.</li>
+                <li><code>=AÑO(A2)</code>, <code>=MES(A2)</code>, <code>=DIA(A2)</code> extraen cada componente.</li>
+                <li><code>=DIAS.LAB(A2; B2)</code> calcula días laborables (lunes a viernes) entre dos fechas.</li>
+                <li><code>=SIFECHA(A2; HOY(); "Y")</code> calcula años cumplidos (útil para edades o antigüedad).</li>
+              </ul>
+
+              <h2>Cruzar tablas con <code>BUSCARV</code></h2>
+              <p><code>BUSCARV(valor_buscado; matriz_tabla; indicador_columnas; [ordenado])</code> busca en la <strong>primera columna</strong> de la tabla y devuelve el dato de otra columna en la misma fila. Usa siempre <code>FALSO</code> (o <code>0</code>) para coincidencia exacta.</p>
+
+              <div class="lab-panel">
+                <div class="lab-head">
+                  <div class="lab-title">Laboratorio interactivo de BUSCARV</div>
+                  <span class="lab-tag">Interactivo</span>
+                </div>
+                <div class="fmt-controls">
+                  <div class="field">
+                    <label for="vlCode">Valor buscado (código en A2:A5)</label>
+                    <select id="vlCode">
+                      <option value="P-101">P-101</option>
+                      <option value="P-204" selected>P-204</option>
+                      <option value="P-309">P-309</option>
+                      <option value="P-415">P-415</option>
+                      <option value="P-999">P-999 (no existe)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="vlCol">Indicador de columna a devolver</label>
+                    <select id="vlCol">
+                      <option value="2">Columna 2 (Producto)</option>
+                      <option value="3" selected>Columna 3 (Categoría)</option>
+                      <option value="4">Columna 4 (Precio USD)</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="vlFormulaBox" style="padding:0.65rem 0.85rem;background:var(--code-bg);color:var(--code-str);font-family:var(--font-mono);font-size:0.86rem;border-radius:var(--radius-sm);margin-bottom:0.75rem;"></div>
+                <div class="table-wrap" style="margin:0;">
+                  <table id="vlTable">
+                    <thead><tr><th>Col 1 · Código</th><th>Col 2 · Producto</th><th>Col 3 · Categoría</th><th>Col 4 · Precio</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <p id="vlResult" style="margin:0.7rem 0 0;font-size:0.9rem;"></p>
+              </div>
+
+              <h2>¿Por qué <code>INDICE</code> + <code>COINCIDIR</code> supera a <code>BUSCARV</code>?</h2>
+              <p>En Excel 2016 aún no existe <code>BUSCARX</code> (llegó en Excel 365). <code>BUSCARV</code> no puede buscar hacia la izquierda y se rompe si insertan columnas intermedias. La combinación profesional es:</p>
+              ${codeBlock('Buscar hacia cualquier dirección con INDICE + COINCIDIR',
+`'= Busca "P-204" en D2:D100 y devuelve el nombre que está a la izquierda en A2:A100
+=INDICE(A2:A100; COINCIDIR("P-204"; D2:D100; 0))
+
+'= Envuelto con SI.ERROR para mostrar un mensaje limpio si no existe
+=SI.ERROR(INDICE(A2:A100; COINCIDIR(G2; D2:D100; 0)); "Sin coincidencia")`, 'vba')}
+            `;
+          },
+          quiz: {
+            question: '¿Qué parámetro final debes poner en BUSCARV para exigir una coincidencia exacta?',
+            options: ['VERDADERO o 1', 'FALSO o 0', 'EXACTO', 'Dejarlo siempre vacío'],
+            answer: 1,
+            explain: 'Si omites el 4.º argumento o pones VERDADERO, BUSCARV asume búsqueda aproximada y exige que la primera columna esté ordenada, devolviendo datos incorrectos en códigos o IDs.'
+          }
+        },
+        {
+          id: 6,
+          level: 'intermedio',
+          levelLabel: 'Intermedio',
+          duration: '14 min',
+          shortTitle: 'Tablas, validación y formato condicional',
+          title: 'Organiza datos: Tablas de Excel, Validación y Formato condicional',
+          lead: 'Convierte rangos sueltos en tablas estructuradas que se expanden solas, evitan errores de captura y resaltan hallazgos automáticamente.',
+          searchTags: 'tabla estructurada ctrl t ctrl q ordenar filtrar quitar duplicados texto en columnas validacion lista desplegable formato condicional',
+          render: function () {
+            return `
+              <h2>Por qué usar Tablas oficiales (<kbd>Ctrl</kbd> + <kbd>T</kbd> / <kbd>Ctrl</kbd> + <kbd>Q</kbd>)</h2>
+              <p>Al seleccionar tus datos y pulsar <em>Insertar → Tabla</em>, tus datos dejan de ser un rango pasivo y ganan superpoderes clave en Excel 2016:</p>
+              <ul>
+                <li><strong>Expansión automática:</strong> al agregar una fila abajo, las fórmulas, gráficos y tablas dinámicas vinculadas la incluyen solos.</li>
+                <li><strong>Referencias estructuradas legibles:</strong> en vez de <code>=D2*E2</code> puedes leer <code>=[@Cantidad]*[@Precio]</code>.</li>
+                <li><strong>Fila de totales instantánea:</strong> marca <em>Diseño → Fila de totales</em> para alternar Suma, Promedio o Recuento.</li>
+                <li><strong>Segmentación de datos:</strong> botones de filtro visuales compatibles con Tablas en Excel 2016.</li>
+              </ul>
+
+              <h2>Limpieza rápida en la pestaña Datos</h2>
+              <ol class="steps">
+                <li><strong>Ordenar y filtrar (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd>):</strong> usa orden multinivel (ej. primero por <em>Región</em> y luego por <em>Ventas de mayor a menor</em>).</li>
+                <li><strong>Quitar duplicados:</strong> selecciona la tabla → <em>Datos → Quitar duplicados</em> y marca únicamente las columnas clave (por ejemplo <code>ID_Factura</code>).</li>
+                <li><strong>Texto en columnas:</strong> útil al importar archivos CSV donde toda la información llega pegada en la columna <code>A</code> separada por comas o punto y coma.</li>
+              </ol>
+
+              <h2>Listas desplegables con Validación de datos</h2>
+              <ol class="steps">
+                <li>Selecciona el rango donde el usuario elegirá el estado (ej. <code>E2:E100</code>).</li>
+                <li>Ve a <em>Datos → Validación de datos</em>.</li>
+                <li>En <em>Permitir</em>, selecciona <strong>Lista</strong>.</li>
+                <li>En <em>Origen</em>, escribe los valores separados por tu separador regional (<code>Pendiente;En proceso;Pagado</code>) o selecciona un rango limpio de otra hoja (ej. <code>=Listas!$A$2:$A$5</code>).</li>
+                <li>En la pestaña <em>Mensaje de error</em> puedes personalizar la alerta si alguien escribe una opción no válida.</li>
+              </ol>
+
+              <h2>Formato condicional con fórmulas</h2>
+              <p>Además de barras de datos y escalas de color (<em>Inicio → Formato condicional</em>), puedes resaltar una <strong>fila completa</strong> según el valor de una columna:</p>
+              ${codeBlock('Resaltar filas completas con estado "Vencido"',
+`'1. Selecciona el rango de datos SIN encabezados: A2:F100
+'2. Inicio → Formato condicional → Nueva regla → "Utilice una fórmula..."
+'3. Escribe la fórmula fijando solo la columna ($E):
+=$E2="Vencido"
+'4. Elige un relleno rojo suave y pulsa Aceptar.`, 'text')}
+
+              <div class="callout callout-info">
+                <span class="callout-icon" aria-hidden="true">ℹ</span>
+                <div class="callout-body">
+                  <strong class="ct">Fija la columna, deja libre la fila</strong>
+                  El truco para pintar toda la fila es usar <code>$E2</code> (no <code>$E$2</code>). Así Excel comprueba la columna <code>E</code> de cada fila por separado mientras recorre de <code>A</code> hasta <code>F</code>.
+                </div>
+              </div>
+            `;
+          },
+          quiz: {
+            question: 'En una regla de formato condicional aplicada al rango A2:F50, ¿qué fórmula resalta toda la fila cuando la columna E sea mayor a 1000?',
+            options: ['=E2>1000', '=$E$2>1000', '=$E2>1000', '=E$2>1000'],
+            answer: 2,
+            explain: 'Con =$E2>1000 la columna E queda fija para todas las celdas A..F de esa fila, mientras el número de fila (2, 3, 4…) avanza dinámicamente.'
+          }
+        },
+        {
+          id: 7,
+          level: 'intermedio',
+          levelLabel: 'Intermedio',
+          duration: '16 min',
+          shortTitle: 'Gráficos y Tablas Dinámicas',
+          title: 'Visualiza y resume miles de filas: Gráficos y Tablas Dinámicas',
+          lead: 'Crea informes ejecutivos en segundos con los nuevos gráficos de Excel 2016 y el motor de Tablas Dinámicas con segmentación de datos.',
+          searchTags: 'graficos cascada histograma rectangulo tabla dinamica pivot filas columnas valores filtros segmentacion slicers escala tiempo',
+          render: function () {
+            return `
+              <h2>Elegir el gráfico adecuado (incluyendo novedades de 2016)</h2>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Tipo de gráfico</th><th>Cuándo usarlo</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Columnas / Barras</strong></td><td>Comparar categorías (ej. ventas por región o vendedor).</td></tr>
+                    <tr><td><strong>Líneas</strong></td><td>Mostrar evolución en el tiempo (meses, trimestres, años).</td></tr>
+                    <tr><td><strong>Circular / Anillos</strong></td><td>Proporciones de un total con máximo 5–6 categorías.</td></tr>
+                    <tr><td><strong>Cascada (nuevo en 2016)</strong></td><td>Explicar cómo un valor inicial sube y baja hasta un saldo final (ej. flujo de caja).</td></tr>
+                    <tr><td><strong>Histograma (nuevo en 2016)</strong></td><td>Agrupar frecuencias numéricas en intervalos (ej. edades o tiempos de entrega).</td></tr>
+                    <tr><td><strong>Rectángulos / Proyección solar (nuevo en 2016)</strong></td><td>Visualizar jerarquías de categorías y subcategorías proporcionales.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h2>Tu primera Tabla Dinámica en 5 pasos</h2>
+              <p>Una Tabla Dinámica resume decenas de miles de filas sin escribir ni una fórmula. Antes de crearla, verifica que tus datos tengan <strong>encabezados en una sola fila</strong>, sin filas totalmente vacías ni celdas combinadas.</p>
+              <ol class="steps">
+                <li>Haz clic dentro de tu Tabla de Excel (o rango limpio) y ve a <em>Insertar → Tabla dinámica</em>.</li>
+                <li>Confirma el rango y elige <strong>Nueva hoja de cálculo</strong>. Pulsa <em>Aceptar</em>.</li>
+                <li>En el panel derecho, arrastra un campo categórico (ej. <code>Vendedor</code>) al área <strong>Filas</strong>.</li>
+                <li>Arrastra un campo numérico (ej. <code>Total</code>) al área <strong>Valores</strong>. Verifica que diga <em>Suma de Total</em> (si hay vacíos puede ponerse en <em>Cuenta</em>; cámbialo en <em>Configuración de campo de valor</em>).</li>
+                <li>Arrastra <code>Año</code> o <code>Mes</code> a <strong>Columnas</strong> o haz clic derecho sobre una fecha y elige <strong>Agrupar</strong> (en Excel 2016 las fechas suelen agruparse automáticamente en Años/Trimestres/Meses).</li>
+              </ol>
+
+              <div class="compare-grid">
+                <div class="info-card">
+                  <h4>Segmentación de datos (Slicers)</h4>
+                  <p>Ve a <em>Analizar → Insertar segmentación de datos</em> para añadir botones visuales interactivos (ej. por Región o Producto).</p>
+                  <ul>
+                    <li>Conecta un mismo slicer a varias tablas dinámicas mediante <em>Conexiones de informe</em>.</li>
+                  </ul>
+                </div>
+                <div class="info-card">
+                  <h4>Escala de tiempo (Timeline)</h4>
+                  <p>Si tu base tiene una columna de fechas reales, usa <em>Analizar → Insertar escala de tiempo</em> para filtrar por años, trimestres, meses o días arrastrando una barra.</p>
+                </div>
+              </div>
+
+              <div class="callout callout-warn">
+                <span class="callout-icon" aria-hidden="true">⚠</span>
+                <div class="callout-body">
+                  <strong class="ct">Recuerda actualizar los datos</strong>
+                  A diferencia de una fórmula normal, una Tabla Dinámica no se recalcula al instante al editar la tabla origen. Haz clic derecho sobre ella → <strong>Actualizar</strong> (o <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F5</kbd> para actualizar todo el libro).
+                </div>
+              </div>
+            `;
+          },
+          quiz: {
+            question: 'Si cambias un monto en la tabla de origen, ¿qué debes hacer para que la Tabla Dinámica refleje el nuevo valor?',
+            options: [
+              'Borrarla y crearla de nuevo.',
+              'Hacer clic derecho en la Tabla Dinámica y pulsar Actualizar.',
+              'Guardar como PDF.',
+              'Cambiar la fuente de las celdas.'
+            ],
+            answer: 1,
+            explain: 'Las Tablas Dinámicas trabajan sobre una caché de datos en memoria; deben actualizarse con clic derecho → Actualizar (o Ctrl+Alt+F5).'
+          }
+        },
+        {
+          id: 8,
+          level: 'avanzado',
+          levelLabel: 'Avanzado · Macros',
+          duration: '15 min',
+          shortTitle: 'Grabadora de macros y VBA vs VBScript',
+          title: 'Introducción a las macros: pestaña Programador, grabación y VBA vs. VBScript',
+          lead: 'Entiende la diferencia exacta entre VBA y VBScript, habilita la pestaña Programador y graba tu primera macro segura en un archivo .xlsm.',
+          searchTags: 'macros programador desarrollador xlsm centro confianza grabadora vba vbscript diferencia referencias relativas',
+          render: function () {
+            return `
+              <h2>Aclaración clave: ¿VBA o VBScript?</h2>
+              <p>Es muy común escuchar <em>"macros VBScript en Excel"</em>, pero técnicamente son dos tecnologías hermanas de Microsoft con roles distintos. En este tutorial aprenderás <strong>ambas</strong>:</p>
+              <div class="compare-grid">
+                <div class="info-card">
+                  <h4>VBA (Visual Basic for Applications)</h4>
+                  <p>Es el <strong>lenguaje nativo integrado</strong> dentro de Excel 2016 para crear macros.</p>
+                  <ul>
+                    <li>Se guarda <strong>dentro</strong> del archivo <code>.xlsm</code>.</li>
+                    <li>Se edita con <kbd>Alt</kbd> + <kbd>F11</kbd> (Editor VBE).</li>
+                    <li>Tiene variables tipadas (<code>Long</code>, <code>String</code>, <code>Range</code>) y acceso directo a eventos de hoja y botones.</li>
+                  </ul>
+                </div>
+                <div class="info-card">
+                  <h4>VBScript (.vbs)</h4>
+                  <p>Es el lenguaje de scripts <strong>externo de Windows</strong> (Windows Script Host).</p>
+                  <ul>
+                    <li>Se guarda en un archivo de texto plano <code>.vbs</code> fuera de Excel.</li>
+                    <li>Abre y controla Excel 2016 desde fuera mediante <code>CreateObject("Excel.Application")</code>.</li>
+                    <li>Ideal para tareas programadas o procesar decenas de archivos <code>.xlsx</code> en lote.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <h2>Paso 1: Activar la pestaña Programador en Excel 2016</h2>
+              <ol class="steps">
+                <li>Ve a <em>Archivo → Opciones → Personalizar cinta de opciones</em>.</li>
+                <li>En el panel derecho (<em>Pestañas principales</em>), marca la casilla <strong>Programador</strong> (en algunas instalaciones aparece como <strong>Desarrollador</strong>).</li>
+                <li>Pulsa <em>Aceptar</em>. Ahora verás los botones <em>Visual Basic</em>, <em>Macros</em> y <em>Grabar macro</em>.</li>
+              </ol>
+
+              <h2>Paso 2: Guardar correctamente como <code>.xlsm</code></h2>
+              <p>Si guardas un archivo con macros como <code>.xlsx</code> estándar, <strong>Excel borrará todas tus macros</strong>. Usa siempre <em>Guardar como → Libro de Excel habilitado para macros (*.xlsm)</em>.</p>
+
+              <h2>Paso 3: Grabar tu primera macro paso a paso</h2>
+              <ol class="steps">
+                <li>Ve a <em>Programador → Grabar macro</em>.</li>
+                <li>Nombre: <code>DarFormatoCabecera</code> (sin espacios ni tildes).</li>
+                <li>Tecla de método abreviado: opcional (por ejemplo <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> para no pisar atajos como Ctrl+C).</li>
+                <li>Guardar en: <strong>Este libro</strong>. Pulsa <em>Aceptar</em>.</li>
+                <li>Aplica negrita, color de fondo verde oscuro y texto blanco a la fila seleccionada.</li>
+                <li>Pulsa <strong>Detener grabación</strong> (en la barra inferior izquierda o en <em>Programador</em>).</li>
+                <li>Prueba ejecutarla en otro rango desde <em>Programador → Macros</em> (<kbd>Alt</kbd> + <kbd>F8</kbd>) o asígnala a una forma/botón (<em>Insertar → Botón de formulario</em>).</li>
+              </ol>
+
+              <div class="callout callout-tip">
+                <span class="callout-icon" aria-hidden="true">✓</span>
+                <div class="callout-body">
+                  <strong class="ct">Usar referencias relativas al grabar</strong>
+                  Por defecto la grabadora fija celdas exactas (ej. <code>Range("A1:D1").Select</code>). Si activas <em>Programador → Usar referencias relativas</em> antes de grabar, la macro actuará a partir de la celda donde esté tu cursor en ese momento.
+                </div>
+              </div>
+            `;
+          },
+          quiz: {
+            question: '¿Qué extensión de archivo debes elegir en Excel 2016 para que tus macros VBA no se pierdan al cerrar el libro?',
+            options: ['.xlsx', '.csv', '.xlsm', '.pdf'],
+            answer: 2,
+            explain: 'Solo .xlsm (Libro habilitado para macros) o .xlsb conservan proyectos VBA. El formato .xlsx elimina el código por seguridad.'
+          }
+        },
+        {
+          id: 9,
+          level: 'avanzado',
+          levelLabel: 'Avanzado · VBA',
+          duration: '25 min',
+          shortTitle: 'Programación VBA en Excel 2016',
+          title: 'Domina VBA: Editor VBE, variables, bucles y automatización real',
+          lead: 'Deja de depender de la grabadora y escribe macros limpias, rápidas y reutilizables directamente en el Editor de Visual Basic (Alt + F11).',
+          searchTags: 'vba alt f11 vbe modulo option explicit dim variables long string range worksheets if select case for each do while msgbox inputbox error',
+          render: function () {
+            return `
+              <h2>Abrir el Editor VBE y crear un módulo</h2>
+              <ol class="steps">
+                <li>Pulsa <kbd>Alt</kbd> + <kbd>F11</kbd> dentro de Excel 2016.</li>
+                <li>En el <em>Explorador de proyectos</em> (izquierda), haz clic derecho sobre tu libro <code>VBAProject (TuArchivo.xlsm)</code> → <strong>Insertar → Módulo</strong>.</li>
+                <li>En la primera línea escribe siempre <code>Option Explicit</code> para obligarte a declarar cada variable y evitar errores tipográficos silenciosos.</li>
+              </ol>
+
+              <h2>Objetos y variables esenciales de VBA</h2>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Tipo / Objeto</th><th>Para qué sirve</th><th>Ejemplo</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>Long</code></td><td>Números enteros grandes (usa <code>Long</code> en vez de <code>Integer</code> para filas).</td><td><code>Dim ultimaFila As Long</code></td></tr>
+                    <tr><td><code>Double</code></td><td>Números con decimales (precios, porcentajes).</td><td><code>Dim total As Double</code></td></tr>
+                    <tr><td><code>String</code></td><td>Cadenas de texto.</td><td><code>Dim cliente As String</code></td></tr>
+                    <tr><td><code>Boolean</code></td><td>Verdadero o falso (<code>True</code> / <code>False</code>).</td><td><code>Dim existe As Boolean</code></td></tr>
+                    <tr><td><code>Worksheet</code></td><td>Referencia a una hoja específica (siempre con <code>Set</code>).</td><td><code>Set ws = ThisWorkbook.Worksheets("Ventas")</code></td></tr>
+                    <tr><td><code>Range</code> / <code>Cells</code></td><td>Celdas o rangos (<code>Cells(fila, col)</code> es ideal para bucles).</td><td><code>ws.Cells(i, 2).Value</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h2>Ejemplo real completo: generar reporte mensual automático</h2>
+              <p>Esta macro detecta dinámicamente la última fila con datos, da formato al encabezado, calcula una columna de IVA (16%), inserta el total al final con fórmula y avisa al terminar:</p>
+              ${codeBlock('Módulo VBA: GenerarReporteMensual',
+`Option Explicit
+
+Sub GenerarReporteMensual()
+    Dim ws As Worksheet
+    Dim ultimaFila As Long
+    Dim i As Long
+    Dim tasaIVA As Double
+
+    ' Si ocurre un error inesperado, ir al manejador
+    On Error GoTo ManejarError
+
+    ' Optimizar velocidad evitando parpadeo de pantalla
+    Application.ScreenUpdating = False
+
+    Set ws = ThisWorkbook.Worksheets("Ventas")
+    tasaIVA = 0.16
+
+    ' Encontrar la última fila con datos en la columna A
+    ultimaFila = ws.Cells(ws.Rows.Count, "A").End(xlUp).Row
+    If ultimaFila < 2 Then
+        MsgBox "No hay registros para procesar.", vbExclamation, "Aviso"
+        GoTo Salir
+    End If
+
+    ' Formatear encabezado en fila 1 (A1:D1)
+    ws.Cells(1, 4).Value = "Total con IVA"
+    With ws.Range("A1:D1")
+        .Font.Bold = True
+        .Font.Color = RGB(255, 255, 255)
+        .Interior.Color = RGB(24, 106, 59)
+    End With
+
+    ' Recorrer filas desde la 2 hasta la última
+    For i = 2 To ultimaFila
+        If IsNumeric(ws.Cells(i, 3).Value) And ws.Cells(i, 3).Value > 0 Then
+            ws.Cells(i, 4).Value = ws.Cells(i, 3).Value * (1 + tasaIVA)
+        Else
+            ws.Cells(i, 4).Value = 0
+        End If
+    Next i
+
+    ' Agregar fila de Total con fórmula en inglés (VBA siempre usa inglés)
+    ws.Cells(ultimaFila + 1, 3).Value = "TOTAL:"
+    ws.Cells(ultimaFila + 1, 3).Font.Bold = True
+    ws.Cells(ultimaFila + 1, 4).Formula = "=SUM(D2:D" & ultimaFila & ")"
+    ws.Range("C2:D" & ultimaFila + 1).NumberFormat = "#,##0.00"
+    ws.Columns("A:D").AutoFit
+
+    MsgBox "Reporte listo. Filas procesadas: " & (ultimaFila - 1), vbInformation, "Éxito"
+
+Salir:
+    Application.ScreenUpdating = True
+    Exit Sub
+
+ManejarError:
+    MsgBox "Error " & Err.Number & ": " & Err.Description, vbCritical, "Error"
+    Resume Salir
+End Sub`, 'vba')}
+
+              <div class="callout callout-info">
+                <span class="callout-icon" aria-hidden="true">ℹ</span>
+                <div class="callout-body">
+                  <strong class="ct">Regla de oro de las fórmulas dentro de VBA</strong>
+                  Aunque tu Excel 2016 esté en español, la propiedad <code>.Formula</code> de VBA <strong>siempre</strong> exige nombres de función en inglés y coma como separador (ej. <code>"=SUM(D2:D10)"</code>, <code>"=IF(A1&gt;0,1,0)"</code>). Excel la traducirá automáticamente a <code>=SUMA(...)</code> y <code>=SI(...)</code> en pantalla.
+                </div>
+              </div>
+
+              <h2>Generador rápido de código VBA</h2>
+              <div class="lab-panel">
+                <div class="lab-head">
+                  <div class="lab-title">Personaliza tu macro de recorrido (For...Next)</div>
+                  <span class="lab-tag">Generador VBA</span>
+                </div>
+                <div class="fmt-controls">
+                  <div class="field">
+                    <label for="vbaSheet">Nombre de la hoja</label>
+                    <input type="text" id="vbaSheet" value="Datos">
+                  </div>
+                  <div class="field">
+                    <label for="vbaCol">Columna a evaluar</label>
+                    <select id="vbaCol">
+                      <option value="B">Columna B</option>
+                      <option value="C" selected>Columna C</option>
+                      <option value="D">Columna D</option>
+                      <option value="E">Columna E</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="vbaCond">Texto a buscar (si coincide, resalta)</label>
+                    <input type="text" id="vbaCond" value="Vencido">
+                  </div>
+                </div>
+                <div id="vbaGenOut"></div>
+              </div>
+            `;
+          },
+          quiz: {
+            question: 'En VBA, ¿por qué se recomienda escribir "Option Explicit" al inicio de cada módulo?',
+            options: [
+              'Para que Excel guarde el archivo más rápido.',
+              'Para obligar a declarar todas las variables y detectar errores de escritura al compilar.',
+              'Para traducir fórmulas automáticamente al español.',
+              'Para evitar que otros usuarios abran el archivo.'
+            ],
+            answer: 1,
+            explain: 'Sin Option Explicit, si declaras "totalVentas" y luego escribes "totlaVentas", VBA crea silenciosamente una variable nueva vacía y produce resultados erróneos.'
+          }
+        },
+        {
+          id: 10,
+          level: 'avanzado',
+          levelLabel: 'Avanzado · VBScript',
+          duration: '22 min',
+          shortTitle: 'Automatización externa con VBScript',
+          title: 'Controla Excel 2016 desde fuera con VBScript (.vbs)',
+          lead: 'Aprende a crear scripts externos .vbs que abren Excel en segundo plano, consolidan archivos, ejecutan macros VBA y liberan memoria de forma segura.',
+          searchTags: 'vbscript vbs createobject excel.application wscript cscript automatizar consolidar archivos carpeta tarea programada',
+          render: function () {
+            return `
+              <h2>¿Cuándo usar VBScript con Excel 2016?</h2>
+              <p>VBScript (<code>.vbs</code>) se ejecuta directamente en Windows mediante <em>Windows Script Host</em> (sin abrir Excel manualmente). Es especialmente útil para:</p>
+              <ul>
+                <li>Ejecutar reportes automáticos cada mañana usando el <strong>Programador de tareas de Windows</strong>.</li>
+                <li>Crear un libro <code>.xlsx</code> nuevo, escribir datos, aplicar fórmulas y guardarlo sin intervención humana.</li>
+                <li>Procesar en lote 20 o 100 archivos de una carpeta y consolidarlos en un único archivo resumen.</li>
+                <li>Lanzar una macro VBA ya existente dentro de un <code>.xlsm</code> con <code>xlApp.Run</code>.</li>
+              </ul>
+
+              <h2>Reglas sintácticas clave de VBScript (diferencias frente a VBA)</h2>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Característica</th><th>VBA (dentro de Excel)</th><th>VBScript (archivo <code>.vbs</code>)</th></tr></thead>
+                  <tbody>
+                    <tr><td>Declaración de variables</td><td><code>Dim x As Long</code></td><td><code>Dim x</code> (NO existe <code>As Tipo</code>; todo es <em>Variant</em>)</td></tr>
+                    <tr><td>Constantes de Excel</td><td><code>xlUp</code>, <code>xlWorkbookDefault</code> funcionan</td><td>Debes definir su número (ej. <code>Const xlUp = -4162</code>)</td></tr>
+                    <tr><td>Objeto principal</td><td><code>Application</code> ya existe</td><td>Debes crearlo: <code>Set xl = CreateObject("Excel.Application")</code></td></tr>
+                    <tr><td>Cerrar Excel</td><td>No suele cerrarse la app entera</td><td>Obligatorio llamar <code>xl.Quit</code> y <code>Set xl = Nothing</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h2>Ejemplo 1: Crear un libro Excel 2016 desde un archivo <code>.vbs</code></h2>
+              <p>Pega este código en el Bloc de notas, guárdalo como <code>crear_reporte.vbs</code> (codificación ANSI o UTF-16) y haz doble clic para ejecutarlo:</p>
+              ${codeBlock('crear_reporte.vbs — Automatización COM básica',
+`Option Explicit
+
+Dim xlApp, xlBook, xlSheet
+Dim rutaSalida
+
+' Ruta en el mismo directorio o una carpeta fija
+rutaSalida = "C:\\Reportes\\Ventas_Auto.xlsx"
+
+' 1. Iniciar instancia oculta de Excel 2016
+Set xlApp = CreateObject("Excel.Application")
+xlApp.Visible = False
+xlApp.DisplayAlerts = False
+
+' 2. Crear libro nuevo y seleccionar primera hoja
+Set xlBook = xlApp.Workbooks.Add()
+Set xlSheet = xlBook.Worksheets(1)
+xlSheet.Name = "Resumen"
+
+' 3. Escribir encabezados y datos
+xlSheet.Range("A1").Value = "Producto"
+xlSheet.Range("B1").Value = "Unidades"
+xlSheet.Range("C1").Value = "Precio"
+xlSheet.Range("D1").Value = "Total"
+
+xlSheet.Range("A2:C2").Value = Array("Teclado", 5, 25.5)
+xlSheet.Range("A3:C3").Value = Array("Monitor", 2, 180)
+xlSheet.Range("D2").Formula = "=B2*C2"
+xlSheet.Range("D3").Formula = "=B3*C3"
+xlSheet.Range("D4").Formula = "=SUM(D2:D3)"
+
+' 4. Aplicar estilo básico
+xlSheet.Range("A1:D1").Font.Bold = True
+xlSheet.Range("C2:D4").NumberFormat = "#,##0.00"
+xlSheet.Columns("A:D").AutoFit
+
+' 5. Guardar como .xlsx (51 = xlOpenXMLWorkbook)
+xlBook.SaveAs rutaSalida, 51
+xlBook.Close False
+
+' 6. Cerrar Excel y liberar objetos (¡CRUCIAL!)
+xlApp.Quit
+Set xlSheet = Nothing
+Set xlBook = Nothing
+Set xlApp = Nothing
+
+MsgBox "Archivo generado en: " & rutaSalida, vbInformation, "VBScript OK"`, 'vbs')}
+
+              <h2>Ejemplo 2: Ejecutar una macro VBA desde VBScript y consolidar carpeta</h2>
+              <div class="lab-panel">
+                <div class="lab-head">
+                  <div class="lab-title">Constructor de script VBScript</div>
+                  <span class="lab-tag">Generador .vbs</span>
+                </div>
+                <div class="fmt-controls">
+                  <div class="field">
+                    <label for="vbsMode">Objetivo del script</label>
+                    <select id="vbsMode">
+                      <option value="runmacro">Abrir un .xlsm y ejecutar una macro VBA</option>
+                      <option value="consolidar">Consolidar la celda B2 de todos los .xlsx de una carpeta</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="vbsPath">Ruta del archivo o carpeta</label>
+                    <input type="text" id="vbsPath" value="C:\\Reportes\\Mensual.xlsm">
+                  </div>
+                  <div class="field" id="vbsMacroWrap">
+                    <label for="vbsMacro">Nombre de la macro VBA</label>
+                    <input type="text" id="vbsMacro" value="GenerarReporteMensual">
+                  </div>
+                </div>
+                <div id="vbsGenOut"></div>
+              </div>
+
+              <h2>Ejecutar desde consola o Programador de tareas</h2>
+              <ul>
+                <li><strong>Con ventanas de alerta:</strong> doble clic o <code>wscript.exe "C:\\Scripts\\crear_reporte.vbs"</code>.</li>
+                <li><strong>En modo consola silencioso (logs):</strong> <code>cscript.exe //NoLogo "C:\\Scripts\\crear_reporte.vbs"</code>.</li>
+                <li><strong>Evita procesos fantasma:</strong> si un script falla antes de <code>xlApp.Quit</code>, abre el Administrador de tareas (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>) y cierra cualquier proceso residual <code>EXCEL.EXE</code>.</li>
+              </ul>
+
+              <div class="callout callout-tip">
+                <span class="callout-icon" aria-hidden="true">✓</span>
+                <div class="callout-body">
+                  <strong class="ct">Checklist final de buenas prácticas en automatización</strong>
+                  Usa siempre <code>Option Explicit</code>; haz copia de respaldo antes de correr macros masivas; nunca dejes contraseñas en texto plano en un <code>.vbs</code>; desactiva <code>ScreenUpdating</code> y <code>DisplayAlerts</code> solo si los restauras al final; y documenta qué hace cada función con comentarios breves.
+                </div>
+              </div>
+            `;
+          },
+          quiz: {
+            question: '¿Qué línea en VBScript falla con error de sintaxis porque solo es válida en VBA?',
+            options: [
+              'Dim total',
+              'Dim total As Long',
+              'Set xlApp = CreateObject("Excel.Application")',
+              'Option Explicit'
+            ],
+            answer: 1,
+            explain: 'En VBScript todas las variables son Variant y no se permite especificar tipos con "As Long", "As String" ni "As Worksheet".'
+          }
+        }
+      ];
+
+      /* =====================================================================
+         Estado persistente en localStorage
+         ===================================================================== */
+      const STORAGE_KEY = 'excel2016_tutorial_state_v1';
+      let state = {
+        currentId: 1,
+        completed: [],
+        quizAnswers: {},
+        theme: null,
+        filter: 'todos',
+        search: ''
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && typeof saved === 'object') {
+          state = Object.assign(state, saved);
+        }
+      } catch (e) { /* sin storage */ }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            currentId: state.currentId,
+            completed: state.completed,
+            quizAnswers: state.quizAnswers,
+            theme: state.theme
+          }));
+        } catch (e) { /* sin storage */ }
+      }
+
+      /* Tema claro / oscuro */
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      function applyTheme(theme) {
+        const t = theme || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', t);
+        const icon = document.getElementById('themeIcon');
+        if (t === 'dark') {
+          icon.innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+        } else {
+          icon.innerHTML = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+        }
+      }
+      applyTheme(state.theme);
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+      }
+
+      /* =====================================================================
+         Render de barra lateral y progreso
+         ===================================================================== */
+      function updateProgress() {
+        const total = MODULES.length;
+        const done = state.completed.length;
+        const pct = Math.round((done / total) * 100);
+        document.getElementById('progressLabel').textContent = done + ' / ' + total + ' (' + pct + '%)';
+        document.getElementById('progressFill').style.width = pct + '%';
+        document.getElementById('progressBarWrap').setAttribute('aria-valuenow', String(pct));
+      }
+
+      function renderSidebar() {
+        const nav = document.getElementById('moduleNav');
+        const q = state.search.trim().toLowerCase();
+        const filtered = MODULES.filter(function (m) {
+          const matchLevel = state.filter === 'todos' || m.level === state.filter;
+          const matchText = !q ||
+            m.title.toLowerCase().includes(q) ||
+            m.shortTitle.toLowerCase().includes(q) ||
+            m.searchTags.toLowerCase().includes(q) ||
+            m.lead.toLowerCase().includes(q);
+          return matchLevel && matchText;
+        });
+
+        if (filtered.length === 0) {
+          nav.innerHTML = '<div class="empty-msg">Sin módulos que coincidan con tu búsqueda.</div>';
+          return;
+        }
+
+        nav.innerHTML = filtered.map(function (m) {
+          const isActive = m.id === state.currentId;
+          const isDone = state.completed.includes(m.id);
+          return (
+            '<button type="button" class="nav-item' + (isActive ? ' active' : '') + (isDone ? ' done' : '') + '" data-mod-id="' + m.id + '">' +
+              '<span class="nav-num">' + (isDone ? '✓' : m.id) + '</span>' +
+              '<span class="nav-meta">' +
+                '<span class="nav-title">' + escHtml(m.shortTitle) + '</span>' +
+                '<span class="nav-sub">' + escHtml(m.levelLabel) + ' · ' + escHtml(m.duration) + '</span>' +
+              '</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        nav.querySelectorAll('.nav-item').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            goToModule(Number(btn.getAttribute('data-mod-id')));
+            closeDrawer();
+          });
+        });
+      }
+
+      /* =====================================================================
+         Render del módulo activo + interactivos por módulo
+         ===================================================================== */
+      function renderLesson() {
+        const mod = MODULES.find(function (m) { return m.id === state.currentId; }) || MODULES[0];
+        state.currentId = mod.id;
+
+        document.getElementById('breadcrumb').innerHTML =
+          'Excel 2016 / <strong>Módulo ' + mod.id + ': ' + escHtml(mod.shortTitle) + '</strong>';
+
+        const isDone = state.completed.includes(mod.id);
+        const doneBtn = document.getElementById('toggleDoneBtn');
+        const doneText = document.getElementById('toggleDoneText');
+        doneBtn.className = isDone ? 'btn btn-done' : 'btn';
+        doneText.textContent = isDone ? '✓ Completado' : 'Marcar completado';
+
+        const badgeClass = 'badge badge-' + mod.level;
+        const quizSaved = state.quizAnswers[mod.id];
+
+        const quizHtml =
+          '<section class="quiz-card" aria-label="Comprobación rápida">' +
+            '<h3>Comprobación rápida · Módulo ' + mod.id + '</h3>' +
+            '<p class="quiz-q">' + escHtml(mod.quiz.question) + '</p>' +
+            '<div class="quiz-options" id="quizOptions">' +
+              mod.quiz.options.map(function (opt, idx) {
+                let cls = 'quiz-opt';
+                if (typeof quizSaved === 'number') {
+                  if (idx === mod.quiz.answer) cls += ' correct';
+                  else if (idx === quizSaved && quizSaved !== mod.quiz.answer) cls += ' wrong';
+                }
+                return '<button type="button" class="' + cls + '" data-opt="' + idx + '">' + escHtml(opt) + '</button>';
+              }).join('') +
+            '</div>' +
+            '<div class="quiz-feedback' + (typeof quizSaved === 'number' ? (' show ' + (quizSaved === mod.quiz.answer ? 'ok' : 'bad')) : '') + '" id="quizFeedback">' +
+              (typeof quizSaved === 'number'
+                ? (quizSaved === mod.quiz.answer ? '¡Correcto! ' : 'No exactamente. ') + escHtml(mod.quiz.explain)
+                : '') +
+            '</div>' +
+          '</section>';
+
+        document.getElementById('lessonArticle').innerHTML =
+          '<header class="lesson-header">' +
+            '<div class="lesson-meta">' +
+              '<span class="' + badgeClass + '">' + escHtml(mod.levelLabel) + '</span>' +
+              '<span class="badge">Módulo ' + mod.id + ' de ' + MODULES.length + '</span>' +
+              '<span class="badge">⏱ ' + escHtml(mod.duration) + '</span>' +
+            '</div>' +
+            '<h1>' + escHtml(mod.title) + '</h1>' +
+            '<p class="lesson-lead">' + escHtml(mod.lead) + '</p>' +
+          '</header>' +
+          '<div class="lesson-body">' + mod.render() + '</div>' +
+          quizHtml;
+
+        // Botones Anterior / Siguiente
+        document.getElementById('prevBtn').disabled = mod.id === 1;
+        const nextBtn = document.getElementById('nextBtn');
+        if (mod.id === MODULES.length) {
+          nextBtn.textContent = isDone ? '¡Curso completado! 🎉' : 'Finalizar curso ✓';
+        } else {
+          nextBtn.textContent = 'Completar y continuar →';
+        }
+
+        bindCopyButtons();
+        bindQuiz(mod);
+        initModuleInteractives(mod.id);
+        renderSidebar();
+        updateProgress();
+      }
+
+      function bindCopyButtons() {
+        document.querySelectorAll('.copy-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const code = codeStore[btn.getAttribute('data-copy-id')] || '';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(code).then(function () {
+                btn.textContent = '¡Copiado!';
+                showToast('Código copiado al portapapeles');
+                setTimeout(function () { btn.textContent = 'Copiar código'; }, 1500);
+              }).catch(function () { fallbackCopy(code, btn); });
+            } else {
+              fallbackCopy(code, btn);
+            }
+          });
+        });
+      }
+
+      function fallbackCopy(text, btn) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          btn.textContent = '¡Copiado!';
+          showToast('Código copiado al portapapeles');
+          setTimeout(function () { btn.textContent = 'Copiar código'; }, 1500);
+        } catch (e) {
+          showToast('Selecciona el texto para copiarlo');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function bindQuiz(mod) {
+        const opts = document.querySelectorAll('#quizOptions .quiz-opt');
+        const fb = document.getElementById('quizFeedback');
+        opts.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const idx = Number(btn.getAttribute('data-opt'));
+            state.quizAnswers[mod.id] = idx;
+            opts.forEach(function (b, bi) {
+              b.classList.remove('correct', 'wrong');
+              if (bi === mod.quiz.answer) b.classList.add('correct');
+              else if (bi === idx && idx !== mod.quiz.answer) b.classList.add('wrong');
+            });
+            const isOk = idx === mod.quiz.answer;
+            fb.className = 'quiz-feedback show ' + (isOk ? 'ok' : 'bad');
+            fb.textContent = (isOk ? '¡Correcto! ' : 'No exactamente. ') + mod.quiz.explain;
+            if (isOk && !state.completed.includes(mod.id)) {
+              state.completed.push(mod.id);
+              updateProgress();
+              renderSidebar();
+              document.getElementById('toggleDoneBtn').className = 'btn btn-done';
+              document.getElementById('toggleDoneText').textContent = '✓ Completado';
+            }
+            saveState();
+          });
+        });
+      }
+
+      /* =====================================================================
+         Laboratorios interactivos por módulo
+         ===================================================================== */
+      function initModuleInteractives(modId) {
+        if (modId === 1) initExcelMock();
+        if (modId === 2) initFormatDemo();
+        if (modId === 3) { initSpreadsheetSim(); initRefVisualizer(); }
+        if (modId === 5) initVlookupLab();
+        if (modId === 9) initVbaGenerator();
+        if (modId === 10) initVbsGenerator();
+      }
+
+      // Módulo 1: Mapa de interfaz
+      function initExcelMock() {
+        const info = {
+          titulo: '<strong>Barra de título:</strong> muestra el nombre del archivo actual (ej. <code>Libro1.xlsx</code>), los accesos rápidos (Guardar, Deshacer, Rehacer) y el cuadro <em>"¿Qué desea hacer?"</em> incorporado en Excel 2016.',
+          cinta: '<strong>Cinta de opciones (Ribbon):</strong> organiza los comandos en pestañas (Inicio, Insertar, Fórmulas, Datos…) y grupos lógicos. La pestaña <em>Programador</em> se activa manualmente para trabajar con macros.',
+          cuadro: '<strong>Cuadro de nombres:</strong> indica la dirección exacta de la celda activa (ej. <code>B2</code>). También sirve para saltar a una celda o crear nombres de rango.',
+          barra: '<strong>Barra de fórmulas:</strong> muestra el contenido real guardado en la celda (por ejemplo <code>=A2*1,16</code>), aunque la celda muestre el resultado calculado (<code>116,00</code>).',
+          cuadricula: '<strong>Cuadrícula de celdas:</strong> espacio de trabajo formado por columnas (letras) y filas (números). La celda con borde verde grueso es la celda activa.',
+          hojas: '<strong>Etiquetas de hoja:</strong> permiten alternar entre hojas dentro del mismo libro, cambiarles el nombre con doble clic o agregar una nueva con el botón <code>＋</code>.'
+        };
+        const zones = document.querySelectorAll('#xlMock .xl-zone');
+        const out = document.getElementById('xlExplain');
+        zones.forEach(function (z) {
+          z.addEventListener('click', function (e) {
+            e.stopPropagation();
+            zones.forEach(function (x) { x.classList.remove('active-zone'); });
+            z.classList.add('active-zone');
+            out.innerHTML = info[z.getAttribute('data-zone')] || '';
+          });
+        });
+      }
+
+      // Módulo 2: Formatos numéricos
+      function initFormatDemo() {
+        const input = document.getElementById('fmtVal');
+        const decSel = document.getElementById('fmtDec');
+        const out = document.getElementById('fmtOutput');
+        function render() {
+          const val = parseFloat(input.value);
+          const dec = Number(decSel.value);
+          if (isNaN(val)) {
+            out.innerHTML = '<div class="fmt-box"><span>Resultado</span><strong>Escribe un número válido</strong></div>';
+            return;
+          }
+          const numFmt = val.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+          const curFmt = val.toLocaleString('es-ES', { style: 'currency', currency: 'USD', minimumFractionDigits: dec, maximumFractionDigits: dec });
+          const pctFmt = (val * 100).toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + '%';
+          const sciFmt = val.toExponential(dec).replace('.', ',');
+          out.innerHTML =
+            '<div class="fmt-box"><span>Número</span><strong>' + escHtml(numFmt) + '</strong></div>' +
+            '<div class="fmt-box"><span>Moneda (USD)</span><strong>' + escHtml(curFmt) + '</strong></div>' +
+            '<div class="fmt-box"><span>Porcentaje (%)</span><strong>' + escHtml(pctFmt) + '</strong></div>' +
+            '<div class="fmt-box"><span>Científica</span><strong>' + escHtml(sciFmt) + '</strong></div>';
+        }
+        input.addEventListener('input', render);
+        decSel.addEventListener('change', render);
+        render();
+      }
+
+      // Módulo 3: Mini-hoja de cálculo ejecutable (evaluador seguro sin eval())
+      function initSpreadsheetSim() {
+        const DEFAULT_DATA = {
+          A1: 'Producto', B1: 'Cant.', C1: 'Precio', D1: 'Subtotal',
+          A2: 'Mouse',    B2: '4',     C2: '15',     D2: '=B2*C2',
+          A3: 'Teclado',  B3: '2',     C3: '40',     D3: '=B3*C3',
+          A4: 'Monitor',  B4: '3',     C4: '190',    D4: '=B4*C4',
+          A5: 'Cable HDMI', B5: '6',   C5: '8.5',    D5: '=B5*C5',
+          A6: 'TOTAL',    B6: '',      C6: '',       D6: '=SUMA(D2:D5)',
+          A7: 'PROMEDIO', B7: '',      C7: '',       D7: '=PROMEDIO(D2:D5)'
+        };
+        let cells = Object.assign({}, DEFAULT_DATA);
+        let selected = 'D2';
+
+        const COLS = ['A', 'B', 'C', 'D'];
+        const ROWS = 7;
+
+        function colToNum(col) { return col.charCodeAt(0) - 65; }
+        function expandRange(ref) {
+          const m = ref.match(/^\$?([A-D])\$?([1-7]):\$?([A-D])\$?([1-7])$/i);
+          if (!m) return null;
+          const c1 = Math.min(colToNum(m[1].toUpperCase()), colToNum(m[3].toUpperCase()));
+          const c2 = Math.max(colToNum(m[1].toUpperCase()), colToNum(m[3].toUpperCase()));
+          const r1 = Math.min(Number(m[2]), Number(m[4]));
+          const r2 = Math.max(Number(m[2]), Number(m[4]));
+          const list = [];
+          for (let r = r1; r <= r2; r++) {
+            for (let c = c1; c <= c2; c++) {
+              list.push(COLS[c] + r);
+            }
+          }
+          return list;
+        }
+
+        function splitArgs(str) {
+          const args = [];
+          let depth = 0, inQ = false, cur = '';
+          for (let i = 0; i < str.length; i++) {
+            const ch = str[i];
+            if (ch === '"') inQ = !inQ;
+            if (!inQ) {
+              if (ch === '(') depth++;
+              else if (ch === ')') depth--;
+              else if ((ch === ';' || ch === ',') && depth === 0) {
+                args.push(cur.trim());
+                cur = '';
+                continue;
+              }
+            }
+            cur += ch;
+          }
+          if (cur.trim() !== '') args.push(cur.trim());
+          return args;
+        }
+
+        // Evaluador aritmético recursivo descendente seguro
+        function evalMath(expr) {
+          let s = expr.replace(/\s+/g, '');
+          let pos = 0;
+          function parseExpr() {
+            let val = parseTerm();
+            while (pos < s.length && (s[pos] === '+' || s[pos] === '-')) {
+              const op = s[pos++];
+              const right = parseTerm();
+              val = op === '+' ? val + right : val - right;
+            }
+            return val;
+          }
+          function parseTerm() {
+            let val = parsePow();
+            while (pos < s.length && (s[pos] === '*' || s[pos] === '/')) {
+              const op = s[pos++];
+              const right = parsePow();
+              if (op === '/') {
+                if (right === 0) throw new Error('#¡DIV/0!');
+                val = val / right;
+              } else {
+                val = val * right;
+              }
+            }
+            return val;
+          }
+          function parsePow() {
+            let val = parsePrimary();
+            if (pos < s.length && s[pos] === '^') {
+              pos++;
+              val = Math.pow(val, parsePow());
+            }
+            return val;
+          }
+          function parsePrimary() {
+            if (s[pos] === '-') { pos++; return -parsePrimary(); }
+            if (s[pos] === '+') { pos++; return parsePrimary(); }
+            if (s[pos] === '(') {
+              pos++;
+              const v = parseExpr();
+              if (s[pos] !== ')') throw new Error('#¡VALOR!');
+              pos++;
+              return v;
+            }
+            const m = s.slice(pos).match(/^[0-9]+(\.[0-9]+)?/);
+            if (m) { pos += m[0].length; return parseFloat(m[0]); }
+            throw new Error('#¡VALOR!');
+          }
+          const result = parseExpr();
+          if (pos !== s.length || !isFinite(result)) throw new Error('#¡VALOR!');
+          return result;
+        }
+
+        function evalCell(addr, visited) {
+          if (visited[addr]) throw new Error('#¡CIRC!');
+          const raw = String(cells[addr] || '').trim();
+          if (raw === '') return '';
+          if (!raw.startsWith('=')) {
+            const numTry = Number(raw.replace(',', '.'));
+            return raw !== '' && !isNaN(numTry) && /^-?[0-9]+([.,][0-9]+)?$/.test(raw) ? numTry : raw;
+          }
+          const nextVis = Object.assign({}, visited);
+          nextVis[addr] = true;
+          return evalFormula(raw.slice(1).trim(), nextVis);
+        }
+
+        function collectNums(args, visited) {
+          const nums = [];
+          args.forEach(function (a) {
+            const rng = expandRange(a);
+            if (rng) {
+              rng.forEach(function (k) {
+                const v = evalCell(k, visited);
+                if (typeof v === 'number') nums.push(v);
+              });
+            } else {
+              const v = evalFormula(a, visited);
+              if (typeof v === 'number') nums.push(v);
+            }
+          });
+          return nums;
+        }
+
+        function evalCondition(cond, visited) {
+          const ops = ['>=', '<=', '<>', '=', '>', '<'];
+          for (let i = 0; i < ops.length; i++) {
+            const op = ops[i];
+            const idx = cond.indexOf(op);
+            if (idx > 0) {
+              const left = evalFormula(cond.slice(0, idx).trim(), visited);
+              const right = evalFormula(cond.slice(idx + op.length).trim(), visited);
+              if (op === '>=') return left >= right;
+              if (op === '<=') return left <= right;
+              if (op === '<>') return left !== right;
+              if (op === '=')  return left === right;
+              if (op === '>')  return left > right;
+              if (op === '<')  return left < right;
+            }
+          }
+          return Boolean(evalFormula(cond, visited));
+        }
+
+        function evalFormula(expr, visited) {
+          expr = expr.trim();
+          // Texto literal
+          if (expr.startsWith('"') && expr.endsWith('"') && expr.length >= 2) {
+            return expr.slice(1, -1);
+          }
+          // Referencia de celda sola
+          const cellOnly = expr.match(/^\$?([A-D])\$?([1-7])$/i);
+          if (cellOnly) {
+            const v = evalCell(cellOnly[1].toUpperCase() + cellOnly[2], visited);
+            return v === '' ? 0 : v;
+          }
+          // Llamada a función
+          const fnMatch = expr.match(/^([A-ZÁÉÍÓÚÑ_.]+)\(([\s\S]*)\)$/i);
+          if (fnMatch) {
+            const fn = fnMatch[1].toUpperCase();
+            const args = splitArgs(fnMatch[2]);
+            if (fn === 'SUMA' || fn === 'SUM') {
+              return collectNums(args, visited).reduce(function (a, b) { return a + b; }, 0);
+            }
+            if (fn === 'PROMEDIO' || fn === 'AVERAGE') {
+              const ns = collectNums(args, visited);
+              if (!ns.length) throw new Error('#¡DIV/0!');
+              return ns.reduce(function (a, b) { return a + b; }, 0) / ns.length;
+            }
+            if (fn === 'MAX') {
+              const ns = collectNums(args, visited);
+              return ns.length ? Math.max.apply(null, ns) : 0;
+            }
+            if (fn === 'MIN') {
+              const ns = collectNums(args, visited);
+              return ns.length ? Math.min.apply(null, ns) : 0;
+            }
+            if (fn === 'CONTAR' || fn === 'COUNT') {
+              return collectNums(args, visited).length;
+            }
+            if (fn === 'SI' || fn === 'IF') {
+              if (args.length < 2) throw new Error('#¡VALOR!');
+              const ok = evalCondition(args[0], visited);
+              return ok ? evalFormula(args[1], visited) : (args[2] !== undefined ? evalFormula(args[2], visited) : false);
+            }
+            throw new Error('#¿NOMBRE?');
+          }
+          // Sustituir referencias de celda dentro de expresión aritmética
+          const replaced = expr.replace(/\$?([A-D])\$?([1-7])/gi, function (_, c, r) {
+            const v = evalCell(c.toUpperCase() + r, visited);
+            if (v === '') return '0';
+            if (typeof v !== 'number') throw new Error('#¡VALOR!');
+            return '(' + v + ')';
+          }).replace(/,/g, '.');
+          return evalMath(replaced);
+        }
+
+        function renderGrid() {
+          const table = document.getElementById('simTable');
+          let html = '<thead><tr><th style="width:36px;"></th>';
+          COLS.forEach(function (c) { html += '<th>' + c + '</th>'; });
+          html += '</tr></thead><tbody>';
+          for (let r = 1; r <= ROWS; r++) {
+            html += '<tr><th>' + r + '</th>';
+            COLS.forEach(function (c) {
+              const addr = c + r;
+              let display = '', cls = 'sim-cell';
+              try {
+                const val = evalCell(addr, {});
+                if (typeof val === 'number') {
+                  display = val.toLocaleString('es-ES', { maximumFractionDigits: 2 });
+                  cls += ' num';
+                } else {
+                  display = String(val);
+                }
+              } catch (err) {
+                display = err.message;
+                cls += ' err';
+              }
+              if (addr === selected) cls += ' selected';
+              html += '<td><div class="' + cls + '" data-addr="' + addr + '">' + escHtml(display) + '</div></td>';
+            });
+            html += '</tr>';
+          }
+          html += '</tbody>';
+          table.innerHTML = html;
+
+          document.getElementById('simAddr').textContent = selected;
+          document.getElementById('simFormulaInput').value = cells[selected] || '';
+
+          table.querySelectorAll('.sim-cell').forEach(function (el) {
+            el.addEventListener('click', function () {
+              selected = el.getAttribute('data-addr');
+              renderGrid();
+              document.getElementById('simFormulaInput').focus();
+            });
+          });
+        }
+
+        function applyFormula() {
+          cells[selected] = document.getElementById('simFormulaInput').value;
+          renderGrid();
+        }
+
+        document.getElementById('simApplyBtn').addEventListener('click', applyFormula);
+        document.getElementById('simFormulaInput').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); applyFormula(); }
+        });
+        document.getElementById('simResetBtn').addEventListener('click', function () {
+          cells = Object.assign({}, DEFAULT_DATA);
+          selected = 'D2';
+          renderGrid();
+        });
+        document.querySelectorAll('.preset-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.getElementById('simFormulaInput').value = btn.getAttribute('data-preset');
+            applyFormula();
+          });
+        });
+
+        renderGrid();
+      }
+
+      // Módulo 3: Visualizador de referencias
+      function initRefVisualizer() {
+        const sel = document.getElementById('refMode');
+        const grid = document.getElementById('refGrid');
+        const note = document.getElementById('refNote');
+        const data = {
+          rel: {
+            cells: [
+              { lbl: 'Origen (A1)', f: '=B1*D1', o: true },
+              { lbl: 'Copia derecha (B1)', f: '=C1*E1' },
+              { lbl: '2 cols derecha (C1)', f: '=D1*F1' },
+              { lbl: 'Copia abajo (A2)', f: '=B2*D2' },
+              { lbl: 'Abajo+derecha (B2)', f: '=C2*E2' },
+              { lbl: 'Abajo+2 der. (C2)', f: '=D2*F2' }
+            ],
+            note: 'Ambas referencias cambian tanto en fila como en columna al moverse.'
+          },
+          abs: {
+            cells: [
+              { lbl: 'Origen (A1)', f: '=B1*$D$1', o: true },
+              { lbl: 'Copia derecha (B1)', f: '=C1*$D$1' },
+              { lbl: '2 cols derecha (C1)', f: '=D1*$D$1' },
+              { lbl: 'Copia abajo (A2)', f: '=B2*$D$1' },
+              { lbl: 'Abajo+derecha (B2)', f: '=C2*$D$1' },
+              { lbl: 'Abajo+2 der. (C2)', f: '=D2*$D$1' }
+            ],
+            note: '$D$1 nunca se mueve. Es el patrón estándar para tasas de impuesto, comisiones o tipo de cambio.'
+          },
+          mixC: {
+            cells: [
+              { lbl: 'Origen (A1)', f: '=$B1*D1', o: true },
+              { lbl: 'Copia derecha (B1)', f: '=$B1*E1' },
+              { lbl: '2 cols derecha (C1)', f: '=$B1*F1' },
+              { lbl: 'Copia abajo (A2)', f: '=$B2*D2' },
+              { lbl: 'Abajo+derecha (B2)', f: '=$B2*E2' },
+              { lbl: 'Abajo+2 der. (C2)', f: '=$B2*F2' }
+            ],
+            note: 'La columna B queda fijada ($B) pero el número de fila avanza al arrastrar hacia abajo.'
+          },
+          mixR: {
+            cells: [
+              { lbl: 'Origen (A1)', f: '=B$1*$D1', o: true },
+              { lbl: 'Copia derecha (B1)', f: '=C$1*$D1' },
+              { lbl: '2 cols derecha (C1)', f: '=D$1*$D1' },
+              { lbl: 'Copia abajo (A2)', f: '=B$1*$D2' },
+              { lbl: 'Abajo+derecha (B2)', f: '=C$1*$D2' },
+              { lbl: 'Abajo+2 der. (C2)', f: '=D$1*$D2' }
+            ],
+            note: 'Ideal para tablas de doble entrada (ej. multiplicar precios de fila por porcentajes en encabezado).'
+          }
+        };
+        function render() {
+          const item = data[sel.value];
+          grid.innerHTML = item.cells.map(function (c) {
+            return '<div class="ref-cell' + (c.o ? ' origin' : '') + '"><small>' + escHtml(c.lbl) + '</small>' + escHtml(c.f) + '</div>';
+          }).join('');
+          note.textContent = item.note;
+        }
+        sel.addEventListener('change', render);
+        render();
+      }
+
+      // Módulo 5: Laboratorio BUSCARV
+      function initVlookupLab() {
+        const rows = [
+          ['P-101', 'Teclado mecánico', 'Periféricos', 65],
+          ['P-204', 'SSD NVMe 1TB', 'Almacenamiento', 92],
+          ['P-309', 'Monitor IPS 24"', 'Pantallas', 175],
+          ['P-415', 'Router Wi-Fi AC', 'Redes', 48]
+        ];
+        const codeSel = document.getElementById('vlCode');
+        const colSel = document.getElementById('vlCol');
+        function render() {
+          const code = codeSel.value;
+          const col = Number(colSel.value);
+          document.getElementById('vlFormulaBox').textContent =
+            '=BUSCARV("' + code + '"; A2:D5; ' + col + '; FALSO)';
+          let found = null;
+          document.querySelector('#vlTable tbody').innerHTML = rows.map(function (r) {
+            const hit = r[0] === code;
+            if (hit) found = r;
+            return '<tr class="' + (hit ? 'vl-hit' : '') + '">' +
+              '<td>' + escHtml(r[0]) + '</td>' +
+              '<td>' + escHtml(r[1]) + '</td>' +
+              '<td>' + escHtml(r[2]) + '</td>' +
+              '<td>$' + r[3] + '</td>' +
+            '</tr>';
+          }).join('');
+          const res = document.getElementById('vlResult');
+          if (found) {
+            res.innerHTML = 'Resultado devuelto: <code>' + escHtml(col === 4 ? ('$' + found[col - 1]) : found[col - 1]) + '</code> (coincidencia exacta encontrada en la columna 1).';
+          } else {
+            res.innerHTML = 'Resultado devuelto: <code>#N/A</code> (el código no existe en la primera columna; envuelve la fórmula con <code>SI.ERROR</code>).';
+          }
+        }
+        codeSel.addEventListener('change', render);
+        colSel.addEventListener('change', render);
+        render();
+      }
+
+      // Módulo 9: Generador VBA
+      function initVbaGenerator() {
+        const sIn = document.getElementById('vbaSheet');
+        const cIn = document.getElementById('vbaCol');
+        const tIn = document.getElementById('vbaCond');
+        const out = document.getElementById('vbaGenOut');
+        function render() {
+          const sh = (sIn.value || 'Datos').replace(/"/g, '""');
+          const col = cIn.value;
+          const txt = (tIn.value || 'Vencido').replace(/"/g, '""');
+          const code =
+`Option Explicit
+
+Sub ResaltarCoincidencias()
+    Dim ws As Worksheet
+    Dim ultimaFila As Long
+    Dim i As Long
+
+    Set ws = ThisWorkbook.Worksheets("${sh}")
+    ultimaFila = ws.Cells(ws.Rows.Count, "${col}").End(xlUp).Row
+
+    For i = 2 To ultimaFila
+        If Trim(ws.Cells(i, "${col}").Value) = "${txt}" Then
+            ws.Range(ws.Cells(i, 1), ws.Cells(i, 5)).Interior.Color = RGB(255, 224, 224)
+        End If
+    Next i
+
+    MsgBox "Revisión completada hasta la fila " & ultimaFila, vbInformation
+End Sub`;
+          out.innerHTML = codeBlock('Macro VBA personalizada', code, 'vba');
+          bindCopyButtons();
+        }
+        sIn.addEventListener('input', render);
+        cIn.addEventListener('change', render);
+        tIn.addEventListener('input', render);
+        render();
+      }
+
+      // Módulo 10: Generador VBScript
+      function initVbsGenerator() {
+        const mode = document.getElementById('vbsMode');
+        const pathIn = document.getElementById('vbsPath');
+        const macroWrap = document.getElementById('vbsMacroWrap');
+        const macroIn = document.getElementById('vbsMacro');
+        const out = document.getElementById('vbsGenOut');
+        function render() {
+          const isRun = mode.value === 'runmacro';
+          macroWrap.style.display = isRun ? 'flex' : 'none';
+          const path = (pathIn.value || 'C:\\Reportes\\Mensual.xlsm').replace(/"/g, '""');
+          const macro = (macroIn.value || 'GenerarReporteMensual').replace(/"/g, '""');
+          let code;
+          if (isRun) {
+            code =
+`Option Explicit
+
+Dim xlApp, xlBook
+Set xlApp = CreateObject("Excel.Application")
+xlApp.Visible = False
+xlApp.DisplayAlerts = False
+
+' Abrir libro con macros (.xlsm) y ejecutar rutina VBA
+Set xlBook = xlApp.Workbooks.Open("${path}")
+xlApp.Run "'" & xlBook.Name & "'!${macro}"
+
+xlBook.Save
+xlBook.Close False
+xlApp.Quit
+
+Set xlBook = Nothing
+Set xlApp = Nothing
+
+MsgBox "Macro ejecutada correctamente.", vbInformation, "VBScript"`;
+          } else {
+            code =
+`Option Explicit
+
+Dim fso, carpeta, archivo
+Dim xlApp, xlDest, wsDest, xlSrc
+Dim filaOut
+
+Set fso = CreateObject("Scripting.FileSystemObject")
+Set carpeta = fso.GetFolder("${path}")
+
+Set xlApp = CreateObject("Excel.Application")
+xlApp.Visible = False
+xlApp.DisplayAlerts = False
+
+Set xlDest = xlApp.Workbooks.Add()
+Set wsDest = xlDest.Worksheets(1)
+wsDest.Range("A1:B1").Value = Array("Archivo", "Valor B2")
+filaOut = 2
+
+For Each archivo In carpeta.Files
+    If LCase(fso.GetExtensionName(archivo.Name)) = "xlsx" Then
+        Set xlSrc = xlApp.Workbooks.Open(archivo.Path, 0, True)
+        wsDest.Cells(filaOut, 1).Value = archivo.Name
+        wsDest.Cells(filaOut, 2).Value = xlSrc.Worksheets(1).Range("B2").Value
+        xlSrc.Close False
+        filaOut = filaOut + 1
+    End If
+Next
+
+xlDest.SaveAs fso.BuildPath("${path}", "Consolidado.xlsx"), 51
+xlDest.Close False
+xlApp.Quit
+
+Set xlSrc = Nothing
+Set wsDest = Nothing
+Set xlDest = Nothing
+Set xlApp = Nothing
+Set fso = Nothing
+
+MsgBox "Consolidación terminada (" & (filaOut - 2) & " archivos).", vbInformation`;
+          }
+          out.innerHTML = codeBlock(isRun ? 'ejecutar_macro.vbs' : 'consolidar_carpeta.vbs', code, 'vbs');
+          bindCopyButtons();
+        }
+        mode.addEventListener('change', function () {
+          pathIn.value = mode.value === 'runmacro' ? 'C:\\Reportes\\Mensual.xlsm' : 'C:\\Reportes\\Lote';
+          render();
+        });
+        pathIn.addEventListener('input', render);
+        macroIn.addEventListener('input', render);
+        render();
+      }
+
+      /* =====================================================================
+         Navegación y eventos globales
+         ===================================================================== */
+      function goToModule(id) {
+        if (id < 1 || id > MODULES.length) return;
+        state.currentId = id;
+        saveState();
+        renderLesson();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function toggleComplete(id) {
+        const idx = state.completed.indexOf(id);
+        if (idx >= 0) state.completed.splice(idx, 1);
+        else state.completed.push(id);
+        saveState();
+        renderLesson();
+      }
+
+      function openDrawer() {
+        document.getElementById('sidebar').classList.add('open');
+        document.getElementById('sidebarBackdrop').classList.add('open');
+        document.getElementById('menuToggle').setAttribute('aria-expanded', 'true');
+      }
+
+      function closeDrawer() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarBackdrop').classList.remove('open');
+        document.getElementById('menuToggle').setAttribute('aria-expanded', 'false');
+      }
+
+      document.getElementById('menuToggle').addEventListener('click', function () {
+        const open = document.getElementById('sidebar').classList.contains('open');
+        if (open) closeDrawer(); else openDrawer();
+      });
+      document.getElementById('sidebarBackdrop').addEventListener('click', closeDrawer);
+
+      document.getElementById('toggleDoneBtn').addEventListener('click', function () {
+        toggleComplete(state.currentId);
+      });
+
+      document.getElementById('prevBtn').addEventListener('click', function () {
+        goToModule(state.currentId - 1);
+      });
+
+      document.getElementById('nextBtn').addEventListener('click', function () {
+        if (!state.completed.includes(state.currentId)) {
+          state.completed.push(state.currentId);
+        }
+        if (state.currentId < MODULES.length) {
+          goToModule(state.currentId + 1);
+        } else {
+          saveState();
+          renderLesson();
+          showToast('¡Felicidades! Completaste los 10 módulos');
+        }
+      });
+
+      document.getElementById('themeToggle').addEventListener('click', function () {
+        const cur = document.documentElement.getAttribute('data-theme');
+        state.theme = cur === 'dark' ? 'light' : 'dark';
+        applyTheme(state.theme);
+        saveState();
+      });
+
+      document.getElementById('searchInput').addEventListener('input', function (e) {
+        state.search = e.target.value;
+        renderSidebar();
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          state.filter = btn.getAttribute('data-filter');
+          renderSidebar();
+        });
+      });
+
+      document.getElementById('resetProgressBtn').addEventListener('click', function () {
+        if (confirm('¿Deseas reiniciar todo tu progreso y respuestas de comprobación?')) {
+          state.completed = [];
+          state.quizAnswers = {};
+          state.currentId = 1;
+          saveState();
+          renderLesson();
+          showToast('Progreso reiniciado');
+        }
+      });
+
+      // Modal hoja de referencia rápida
+      const cheatModal = document.getElementById('cheatModal');
+      document.getElementById('openCheatBtn').addEventListener('click', function () {
+        closeDrawer();
+        cheatModal.classList.add('open');
+      });
+      document.getElementById('closeCheatBtn').addEventListener('click', function () {
+        cheatModal.classList.remove('open');
+      });
+      cheatModal.addEventListener('click', function (e) {
+        if (e.target === cheatModal) cheatModal.classList.remove('open');
+      });
+
+      // Atajos de teclado ← / → y Escape
+      document.addEventListener('keydown', function (e) {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (e.key === 'Escape') {
+          cheatModal.classList.remove('open');
+          closeDrawer();
+          return;
+        }
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.key === 'ArrowRight' && state.currentId < MODULES.length) {
+          goToModule(state.currentId + 1);
+        } else if (e.key === 'ArrowLeft' && state.currentId > 1) {
+          goToModule(state.currentId - 1);
+        }
+      });
+
+      // Arranque inicial
+      renderLesson();
+    })();
+  </script>
+</body>
+</html>
